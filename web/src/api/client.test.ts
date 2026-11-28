@@ -187,4 +187,48 @@ describe('generated REST client', () => {
       reason: 'aborted',
     });
   });
+
+  it('returns bounded raw bytes for binary operations and rejects token echoes', async () => {
+    const api = clientWith(
+      vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response('value: 1', {
+            status: 200,
+            headers: { ETag: '"sha256:current"' },
+          }),
+        )
+        .mockResolvedValueOnce(
+          new Response(`value: ${TOKEN}`, {
+            status: 200,
+            headers: { ETag: '"sha256:current"' },
+          }),
+        ),
+    );
+
+    const first = await api.request('readFileContent', {
+      token: TOKEN,
+      params: { path: 'plugins/example.yml' },
+      responseFormat: 'arrayBuffer',
+    });
+    expect(first.data).toBeNull();
+    expect(first.bytes).toBeInstanceOf(ArrayBuffer);
+    expect(new TextDecoder().decode(first.bytes as ArrayBuffer)).toBe('value: 1');
+    expect(first.etag).toBe('"sha256:current"');
+
+    await expect(
+      api.request('readFileContent', {
+        token: TOKEN,
+        params: { path: 'plugins/example.yml' },
+        responseFormat: 'arrayBuffer',
+      }),
+    ).rejects.toMatchObject({ reason: 'invalid-response' });
+  });
+
+  it('does not read a raw body for a JSON operation', async () => {
+    const api = clientWith(vi.fn().mockResolvedValue(response({ ok: 1 })));
+    await expect(api.request('getHealth', { responseFormat: 'arrayBuffer' })).rejects.toMatchObject(
+      { reason: 'invalid-response' },
+    );
+  });
 });

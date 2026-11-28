@@ -70,6 +70,8 @@ export interface ApiResponse<T> {
   readonly etag: string | null;
   readonly requestId: string | null;
   readonly notModified: boolean;
+  /** Raw response bytes for operations whose success schema is binary. */
+  readonly bytes: ArrayBuffer | null;
 }
 
 type SchemaValue<N extends ApiComponentName> = ApiComponents[N];
@@ -93,6 +95,8 @@ export interface ApiRequestOptions<T = unknown> {
   readonly idempotencyKey?: string;
   readonly signal?: AbortSignal;
   readonly validator?: (value: unknown) => value is T;
+  /** Reads a binary success body instead of parsing JSON. Only valid for binary operations. */
+  readonly responseFormat?: 'json' | 'arrayBuffer';
 }
 
 export interface ApiClientOptions {
@@ -104,6 +108,7 @@ const PROBLEM_CODE = /^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9-]+)+$/;
 const REQUEST_ID = /^[^\s]{8,128}$/;
 const ETag_PATTERN = /^(?:W\/)?"[^"]+"$/;
 const MAX_PROBLEM_BYTES = 4096;
+const MAX_RAW_RESPONSE_BYTES = 10 * 1024 * 1024;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -282,7 +287,7 @@ export class ApiClient {
 
     // A 304 is a successful conditional response even though Response.ok is false for 3xx.
     if (response.status === 304) {
-      return { data: null, status: 304, etag, requestId, notModified: true };
+      return { data: null, status: 304, etag, requestId, notModified: true, bytes: null };
     }
 
     if (!response.ok) {
@@ -292,7 +297,30 @@ export class ApiClient {
     }
 
     if (response.status === 204) {
-      return { data: null, status: 204, etag, requestId, notModified: false };
+      return { data: null, status: 204, etag, requestId, notModified: false, bytes: null };
+    }
+
+    if (options.responseFormat === 'arrayBuffer') {
+      if (descriptor.successSchema !== null) {
+        throw new ApiRequestError('invalid-response', { status: response.status, requestId });
+      }
+      let bytes: ArrayBuffer;
+      try {
+        bytes = await response.arrayBuffer();
+      } catch {
+        throw new ApiRequestError('invalid-response', { status: response.status, requestId });
+      }
+      if (bytes.byteLength > MAX_RAW_RESPONSE_BYTES) {
+        throw new ApiRequestError('invalid-response', { status: response.status, requestId });
+      }
+      if (
+        typeof options.token === 'string' &&
+        options.token.length > 0 &&
+        new TextDecoder('utf-8').decode(bytes).includes(options.token)
+      ) {
+        throw new ApiRequestError('invalid-response', { status: response.status, requestId });
+      }
+      return { data: null, status: response.status, etag, requestId, notModified: false, bytes };
     }
 
     let data: T | null = null;
@@ -320,7 +348,7 @@ export class ApiClient {
       }
     }
 
-    return { data, status: response.status, etag, requestId, notModified: false };
+    return { data, status: response.status, etag, requestId, notModified: false, bytes: null };
   }
 }
 
