@@ -34,7 +34,9 @@ evidence PR. WP-3.6 merged its contract in PR #241 at `1cffb46` and its enforcem
 #244 at `0c6d70b` with five Conventional Commits; its final evidence PR closed issue #62. WP-4.1
 merged its Web UI shell implementation in PR #246 at `1b16590` with three Conventional Commits; its
 final evidence PR closed issue #63. WP-4.2 merged its API client implementation in PR #248 at
-`eda9ceb` with six Conventional Commits; this final evidence PR closes issue #64.
+`eda9ceb` with six Conventional Commits; its final evidence PR closed issue #64. WP-4.3 merged its
+file explorer implementation in PR #250 at `8b99a23` with five Conventional Commits; this final
+evidence PR closes issue #65.
 
 This is the session-level status page. For per-component facts use
 [implementation status](implementation-status.md); for intended design use the
@@ -91,8 +93,9 @@ under Part 39.3.
    #244 at `0c6d70b`; its final evidence closed the issue without tagging or publishing a release.
    WP-4.1 (issue #63, milestone `0.5.0`) merged the Web UI shell in PR #246 at `1b16590`; its final
    evidence closed the issue without claiming a release. WP-4.2 (issue #64, milestone `0.5.0`) merged
-   the API client and state in PR #248 at `eda9ceb`; this final evidence closes the issue without
-   claiming a release.
+   the API client and state in PR #248 at `eda9ceb`; its final evidence closed the issue without
+   claiming a release. WP-4.3 (issue #65, milestone `0.5.0`) merged the file explorer in PR #250 at
+   `8b99a23`; this final evidence closes the issue without claiming a release.
    Issue #115 (PART 35 fixtures) is complete: stage 1 merged the
   coverage map and a source-built versioned healthy plugin in PR #174 at `bdcd64a`; PRs #175-#178
   added documentation evidence, broken-enable, broken-descriptor, and slow-enable fixtures through
@@ -1222,8 +1225,9 @@ WP-4.1 is complete. PR #246 rebase-merged the Web UI shell at `1b16590` on
 sidebar/header/content/status layout on design tokens, light/dark/system themes, a keyboard-shortcut
 framework with a focus-trapped help dialog, catalog-key-only global toasts, a redacted error boundary
 with generated `req_…` ids, and loading/empty/error states for every view through
-`?state=loading|empty|error`. The existing authenticated Doctor panel remains the only API-connected
-screen; all other screens are honest placeholders until later work packages connect API clients.
+`?state=loading|empty|error`. At WP-4.1 the authenticated Doctor panel was the only API-connected
+screen; WP-4.3 later connected the files screen while the other screens remain honest placeholders
+until later work packages connect API clients.
 
 | Evidence | Result |
 |---|---|
@@ -1275,12 +1279,47 @@ backoff, and resubscription.
 
 Evidence is server-free and jsdom/fake-socket only. No product event publisher, file editor,
 deployment screen, running server, browser, real WebSocket endpoint, E2E run, full integration suite,
-or in-game command consumed these surfaces. Bearer tokens remain in React memory and are never put in
-browser storage, URLs, subprotocols, or logs. Native browser WebSockets cannot set `Authorization`,
-so an authenticated host socket must be supplied through the factory hook; no real upgrade endpoint
-was exercised. New Japanese catalog strings are an AI-assisted draft pending native review. D-001 and
-D-002 are unchanged, and no `v0.5.0` tag or GitHub Release is claimed while gates #127-#130 remain
-open. This final evidence PR closes issue #64.
+or in-game command consumed these surfaces at WP-4.2. Bearer tokens remain in React memory and are
+never put in browser storage, URLs, subprotocols, or logs. Native browser WebSockets cannot set
+`Authorization`, so an authenticated host socket must be supplied through the factory hook; no real
+upgrade endpoint was exercised. New Japanese catalog strings are an AI-assisted draft pending native
+review. D-001 and D-002 are unchanged, and no `v0.5.0` tag or GitHub Release is claimed while gates
+#127-#130 remain open. The WP-4.2 final evidence PR closed issue #64; WP-4.3 below uses the REST
+boundary, identity-scoped cache invalidation, and conflict notice in the file explorer.
+
+## WP-4.3 File explorer (issue #65)
+
+WP-4.3 is complete. PR #250 rebase-merged the file explorer at `8b99a23` on
+`2026-11-28T06:57:36Z`, preserving five Conventional Commits on `main`: `c49789f`, `feed420`,
+`6260f6b`, `87aceec`, and `8b99a23`. The `files` route now hosts a sandbox-relative explorer inside
+the existing preview shell. It lazily loads one directory level at a time, virtualizes rows, provides
+breadcrumbs, bounded filename search, multi-select, and file-type icons, and offers create, rename,
+delete, and drag-and-drop move with confirmations and ETag conflict handling. Uploads from the toolbar
+or a drop validate names first, report real local `FileReader` progress, and can be canceled.
+Protected/readonly badges use the server-authoritative `/api/v1/me?explain=` decision; the server still
+authorizes every mutation. The UI never constructs absolute, traversal, or backslash paths.
+
+| Evidence | Result |
+|---|---|
+| Local `git fetch origin main` | PASS; implementation base `0951a53`, final evidence base `8b99a23` |
+| Local `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | PASS for all five commits after message-only rewrites; the first run found over-long body lines |
+| Local `node tools/build/verify-all.cjs` | PASS for `web`, `java`, `cli`, `python`, `spec`, `i18n`, and `compat`; exit 0 |
+| Local `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | PASS, `BUILD SUCCESSFUL`, exit 0 |
+| Local `git diff --check` | PASS, no output |
+| Web and i18n detail | `pnpm lint`, `pnpm format:check`, and `pnpm typecheck` passed; `pnpm test` passed 20 files / 121 tests, including 23 focused API/tree/UI tests; `node tools/i18n/check` reported 0 errors, 0 warnings, and 214 keys |
+| PR required checks | 18/18 required check-runs passed for PR #250 at `2026-11-28T06:56:59Z`; CodeQL and `action-semantic-pull-request` also passed; no failed or pending check |
+| Japanese pre-merge verification | [PR #250 verification](https://github.com/woxlo1/DeployMC/pull/250#issuecomment-7235621511) |
+| Japanese post-merge evidence | [PR #250 post-merge evidence](https://github.com/woxlo1/DeployMC/pull/250#issuecomment-7235675892) |
+| Post-merge CI at `8b99a23` | [46118980338](https://github.com/woxlo1/DeployMC/actions/runs/46118980338), `success` at `2026-11-28T07:00:01Z` |
+| Post-merge CodeQL at `8b99a23` | [46118980310](https://github.com/woxlo1/DeployMC/actions/runs/46118980310), `success` at `2026-11-28T07:01:41Z` |
+| Post-merge Scorecard at `8b99a23` | [46118980329](https://github.com/woxlo1/DeployMC/actions/runs/46118980329), `success` at `2026-11-28T06:58:15Z` |
+
+Evidence is server-free and jsdom/fetch-mock only. No browser, running server, real WebSocket endpoint,
+E2E run, full integration suite, or in-game command exercised the explorer. Upload progress is local
+`FileReader` progress plus an indeterminate sending phase; no network percentage is invented. The
+`?state=loading|empty|error` preview contract is preserved. New Japanese catalog strings are an
+AI-assisted draft pending native review. D-001 and D-002 are unchanged, and no `v0.5.0` tag or GitHub
+Release is claimed while gates #127-#130 remain open. This final evidence PR closes issue #65.
 
 ## PART 40.3 early risk-reduction spikes (issue #118)
 
@@ -1591,10 +1630,12 @@ PR #244 rebase-merged the documentation at `0c6d70b` with five Conventional Comm
 is finalized for v1, and the Cloudflare Tunnel guide records official sources with an access date,
 but every deployment-specific check is `NOT RUN`. WP-4.1 (issue #63), Web UI shell, is complete;
 PR #246 rebase-merged the shell at `1b16590` with three Conventional Commits. WP-4.2 (issue #64),
-API client and state, is complete with this final evidence PR; PR #248 rebase-merged the client at
-`eda9ceb` with six Conventional Commits. The next oldest open item is WP-4.3 (issue #65), File
-explorer. Owner decision D-002 remains open, so no real Cloudflare Access verification or plan-specific guide
-claim is made until the owner decides. Work on later items may be
+API client and state, is complete; PR #248 rebase-merged the client at `eda9ceb` with six
+Conventional Commits, and its final evidence PR closed the issue. WP-4.3 (issue #65), File explorer,
+is complete with this final evidence PR; PR #250 rebase-merged the explorer at `8b99a23` with five
+Conventional Commits. The next oldest open item is WP-4.4 (issue #66), Editor. Owner decision D-002
+remains open, so no real Cloudflare Access verification or plan-specific guide claim is made until the
+owner decides. Work on later items may be
 prepared in parallel but must not be merged ahead of an earlier open issue unless the owner
 explicitly approves.
 
