@@ -250,7 +250,7 @@
   "editor.findings.server": "Server findings",
   "editor.findings.local": "Local hints",
   "editor.findings.none": "No findings",
-  "editor.finding": "{code} at line {line}, column {column} ({pointer}): {detail}",
+  "editor.finding": "{code} at line {line}, column {column} ({pointer})",
   "editor.finding.local": "{code} at line {line}, column {column}",
   "editor.lint.bracket": "Check balanced brackets",
   "editor.lint.unterminatedString": "Check the unterminated string",

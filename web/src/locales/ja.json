@@ -251,7 +251,7 @@
   "editor.findings.server": "サーバーの指摘",
   "editor.findings.local": "ローカルのヒント",
   "editor.findings.none": "指摘はありません",
-  "editor.finding": "{code}（{line} 行目、{column} 列、{pointer}）: {detail}",
+  "editor.finding": "{code}（{line} 行目、{column} 列、{pointer}）",
   "editor.finding.local": "{code}（{line} 行目、{column} 列）",
   "editor.lint.bracket": "括弧の対応を確認してください",
   "editor.lint.unterminatedString": "閉じられていない文字列を確認してください",
