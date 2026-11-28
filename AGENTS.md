@@ -267,6 +267,20 @@ WebSockets cannot set `Authorization`, so the client adds no token to URLs or su
 event publisher consumes it. Japanese strings are an AI-assisted draft. D-001 and D-002 are unchanged;
 Phase 4 targets `v0.5.0`, but no release is claimed while gates #127-#130 remain open.
 
+WP-4.3 File explorer merged its implementation in [PR #250](https://github.com/woxlo1/DeployMC/pull/250)
+at `8b99a23` with five Conventional Commits preserved by rebase merge, with issue #65 closed by its
+final evidence PR. It adds a strict sandbox-relative file REST boundary, a lazy-loaded virtualized
+tree, breadcrumbs, bounded filename search, multi-select, file-type icons, context create/rename/delete
+with confirmations, drag-and-drop moves with ETag conflict handling, and uploads from the toolbar or a
+drop with real local read progress and cancellation. Protected/readonly badges use the server's
+`/api/v1/me?explain=` decision; every mutation is still authorized by the server. All 121 Web tests in
+20 files pass and all seven toolchains, 18/18 required PR checks, and post-merge CI/CodeQL/Scorecard
+passed. Evidence is server-free and jsdom/fetch-mock only: no browser, running server, real WebSocket
+endpoint, E2E run, full integration suite, or in-game command exercised it. The `?state=loading|empty|error`
+preview contract is preserved, the UI never builds absolute or traversal paths, and Japanese strings are
+an AI-assisted draft. D-001 and D-002 are unchanged; Phase 4 targets `v0.5.0`, but no release is claimed
+while gates #127-#130 remain open.
+
 PART 40.3 early risk-reduction spikes were merged in PR #210 at `a998f7e` under `docs/research/spikes/`,
 with a reproducible Windows replacement probe. The records distinguish observed output, source verification,
 and `NOT RUN` work; no support tier is claimed. Issue #118 closed at `2026-11-23T11:04:06Z`. PART 41

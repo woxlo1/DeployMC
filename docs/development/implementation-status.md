@@ -58,8 +58,10 @@ its final evidence PR closed issue #62. WP-4.1 added the Web UI shell in
 [PR #246](https://github.com/woxlo1/DeployMC/pull/246), rebase-merged at `1b16590` with three
 Conventional Commits preserved on `main`; its final evidence PR closed issue #63. WP-4.2 added the
 API client and state in [PR #248](https://github.com/woxlo1/DeployMC/pull/248), rebase-merged at
-`eda9ceb` with six Conventional Commits preserved on `main`; this final evidence PR closes issue
-#64.
+`eda9ceb` with six Conventional Commits preserved on `main`; its final evidence PR closed issue #64.
+WP-4.3 added the file explorer in [PR #250](https://github.com/woxlo1/DeployMC/pull/250),
+rebase-merged at `8b99a23` with five Conventional Commits preserved on `main`; this final evidence PR
+closes issue #65.
 
 This page states what exists in the repository and what does not. It is deliberately blunt:
 no feature is listed as working unless it was built and exercised. The [roadmap](../../ROADMAP.md)
@@ -512,11 +514,57 @@ gap warnings, and invalid-envelope warnings without rendering payload data.
 
 Evidence is server-free and jsdom/fake-socket only. No product server event publisher, file editor,
 deployment screen, running server, browser, real WebSocket endpoint, E2E run, full integration suite,
-or in-game command consumed these surfaces. The Doctor panel remains the only API-connected screen.
-New Japanese catalog strings are an AI-assisted draft pending native review. D-001 and D-002 are
-unchanged. The master specification targets `v0.5.0` for Phase 4, but no tag or GitHub Release is
-claimed and release gates #127-#130 remain open. This final evidence PR records the consolidated
-evidence and closes issue #64.
+or in-game command consumed these surfaces. At WP-4.2 the Doctor panel was the only API-connected
+screen; WP-4.3 adds the file explorer below. New Japanese catalog strings are an AI-assisted draft
+pending native review. D-001 and D-002 are unchanged. The master specification targets `v0.5.0` for
+Phase 4, but no tag or GitHub Release is claimed and release gates #127-#130 remain open. The WP-4.2
+final evidence PR closed issue #64; this WP-4.3 evidence PR closes issue #65.
+
+## WP-4.3 File explorer (issue #65)
+
+WP-4.3 connects the existing `files` route to the generated file REST operations without adding a
+new route or bypassing the bearer-token gate. `web/src/api/files.ts` is the only file API boundary:
+it validates every user-supplied name and sandbox-relative path, rejects traversal segments,
+absolute/drive/backslash forms, control characters, encoded dots, and reserved names, parses each
+response before it reaches React state, and caches directory reads under the opaque identity scope.
+`FileExplorer` remains mounted inside `PlaceholderView`, so the shared
+`?state=loading|empty|error` preview contract is preserved.
+
+Directories load lazily one level at a time; `buildTreeRows` produces a cycle-safe deterministic row
+order and `virtualWindow` limits mounted rows. Filename search reads at most the first four directory
+levels and keeps the first 200 matching basenames. Selection supports click, Ctrl/Cmd-click, and
+Shift-click ranges. Context actions create, rename, delete, and move entries after explicit dialogs;
+rename and move send the current ETag as `If-Match` and route stale writes through `ConflictNotice`.
+Delete confirms first and reads a bounded entry count before recursive directory deletion. Because
+`FileEntry` carries no restriction flags, protected/readonly badges and closed reason codes come from
+the server-authoritative `GET /api/v1/me?explain=` decision; the server still authorizes every
+mutation. Uploads use the toolbar or a drop onto a directory, validate names before constructing a
+path, show a real local `FileReader` percentage followed by an indeterminate sending phase, and can
+be canceled.
+
+| Command or evidence | Result |
+|---|---|
+| Implementation PR | [#250](https://github.com/woxlo1/DeployMC/pull/250) rebase-merged at `8b99a23` on `2026-11-28T06:57:36Z`; five Conventional Commits remain individually on `main`: `c49789f`, `feed420`, `6260f6b`, `87aceec`, `8b99a23` |
+| `git fetch origin main` | Success; implementation base `0951a53`, final evidence base `8b99a23`; `main` had not advanced before merge |
+| `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Exit 0 for all five commits after message-only rewrites; the first run found over-long body lines |
+| `node tools/build/verify-all.cjs` | `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, and `compat`; exit 0 |
+| `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | `BUILD SUCCESSFUL`, exit 0 |
+| `git diff --check` | Exit 0, no output |
+| Merged-tree toolchain detail | Web 20 test files / 121 tests, including 23 focused API/tree/UI tests; `pnpm lint`, `pnpm format:check`, and `pnpm typecheck` passed; `node tools/i18n/check` reported 0 errors and 0 warnings with 214 keys |
+| PR required checks | 18/18 required check-runs passed at `2026-11-28T06:56:59Z`; CodeQL and `action-semantic-pull-request` also passed; no failed or pending check; PR was `MERGEABLE` / `CLEAN` |
+| Japanese verification and post-merge evidence | [PR #250 verification](https://github.com/woxlo1/DeployMC/pull/250#issuecomment-7235621511) and [PR #250 post-merge evidence](https://github.com/woxlo1/DeployMC/pull/250#issuecomment-7235675892) |
+| Post-merge CI at `8b99a23` | [46118980338](https://github.com/woxlo1/DeployMC/actions/runs/46118980338), `success` at `2026-11-28T07:00:01Z`; all Web, Java, CLI, Python, Spec, i18n, and Compatibility jobs passed on their hosts |
+| Post-merge CodeQL at `8b99a23` | [46118980310](https://github.com/woxlo1/DeployMC/actions/runs/46118980310), `success` at `2026-11-28T07:01:41Z` |
+| Post-merge Scorecard at `8b99a23` | [46118980329](https://github.com/woxlo1/DeployMC/actions/runs/46118980329), `success` at `2026-11-28T06:58:15Z` |
+
+Evidence is server-free and jsdom/fetch-mock only. No browser, running server, real WebSocket endpoint,
+E2E run, full integration suite, or in-game command exercised the explorer. Upload progress is local
+`FileReader` progress plus an indeterminate sending phase; native `fetch` exposes no upload percentage,
+so no network percentage is invented. The doctor and file explorer screens are API-connected, but the
+packaged UI has not been rendered in a browser. New Japanese catalog strings are an AI-assisted draft
+pending native review. D-001 and D-002 are unchanged. The master specification targets `v0.5.0` for
+Phase 4, but no tag or GitHub Release is claimed and release gates #127-#130 remain open. This final
+evidence PR records the consolidated evidence and closes issue #65.
 
 ## PART 40.3 early risk-reduction spikes (issue #118)
 
@@ -728,9 +776,10 @@ save gate on writes, but no running server or UI consumes it. WP-3.1 provides th
 boundary and a uniform 403 denial path; WP-3.4 adds the RBAC engine, WP-3.5 adds the fail-closed
 audit store and console verification, and WP-3.6 adds bounded transport protections for effective
 peers, rate limits, Origin checks, body limits, and token-mode lockout. WP-4.1 adds a hash-routed
-Web shell with loading/empty/error states for every inventory screen, and WP-4.2 adds generated
-REST/WebSocket clients with in-memory auth and cache state. Only the Doctor panel is API-connected,
-no live screen consumes the new client state, no product event publisher emits to the WebSocket
+Web shell with loading/empty/error states for every inventory screen; WP-4.2 adds generated
+REST/WebSocket clients with in-memory auth and cache state; and WP-4.3 connects the file explorer to
+the authenticated file REST operations. The Doctor and file explorer screens are API-connected; no
+other live screen consumes the new client state, no product event publisher emits to the WebSocket
 client, and the packaged Web UI has not been rendered in a browser. There is still no deployment
 engine.
 The WP-1.5 command surface, WP-1.6
@@ -751,7 +800,7 @@ These were actually run, not just written. Commands are the ones documented in
 | Distribution JAR | Shadow JAR contains the generated descriptor, entry point, message catalogs, 230 relocated SnakeYAML classes, relocated Netty, configuration schema and default template, and `deploymc-web/` assets with precompressed variants; no Spigot, unrelocated Netty/YAML, or multi-release entries | ZIP entry inspection of `plugin/build/libs/DeployMC-0.1.0-SNAPSHOT.jar` |
 | Plugin JAR verification | `:plugin:verifyPluginJar` fails on out-of-namespace classes, malformed or manifest-less multi-release entries, missing versioned bases, duplicate entries/classes, service entries outside the namespace, or common-path bytecode above major 52; CI reports the size | Production JAR plus 12 positive/negative fixture JARs |
 | Embedded transport | Netty 4.1.141.Final HTTP/WebSocket lifecycle, limits, Host/Origin hooks, request IDs, redacted logging, security headers, graceful shutdown, bounded WebSocket queues, static asset delivery, and a fail-closed token gate with health exceptions | `NettyTransportServerTest`: 11 tests; `StaticAssetHandlerTest`: 12 tests; `AuthenticationGateTest`: 5 tests; 0 failures |
-| Web build | React 18 + TypeScript 5.7 + Vite 6 build, lint, format, Vitest, and gzip/Brotli precompression | `pnpm lint`, `pnpm format:check`, `pnpm test` (98 tests in 17 files), `pnpm build` |
+| Web build | React 18 + TypeScript 5.7 + Vite 6 build, lint, format, Vitest, and gzip/Brotli precompression | `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` (121 tests in 20 files), `pnpm build` |
 | CLI skeleton | Rust 2021 workspace with `clap`; format, clippy, tests, build | `cargo fmt --check`, `cargo clippy`, `cargo test`, `cargo build` |
 | Python SDK skeleton | `pyproject.toml`, ruff, format, mypy strict, pytest | `ruff check`, `ruff format --check`, `mypy`, `pytest` |
 | i18n checker | ICU subset parser, placeholder/plural validation, catalog drift status | `node --test tools/i18n/test/check.test.cjs`, `tools/i18n/check` |
@@ -780,8 +829,9 @@ These were actually run, not just written. Commands are the ones documented in
 | WP-3.4 RBAC engine | Closed 23-permission registry, immutable policy snapshots with sandbox path scopes, owner-derived token scope narrowing, reserved `local-onetime` identity, centralized REST/WebSocket gate, authenticated `/api/v1/me`, redacted 15th doctor check, and console `--owner`; invalid reload denies all and WebSocket permission loss closes with 4403 | Contract PR #232 at `4bd654b`; implementation PR #233 at `ca1d070`; this final evidence PR; server-free core/transport/Bukkit tests, 599 Java tests, all-toolchain verification, i18n, all 18 required checks, post-merge CI/CodeQL/Scorecard, and CI Paper smoke on Ubuntu/Windows; no local running server or in-game command |
 | WP-3.6 web protections | Trusted-peer effective address parsing with bounded forwarded chains, per-peer/per-identity/auth-failure buckets, role-lowered identity budgets, redacted rate headers, token-mode lockout, exact WebSocket Origin checks, endpoint body limits, and localized Problem Details | Contract PR #241 at `1cffb46`; implementation PR #242 rebase-merged at `d36db83` with six Conventional Commits; this final evidence PR; 6 effective-peer, 5 Origin, 3 lockout, 3 config, 10 rate-limit, and 6 embedded-socket enforcement tests plus core role-limit tests; 670 Java tests in the merged tree; all-toolchain verification; 18/18 required checks; post-merge CI/CodeQL/Scorecard; no running server or Web UI consumer |
 | WP-3.7 security documentation | Finalized v1 threat model, normative secure-deployment contract, Cloudflare Tunnel example with official sources and placeholder-only config, administrator hardening guide, and seven-check readiness checklist | Implementation PR #244 rebase-merged at `0c6d70b` with five Conventional Commits; 18/18 required checks; post-merge CI/CodeQL/Scorecard passed; all seven local toolchains `PASS`; no Cloudflare or running-server verification |
-| WP-4.1 Web UI shell | Hash routes for all 11 inventory screens with loading/empty/error previews and an invalid-route view, sidebar/header/content/status layout, light/dark/system design tokens, shortcut framework with focus-trapped help, catalog-key-only toasts, and a redacted error boundary with `req_…` ids | Implementation PR #246 rebase-merged at `1b16590` with three Conventional Commits; 62 Web tests in 10 files; lint, format, build, all seven toolchains `PASS`, 19/19 PR checks and post-merge CI/CodeQL/Scorecard passed; jsdom-only, no browser rendering, Doctor panel is the only API-connected screen |
-| WP-4.2 API client and state | Generated OpenAPI/AsyncAPI modules with spec-lint drift checks, generated-operation REST client, strict identity parsing, identity-scoped bounded query cache, in-memory bearer state with 401 clearing, conflict notice, and reconnect/gap-aware WebSocket client | Implementation PR #248 rebase-merged at `eda9ceb` with six Conventional Commits; 98 Web tests in 17 files; spec 30 tests; lint, format, all seven toolchains `PASS`, 18/18 required PR checks and post-merge CI/CodeQL/Scorecard passed; jsdom/fake-socket only, no live consumer |
+| WP-4.1 Web UI shell | Hash routes for all 11 inventory screens with loading/empty/error previews and an invalid-route view, sidebar/header/content/status layout, light/dark/system design tokens, shortcut framework with focus-trapped help, catalog-key-only toasts, and a redacted error boundary with `req_…` ids | Implementation PR #246 rebase-merged at `1b16590` with three Conventional Commits; 62 Web tests in 10 files; lint, format, build, all seven toolchains `PASS`, 19/19 PR checks and post-merge CI/CodeQL/Scorecard passed; jsdom-only, no browser rendering; Doctor panel was the only API-connected screen at this stage |
+| WP-4.2 API client and state | Generated OpenAPI/AsyncAPI modules with spec-lint drift checks, generated-operation REST client, strict identity parsing, identity-scoped bounded query cache, in-memory bearer state with 401 clearing, conflict notice, and reconnect/gap-aware WebSocket client | Implementation PR #248 rebase-merged at `eda9ceb` with six Conventional Commits; 98 Web tests in 17 files; spec 30 tests; lint, format, all seven toolchains `PASS`, 18/18 required PR checks and post-merge CI/CodeQL/Scorecard passed; jsdom/fake-socket only, no live consumer at this stage; WP-4.3 later uses its REST boundary |
+| WP-4.3 file explorer | Strict sandbox-relative file REST boundary, lazy-loaded virtualized tree, breadcrumbs, bounded filename search, multi-select, file-type icons, confirmed create/rename/delete, drag-and-drop moves with ETag conflicts, server-explained restriction badges, and cancelable uploads with local read progress | Implementation PR #250 rebase-merged at `8b99a23` with five Conventional Commits; 121 Web tests in 20 files; lint, format, typecheck, all seven toolchains `PASS`, 18/18 required PR checks and post-merge CI/CodeQL/Scorecard passed; jsdom/fetch-mock only, no browser or running server |
 | WP-1.8 compatibility harness | Official pinned Paper download with checksum verification, Java 25 headless start, host-provisioned token, authenticated `/api/v1/server`, conflicting Netty fixture, before/after-disable thread dumps, logs, and clean teardown | 14 offline harness tests, `node tools/build/verify-all.cjs`, a real local Paper 26.3 build 256 smoke run, and passing CI smoke entries on Ubuntu and Windows at `839b789`; no support tier |
 | PART 35 fixture stage 1 | Test-only `DeployMCTestA` plugin with stable identity, generated 1.0.0/1.1.0 descriptors and configs, enable/config/`/dmctest` signals, and Java 8 bytecode | Targeted clean build produced both JARs; ZIP descriptor/config and class major 52 inspected; CI-style `build verifyJava8` stored a configuration cache entry after the descriptor tasks were made cache-safe; PR #174 merged at `bdcd64a` with post-merge CI/CodeQL/Scorecard pass; no running server or harness use |
 | PART 35 broken-enable fixture | Test-only `DeployMCTestBrokenEnable` plugin that saves its config and throws during `onEnable` with stable test signals | Targeted clean build produced the JAR; ZIP descriptor/config and class major 52 inspected; PR #176 merged at `7c2100e` with post-merge CI/CodeQL/Scorecard pass; no running server, harness, or rollback execution |
@@ -1401,13 +1451,13 @@ The following are documented as intended behavior. They are **not** code.
 - Real-server execution of in-game `/deploymc` commands; the WP-1.8 smoke uses the HTTP API and a fixture disable command, not the product command surface.
 - Native review of the Japanese command and authentication catalogs.
 - Contract tests that check a running implementation against the API skeletons.
-- Product Web UI screens backed by live API data. The WP-4.1 shell provides hash routes and
-  loading/empty/error states for all 11 inventory screens, and the PART 36 doctor panel is the only
-  API-connected screen; file tree, editor, diff, deployment, console, audit, and the remaining
-  screens are still placeholders. WP-4.2 adds reusable REST/WebSocket client and state modules, but
-  no live screen consumes the query cache or conflict notice, no product event publisher feeds the
-  WebSocket client, and no real upgrade endpoint established an authenticated socket. The packaged UI
-  has not been rendered in a browser.
+- Product Web UI screens backed by live API data beyond doctor and files. The WP-4.1 shell provides
+  hash routes and loading/empty/error states for all 11 inventory screens; the PART 36 doctor panel
+  and the WP-4.3 file explorer are API-connected, while editor, diff, deployment, console, audit, and
+  the remaining screens are still placeholders. WP-4.2 adds reusable REST/WebSocket client and state
+  modules; WP-4.3 uses the REST boundary, identity-scoped invalidation, and conflict notice for file
+  data, but no product event publisher feeds the WebSocket client, no real upgrade endpoint
+  established an authenticated socket, and the packaged UI has not been rendered in a browser.
 - Running-server, tunnel, or Web UI consumption of the WP-3.6 protections. The embedded transport
   enforces them in server-free tests; no browser, tunnel terminator, or reverse proxy exercised them.
 - CLI commands beyond the skeleton; Python SDK client; TypeScript and Java SDKs.
@@ -1432,7 +1482,7 @@ The following are documented as intended behavior. They are **not** code.
 | `plugin/` | Shadow aggregator with mandatory relocations, final-JAR verifier, CI size report, descriptor, adapter classes, message catalog, relocated Netty/SnakeYAML, and `deploymc-web/` assets |
 | `buildSrc/` | Java implementations of `PluginJarVerifierTask`, `PluginJarSizeTask`, and `PluginJarFixturesTask` for configuration-cache compatibility and reproducible fixtures |
 | `docs/research/` | Naming, competitive, license, Bukkit descriptor, transport spike, and SnakeYAML 2.7 evidence; no hands-on server tests |
-| `web/` | Hash-routed React 18 shell with sidebar/header/content/status layout, light/dark/system design tokens, shortcuts, catalog-key toasts, redacted error boundary, and localized states for all 11 inventory screens; checked-in generated REST/AsyncAPI client modules, bounded REST client, identity-scoped cache, conflict notice, and reconnecting WebSocket client; 98 jsdom tests and gzip/Brotli precompression; only the doctor panel is API-connected and no browser has rendered it |
+| `web/` | Hash-routed React 18 shell with sidebar/header/content/status layout, light/dark/system design tokens, shortcuts, catalog-key toasts, redacted error boundary, and localized states for all 11 inventory screens; checked-in generated REST/AsyncAPI client modules, bounded REST client, identity-scoped cache, conflict notice, and reconnecting WebSocket client; sandbox-relative file explorer with virtualized lazy tree, bounded search, multi-select, confirmed mutations, ETag conflicts, and cancelable uploads; 121 jsdom tests in 20 files and gzip/Brotli precompression; doctor and file explorer screens are API-connected, no browser has rendered them |
 | `cli/` | Buildable Rust workspace; no HTTP client |
 | `sdk/python/` | Buildable package skeleton; no API client |
 | `sdk/typescript/`, `sdk/java/` | Not created |
