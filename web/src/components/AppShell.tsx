@@ -304,10 +304,12 @@ export function AppShell({
         </ErrorBoundary>
       </main>
 
-      <footer className="shell__status" role="status" aria-label={t(SHELL_KEYS.statusLabel)}>
-        <span>{t(SHELL_KEYS.appStatusPreAlpha)}</span>
-        <span>{t(SHELL_KEYS.statusReady)}</span>
-        <span>{t(SHELL_KEYS.statusRoute, { route: activeRouteLabel })}</span>
+      <footer className="shell__status" aria-label={t(SHELL_KEYS.statusLabel)}>
+        <div className="shell__status-items" role="status">
+          <span>{t(SHELL_KEYS.appStatusPreAlpha)}</span>
+          <span>{t(SHELL_KEYS.statusReady)}</span>
+          <span>{t(SHELL_KEYS.statusRoute, { route: activeRouteLabel })}</span>
+        </div>
       </footer>
 
       {helpOpen ? (
