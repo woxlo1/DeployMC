@@ -62,8 +62,10 @@ API client and state in [PR #248](https://github.com/woxlo1/DeployMC/pull/248), 
 WP-4.3 added the file explorer in [PR #250](https://github.com/woxlo1/DeployMC/pull/250),
 rebase-merged at `8b99a23` with five Conventional Commits preserved on `main`; its final evidence PR
 closed issue #65. WP-4.4 added the editor in [PR #252](https://github.com/woxlo1/DeployMC/pull/252),
-rebase-merged at `8b8117b` with eight Conventional Commits preserved on `main`; this final evidence PR
-closes issue #66.
+rebase-merged at `8b8117b` with eight Conventional Commits preserved on `main`; its final evidence PR
+closed issue #66. WP-4.5 added the history and diff UI in
+[PR #254](https://github.com/woxlo1/DeployMC/pull/254), rebase-merged at `08284b5` with three
+Conventional Commits preserved on `main`; this final evidence PR closes issue #67.
 
 This page states what exists in the repository and what does not. It is deliberately blunt:
 no feature is listed as working unless it was built and exercised. The [roadmap](../../ROADMAP.md)
@@ -517,11 +519,11 @@ gap warnings, and invalid-envelope warnings without rendering payload data.
 Evidence is server-free and jsdom/fake-socket only. No product server event publisher, editor,
 deployment screen, running server, browser, real WebSocket endpoint, E2E run, full integration suite,
 or in-game command consumed these surfaces. At WP-4.2 the Doctor panel was the only API-connected
-screen; WP-4.3 added the file explorer and WP-4.4 adds the editor below. New Japanese catalog strings
-are an AI-assisted draft pending native review. D-001 and D-002 are unchanged. The master
-specification targets `v0.5.0` for Phase 4, but no tag or GitHub Release is claimed and release gates
-#127-#130 remain open. The WP-4.2 final evidence PR closed issue #64, the WP-4.3 final evidence PR
-closed issue #65, and this WP-4.4 evidence PR closes issue #66.
+screen; WP-4.3 added the file explorer, WP-4.4 added the editor, and WP-4.5 adds the history and diff
+UI below. New Japanese catalog strings are an AI-assisted draft pending native review. D-001 and
+D-002 are unchanged. The master specification targets `v0.5.0` for Phase 4, but no tag or GitHub
+Release is claimed and release gates #127-#130 remain open. The WP-4.2, WP-4.3, and WP-4.4 final
+evidence PRs closed issues #64-#66, and this WP-4.5 evidence PR closes issue #67.
 
 ## WP-4.3 File explorer (issue #65)
 
@@ -610,8 +612,48 @@ editor. The doctor, file explorer, and editor screens are API-connected, but the
 been rendered in a browser. Japanese catalog strings are an AI-assisted draft pending native review.
 ADR-0011 still records no benchmark and no editor selection. D-001 and D-002 are unchanged. The
 master specification targets `v0.5.0` for Phase 4, but no tag or GitHub Release is claimed and release
-gates #127-#130 remain open. This final evidence PR records the consolidated evidence and closes
+gates #127-#130 remain open. Its final evidence PR records the consolidated evidence and closed
 issue #66.
+
+## WP-4.5 History and diff UI (issue #67)
+
+WP-4.5 connects the authenticated `snapshots` route to the generated snapshot, diff, and restore
+operations without changing OpenAPI or bypassing the bearer-token gate. `web/src/api/history.ts` is
+the only API boundary: it requires sandbox-relative paths and `snap_[0-9a-z]{26}` ids, closes diff
+modes to `auto`, `text`, `yaml`, `json`, and `jar`, caps pages at 50 records and the timeline at 500
+records, enforces a 2 MiB total diff-text budget, parses every response before React state, and
+normalizes quoted ETags before sending an unquoted `If-Match`. Restore resolves the live file entry
+revision through bounded listing calls; an unreadable parent or unproven absence fails closed, and an
+absent target omits `If-Match`.
+
+The UI shows a per-file timeline with actor, time, reason, and captured metadata; compares any two
+snapshots through closed selects in side-by-side or inline mode; renders semantic and JAR metadata
+views; and confirms restore in a dialog. Every read and restore decision stays server-authoritative:
+there is no local `snapshots.read` or `snapshots.restore` impersonation or bypass. The shared
+`?state=loading|empty|error` preview contract is preserved.
+
+| Command or evidence | Result |
+|---|---|
+| Implementation PR | [#254](https://github.com/woxlo1/DeployMC/pull/254) rebase-merged at `08284b5` on `2026-11-29T02:55:15Z`; three Conventional Commits remain individually on `main`: `27da005`, `e5e9a8f`, `08284b5` |
+| `git fetch origin main` | Success; implementation base `4931b34`, final evidence base `08284b5`; `main` had not advanced before merge |
+| `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Exit 0 for the three implementation commits; no commit-message output |
+| `node tools/build/verify-all.cjs` | `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, and `compat`; exit 0 |
+| `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | `BUILD SUCCESSFUL in 2s`, 74 actionable tasks up-to-date, exit 0 |
+| `git diff --check` | Exit 0, no output |
+| Merged-tree toolchain detail | Web 29 test files / 163 tests, including 6 API-boundary and 7 UI tests; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, and `pnpm build` passed; `node tools/i18n/check` reported 0 errors, 0 warnings, and 378 keys; `node --test tools/i18n/test/check.test.cjs` passed 7 tests |
+| PR required checks | 20/20 required check-runs passed before merge on `2026-11-29`; no failed or pending check; PR was `MERGEABLE` / `CLEAN` |
+| Japanese verification and post-merge evidence | [PR #254 verification](https://github.com/woxlo1/DeployMC/pull/254#issuecomment-7249725674) and [PR #254 post-merge evidence](https://github.com/woxlo1/DeployMC/pull/254#issuecomment-7249781000) |
+| Post-merge CI at `08284b5` | [46217985510](https://github.com/woxlo1/DeployMC/actions/runs/46217985510), `success` at `2026-11-29T02:57:32Z`; all Web, Java, CLI, Python, Spec, i18n, and Compatibility jobs passed on their hosts |
+| Post-merge CodeQL at `08284b5` | [46217985542](https://github.com/woxlo1/DeployMC/actions/runs/46217985542), `success` at `2026-11-29T02:58:12Z` |
+| Post-merge Scorecard at `08284b5` | [46217985523](https://github.com/woxlo1/DeployMC/actions/runs/46217985523), `success` at `2026-11-29T02:55:53Z` |
+
+Evidence is server-free and jsdom/fetch-mock only. No browser, running server, real WebSocket endpoint,
+E2E run, full integration suite, or in-game command exercised the history and diff UI. The doctor,
+file explorer, editor, and snapshots screens are API-connected, but the packaged UI has not been
+rendered in a browser. New Japanese catalog strings are an AI-assisted draft pending native review.
+D-001 and D-002 are unchanged. The master specification targets `v0.5.0` for Phase 4, but no tag or
+GitHub Release is claimed and release gates #127-#130 remain open. This final evidence PR records the
+consolidated evidence and closes issue #67.
 
 ## PART 40.3 early risk-reduction spikes (issue #118)
 
