@@ -770,7 +770,7 @@ def build_e2e_result(
         "tokenProvisionedFromHostFilesystem": True,
         "distinctPorts": api_port != minecraft_port,
         "sampleSeededInSandbox": (
-            sandbox["root"] / "plugins" / "DeployMC" / E2E_SAMPLE_NAME
+            sandbox["root"] / "plugins" / E2E_SAMPLE_NAME
         ).is_file(),
     }
     return {
