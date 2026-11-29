@@ -307,6 +307,21 @@ it. The `?state=loading|empty|error` preview contract is preserved and Japanese 
 AI-assisted draft. D-001 and D-002 are unchanged; Phase 4 targets `v0.5.0`, but no release is claimed
 while gates #127-#130 remain open.
 
+WP-4.6 Localization of the UI merged its implementation in [PR #256](https://github.com/woxlo1/DeployMC/pull/256)
+at `8325797` with four Conventional Commits preserved by rebase merge (`97cada3`, `1d9080f`,
+`30001fb`, `8325797`), with issue #68 closed by its final evidence PR. It adds lazy per-language catalog
+chunks with English as the bundled fail-closed fallback and Japanese loaded through dynamic import,
+ICU date/time/number/relative formatting with UTC `Intl`, persisted locale loading and RTL
+`document.documentElement.dir`, test-only pseudo/RTL catalogs hidden from the language switcher,
+development missing-key warnings with a cataloged generic fallback, and an ESLint rule rejecting
+hard-coded JSX prose. All 30 Web test files and 171 tests pass and all seven toolchains, 18/18 required
+PR checks (21 listed checks), and post-merge CI/CodeQL/Scorecard passed. `docs/i18n/STATUS.md` reports
+`en` and `ja` with 384 keys each, 0 missing, and 0 structural errors. Evidence is server-free with
+jsdom/fetch-mock only: no browser, running server, real WebSocket endpoint, E2E run, full integration
+suite, or in-game command exercised it. The `?state=loading|empty|error` preview contract is preserved
+and Japanese strings are an AI-assisted draft. D-001 and D-002 are unchanged; Phase 4 targets `v0.5.0`,
+but no release is claimed while gates #127-#130 remain open.
+
 PART 40.3 early risk-reduction spikes were merged in PR #210 at `a998f7e` under `docs/research/spikes/`,
 with a reproducible Windows replacement probe. The records distinguish observed output, source verification,
 and `NOT RUN` work; no support tier is claimed. Issue #118 closed at `2026-11-23T11:04:06Z`. PART 41

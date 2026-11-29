@@ -65,7 +65,9 @@ closed issue #65. WP-4.4 added the editor in [PR #252](https://github.com/woxlo1
 rebase-merged at `8b8117b` with eight Conventional Commits preserved on `main`; its final evidence PR
 closed issue #66. WP-4.5 added the history and diff UI in
 [PR #254](https://github.com/woxlo1/DeployMC/pull/254), rebase-merged at `08284b5` with three
-Conventional Commits preserved on `main`; this final evidence PR closes issue #67.
+Conventional Commits preserved on `main`; its final evidence PR closed issue #67. WP-4.6 added UI
+localization in [PR #256](https://github.com/woxlo1/DeployMC/pull/256), rebase-merged at `8325797`
+with four Conventional Commits preserved on `main`; this final evidence PR closes issue #68.
 
 This page states what exists in the repository and what does not. It is deliberately blunt:
 no feature is listed as working unless it was built and exercised. The [roadmap](../../ROADMAP.md)
@@ -519,11 +521,11 @@ gap warnings, and invalid-envelope warnings without rendering payload data.
 Evidence is server-free and jsdom/fake-socket only. No product server event publisher, editor,
 deployment screen, running server, browser, real WebSocket endpoint, E2E run, full integration suite,
 or in-game command consumed these surfaces. At WP-4.2 the Doctor panel was the only API-connected
-screen; WP-4.3 added the file explorer, WP-4.4 added the editor, and WP-4.5 adds the history and diff
-UI below. New Japanese catalog strings are an AI-assisted draft pending native review. D-001 and
-D-002 are unchanged. The master specification targets `v0.5.0` for Phase 4, but no tag or GitHub
-Release is claimed and release gates #127-#130 remain open. The WP-4.2, WP-4.3, and WP-4.4 final
-evidence PRs closed issues #64-#66, and this WP-4.5 evidence PR closes issue #67.
+screen; WP-4.3 added the file explorer, WP-4.4 added the editor, WP-4.5 added the history and diff UI,
+and WP-4.6 adds UI localization below. New Japanese catalog strings are an AI-assisted draft pending
+native review. D-001 and D-002 are unchanged. The master specification targets `v0.5.0` for Phase 4,
+but no tag or GitHub Release is claimed and release gates #127-#130 remain open. The WP-4.2 through
+WP-4.5 final evidence PRs closed issues #64-#67, and this WP-4.6 evidence PR closes issue #68.
 
 ## WP-4.3 File explorer (issue #65)
 
@@ -653,8 +655,48 @@ E2E run, full integration suite, or in-game command exercised the history and di
 file explorer, editor, and snapshots screens are API-connected, but the packaged UI has not been
 rendered in a browser. New Japanese catalog strings are an AI-assisted draft pending native review.
 D-001 and D-002 are unchanged. The master specification targets `v0.5.0` for Phase 4, but no tag or
-GitHub Release is claimed and release gates #127-#130 remain open. This final evidence PR records the
-consolidated evidence and closes issue #67.
+GitHub Release is claimed and release gates #127-#130 remain open. Its final evidence PR recorded the
+consolidated evidence and closed issue #67.
+
+## WP-4.6 Localization of the UI (issue #68)
+
+WP-4.6 closes the WP-4.6 tasks without changing the REST, WebSocket, configuration, or Java surfaces.
+English remains the bundled fail-closed catalog; Japanese is loaded on demand through a separate Vite
+chunk. `pseudo` and `rtl` are derived test catalogs accepted from storage for verification only and are
+not exposed in the user-facing language switcher. `createTranslator` handles the existing placeholders
+and plural branches plus `date`, `time`, `number`, and `relative` directives through `Intl` with UTC
+time zones. A missing key falls back to English and then to the cataloged `format.missingMessage`, with
+a `console.warn` only in development builds. `App` loads the catalog before switching the active
+translator, persists `deploymc.locale`, and sets `document.documentElement.dir` to `rtl` for the test
+locale. Doctor timestamps and snapshot record dates and sizes render through catalog formatters
+instead of raw strings. A local flat-config ESLint rule rejects sentence-like JSX text and
+user-facing attributes, with test files exempt. The shared `?state=loading|empty|error` preview
+contract is preserved.
+
+| Command or evidence | Result |
+|---|---|
+| Implementation PR | [#256](https://github.com/woxlo1/DeployMC/pull/256) rebase-merged at `8325797` on `2026-11-29T04:11:38Z`; four Conventional Commits remain individually on `main`: `97cada3`, `1d9080f`, `30001fb`, `8325797` |
+| Final evidence PR | This PR carries `Closes #68` and owns the status-page updates |
+| `git fetch origin main` | Success; implementation base `83ea2e1`, final evidence base `8325797`; `main` had not advanced before the implementation merge |
+| `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Exit 0 for the four implementation commits; no commit-message output |
+| `node tools/build/verify-all.cjs` | `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, and `compat`; exit 0 |
+| `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | `BUILD SUCCESSFUL`, exit 0 |
+| `git diff --check` | Exit 0, no output |
+| Merged-tree toolchain detail | Web 30 test files / 171 tests; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, and `pnpm build` passed; the build emitted `assets/ja--Dh42d5m.js` as a separate lazy catalog chunk; `node tools/i18n/check` reported 0 errors, 0 warnings, and 384 keys for each catalog; `node --test tools/i18n/test/check.test.cjs` passed 8 tests with 0 failures |
+| PR required checks | 18/18 required check-runs passed at `2026-11-29T04:11:02Z`; all 21 listed checks passed; no failed or pending check; PR was `MERGEABLE` / `CLEAN` |
+| Japanese verification and post-merge evidence | [PR #256 verification](https://github.com/woxlo1/DeployMC/pull/256#issuecomment-7250502329) and [PR #256 post-merge evidence](https://github.com/woxlo1/DeployMC/pull/256#issuecomment-7250540644) |
+| Post-merge CI at `8325797` | [46223709006](https://github.com/woxlo1/DeployMC/actions/runs/46223709006), `success` at `2026-11-29T04:13:53Z`; all Web, Java, CLI, Python, Spec, i18n, and Compatibility jobs passed on their hosts |
+| Post-merge CodeQL at `8325797` | [46223709056](https://github.com/woxlo1/DeployMC/actions/runs/46223709056), `success` at `2026-11-29T04:14:31Z` |
+| Post-merge Scorecard at `8325797` | [46223709008](https://github.com/woxlo1/DeployMC/actions/runs/46223709008), `success` at `2026-11-29T04:12:16Z` |
+
+Evidence is server-free with jsdom and fetch mocks only. No browser, running server, real WebSocket
+endpoint, E2E run, full integration suite, or in-game command exercised localization. The pseudo and
+RTL catalogs are test-only verification paths, not translated production locales. The doctor, file
+explorer, editor, and snapshots screens are API-connected, but the packaged UI has not been rendered
+in a browser. Japanese catalog strings are an AI-assisted draft pending native review. D-001 and
+D-002 are unchanged. The master specification targets `v0.5.0` for Phase 4, but no tag or GitHub
+Release is claimed and release gates #127-#130 remain open. This final evidence PR records the
+consolidated evidence and closes issue #68.
 
 ## PART 40.3 early risk-reduction spikes (issue #118)
 
