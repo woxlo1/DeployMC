@@ -23,6 +23,15 @@ test('parses simple and plural messages', () => {
   assert.deepEqual(parsed.categories, { count: ['one', 'other'] });
 });
 
+test('parses locale formatting directives', () => {
+  const parsed = parseIcu(
+    'Captured: {value, date, medium} ({relativeDays, relative, day}) · {size, number, integer}',
+  );
+
+  assert.deepEqual(parsed.arguments, ['relativeDays', 'size', 'value']);
+  assert.deepEqual(parsed.categories, {});
+});
+
 test('parses placeholders nested inside plural branches', () => {
   const parsed = parseIcu('{count, plural, one {# plugin for {name}} other {# plugins}}');
 
