@@ -86,6 +86,18 @@ properties in `src/index.css`.
 about, `Alt+I` identity). `?` opens the shortcut dialog; `Escape` closes it. Shortcuts are ignored
 while typing in form fields. The dialog traps focus while open and restores it on close.
 
+## Accessibility
+
+The file tree uses ARIA tree semantics and roving focus with arrow/Home/End/Enter/Space/Shift+F10
+navigation. Its action menu and confirmation dialogs trap focus and restore it on close. The move
+menu item opens a keyboard-reachable destination picker as an alternative to drag-and-drop. Diff rows
+and upload progress bars have catalog-backed accessible names.
+
+Automated evidence is server-free (jsdom, axe-core, and deterministic token checks); the exact
+commands, results, and explicitly `NOT RUN` manual screen-reader rows are in the
+[accessibility verification record](../docs/development/accessibility-smoke.md). No real browser,
+running server, or screen reader was used for that evidence.
+
 ## Security notes
 
 The shell does not store bearer tokens, render raw exception text, or expose host paths. The error
