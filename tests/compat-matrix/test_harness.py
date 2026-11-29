@@ -383,9 +383,12 @@ class HarnessTest(unittest.TestCase):
             data = sandbox["root"] / "plugins" / "DeployMC"
 
             self.assertEqual(
-                (data / harness.E2E_SAMPLE_NAME).read_text(encoding="utf-8"),
+                (sandbox["root"] / "plugins" / harness.E2E_SAMPLE_NAME).read_text(
+                    encoding="utf-8"
+                ),
                 harness.E2E_SAMPLE_BODY,
             )
+            self.assertFalse((data / harness.E2E_SAMPLE_NAME).exists())
             self.assertEqual(
                 (sandbox["root"] / "plugins" / "DeployMC.jar").read_bytes(), b"plugin"
             )
