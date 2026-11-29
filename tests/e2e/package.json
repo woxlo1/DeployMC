@@ -1,0 +1,17 @@
+{
+  "name": "@deploymc/e2e",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node scripts/check-manifest.mjs",
+    "test": "playwright test --config playwright.config.mjs --reporter=line"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}
