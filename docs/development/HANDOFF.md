@@ -1,11 +1,24 @@
 # Handoff
 
-Last updated: 2026-11-28. Read [AGENTS.md](../../AGENTS.md) first, then this file and
+Last updated: 2026-11-29. Read [AGENTS.md](../../AGENTS.md) first, then this file and
 [project status](project-status.md).
 
 ## What was just done
 
-- Issue #65 WP-4.3 File explorer is complete with this final evidence PR. PR #250
+- Issue #66 WP-4.4 Editor is complete with this final evidence PR. PR #252 rebase-merged eight
+  Conventional Commits at `8b8117b` on `2026-11-29T01:06:44Z`, preserving `a57d50d`, `fdc1390`,
+  `635b2d3`, `c24df46`, `5040571`, `bbfed26`, `244f974`, and `8b8117b` on `main`. The `files` route
+  now hosts a bounded UTF-8 text editor with a CSP-compatible same-origin lint worker, deterministic
+  fallback, closed presence counts, server-authoritative validation, revision-checked writes,
+  read-only decisions, manual conflict views, and unsaved-change guards. All 150 Web tests in 27
+  files pass; all seven toolchains, 18/18 required PR checks, and post-merge CI/CodeQL/Scorecard
+  passed. Evidence is server-free with jsdom, fetch mocks, and fake sockets/workers only: no browser,
+  running server, real WebSocket endpoint, E2E, full integration suite, or in-game command exercised
+  it. The `?state=loading|empty|error` preview contract is preserved, no CodeMirror or Monaco
+  dependency was added, ADR-0011 is unchanged, and Japanese strings are an AI-assisted draft.
+  D-001 and D-002 are unchanged, and no `v0.5.0` tag or release is claimed while gates #127-#130
+  remain open.
+- Issue #65 WP-4.3 File explorer is complete; its final evidence PR closed the issue. PR #250
   rebase-merged five Conventional Commits at `8b99a23` on `2026-11-28T06:57:36Z`, preserving
   `c49789f`, `feed420`, `6260f6b`, `87aceec`, and `8b99a23` on `main`. The `files` route now hosts a
   sandbox-relative explorer with a lazy-loaded virtualized tree, breadcrumbs, bounded filename search,
@@ -576,12 +589,12 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
 
 ## In flight
 
-- This final evidence pull request for issue #65 is not yet merged. It carries `Closes #65`; the issue
-  closes when the PR merges. PR #250 implementation evidence, Japanese verification and post-merge
+- This final evidence pull request for issue #66 is not yet merged. It carries `Closes #66`; the issue
+  closes when the PR merges. PR #252 implementation evidence, Japanese verification and post-merge
   comments, and passing PR checks and post-merge CI/CodeQL/Scorecard runs are recorded in the status
-  pages. The `feature/wp43-file-explorer-65` branch was deleted by the rebase merge, and
-  `docs/wp43-final-evidence-65` is temporary for this evidence update. No Dependabot PR was changed by
-  this work.
+  pages. The `feature/wp44-editor-66` branch still exists locally and remotely after the rebase
+  merge, and `feature/wp44-evidence-66` is temporary for this evidence update. No Dependabot PR was
+  changed by this work.
 - No issue #121 PRs remain in flight. PR #215 was rebase-merged at `267d690`; Japanese verification
   and post-merge evidence comments are recorded. All required checks and post-merge CI/CodeQL/
   Scorecard passed, and issue #121 closed at `2026-11-24T07:55:44Z`. No dependency PR was merged or
@@ -623,23 +636,27 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
   `feature/wp42-api-client-64-impl` was retained until PR #248 merged;
   `docs/wp42-final-evidence-64` was temporary for the WP-4.2 final evidence update.
   `feature/wp43-file-explorer-65` was deleted when PR #250 merged;
-  `docs/wp43-final-evidence-65` is temporary for this final evidence update. Evidence is recorded in
-  the status pages and pull-request comments.
+  `docs/wp43-final-evidence-65` was temporary for the WP-4.3 final evidence update.
+  `feature/wp44-editor-66` remains locally and remotely after PR #252 merged;
+  `feature/wp44-evidence-66` is temporary for the WP-4.4 final evidence update. Evidence is recorded
+  in the status pages and pull-request comments.
 - 17 open Dependabot PRs (#23-#39) have been triaged individually; no PR was merged, closed, rebased,
   or approved. Do not merge them in bulk. Owner decision D-009 records the pending dispositions.
-- Open issues: 57 immediately before this final evidence PR merges on 2026-11-28; issue #65 closes
-  on merge, leaving 56. Milestones `0.1.0` through `0.10.0` exist.
+- Open issues: 56 immediately before this final evidence PR merges on 2026-11-29; issue #66 closes
+  on merge, leaving 55. Milestones `0.1.0` through `0.10.0` exist.
 
 ## Blocked
 
-- Nothing blocks local implementation of WP-4.4 Editor. WP-3.2 through WP-3.7, WP-4.1, WP-4.2, and
-  WP-4.3 are complete; D-002 must still be resolved before real Cloudflare Access verification or
-  plan-specific guide claims, and release gates #127-#130 block a truthful `v0.4.0` tag or GitHub
-  Release. Stored token scopes are enforced as a narrowing filter by WP-3.4 RBAC, WP-3.5 records
-  privileged mutations and denials without an off-host anchor, WP-3.6 enforces transport protections
-  without a running-server consumer, WP-3.7 documents deployment checks that have not been run,
-  WP-4.1 renders a shell that no browser has exercised, WP-4.2 provides client/state modules that no
-  product event publisher consumes, and WP-4.3 exercises the file explorer only with jsdom/fetch mocks.
+- Nothing blocks local implementation of WP-4.5 History and diff UI. WP-3.2 through WP-3.7 and
+  WP-4.1 through WP-4.4 are complete; D-002 must still be resolved before real Cloudflare Access
+  verification or plan-specific guide claims, and release gates #127-#130 block a truthful `v0.4.0`
+  tag or GitHub Release. Stored token scopes are enforced as a narrowing filter by WP-3.4 RBAC,
+  WP-3.5 records privileged mutations and denials without an off-host anchor, WP-3.6 enforces
+  transport protections without a running-server consumer, WP-3.7 documents deployment checks that
+  have not been run, WP-4.1 renders a shell that no browser has exercised, WP-4.2 provides
+  client/state modules that no product event publisher consumes, WP-4.3 exercises the file explorer
+  only with jsdom/fetch mocks, and WP-4.4 exercises the editor only with jsdom, fetch mocks, and fake
+  sockets/workers.
 - Owner decisions D-001 through D-007 in [decisions pending](decisions-pending.md) affect later
   compatibility, Cloudflare, distribution, and community work. D-009 preserves the Dependabot PR
   branches #23-#39.
@@ -647,11 +664,11 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
 ## Exact next steps
 
 1. Merge this final evidence PR, wait for the required post-merge workflows, post the Japanese
-   post-merge evidence comment, and confirm issue #65 is closed as completed.
-2. Start WP-4.4 (issue #66), Editor. Do not claim real Cloudflare compatibility until D-002 is
-   resolved, and do not tag or publish `v0.5.0` until release gates #127-#130 are satisfied. Later work
-   may be prepared in parallel but must not merge ahead of an earlier open issue without owner
-   approval.
+   post-merge evidence comment, and confirm issue #66 is closed as completed.
+2. Start WP-4.5 (issue #67), History and diff UI. Do not claim real Cloudflare compatibility until
+   D-002 is resolved, and do not tag or publish `v0.5.0` until release gates #127-#130 are satisfied.
+   Later work may be prepared in parallel but must not merge ahead of an earlier open issue without
+   owner approval.
 3. Update project status, implementation status, this handoff, and AGENTS.md at the end of each
    session when repository state changes.
 
