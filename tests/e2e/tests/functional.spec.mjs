@@ -101,6 +101,7 @@ test('snapshots: the snapshot screen completes a real API-backed load', async ({
     { timeout: 15_000 },
   );
   await navigateRoute(page, 'snapshots');
+  await page.locator('.snapshot-history__form button[type="submit"]').click();
   const response = await responsePromise;
   expect(response.ok()).toBeTruthy();
   await expect(page.locator('[data-testid="error-boundary"]')).toHaveCount(0);
