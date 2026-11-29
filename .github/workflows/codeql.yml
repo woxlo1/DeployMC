@@ -42,6 +42,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Set up pnpm for Java autobuild
+        if: matrix.language == 'java-kotlin'
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 9.15.4
+      - name: Set up Node.js for Java autobuild
+        if: matrix.language == 'java-kotlin'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
       - name: Initialize CodeQL
         uses: github/codeql-action/init@9418214df1f2c4b8128c770156c409013b07d6b9 # v3
         with:

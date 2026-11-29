@@ -9,7 +9,7 @@ SHA, workflows use least-privilege `permissions`, and concurrent runs for the sa
 |---|---|---|
 | `ci.yml` | Push to `main`, pull requests, manual | Java build/tests, final-JAR verification, Java 8 bytecode, plugin JAR size report, and enforced Web/JAR bundle budgets on Ubuntu and Windows; pinned Paper smoke harness with a conflicting-library fixture and before/after-disable thread dumps plus offline harness tests on Ubuntu and Windows; Web lint, formatting, tests, and production build; CLI formatting, clippy, tests, and build on Ubuntu, Windows, and macOS; Python ruff, format, mypy, and pytest on Ubuntu and Windows; specification lint and checker tests; i18n structural check, checker tests, and a generated-status drift check |
 | `lint.yml` | Pull request opened, edited, synchronized, reopened | Conventional Commits via commitlint and the pull request title rules |
-| `codeql.yml` | Push to `main`, pull requests, weekly schedule, manual | CodeQL analysis for Java/Kotlin, JavaScript/TypeScript, and Python |
+| `codeql.yml` | Push to `main`, pull requests, weekly schedule, manual | CodeQL analysis for Java/Kotlin, JavaScript/TypeScript, and Python; Java/Kotlin autobuild prepares pinned pnpm because Gradle builds Web before Java |
 | `dependency-review.yml` | Pull request | Fails on newly introduced dependencies with high or critical advisories |
 | `scorecard.yml` | Weekly schedule, push to `main`, branch protection changes, manual | OpenSSF Scorecard, published to code scanning |
 | `labels.yml` | Push to `main` changing `.github/labels.tsv` or the workflow, manual | Creates/updates repository labels from the TSV using the `gh` CLI; never deletes |
