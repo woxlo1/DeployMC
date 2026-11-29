@@ -17,6 +17,7 @@ import { FileExplorer } from './FileExplorer';
 import { IdentityPanel } from './IdentityPanel';
 import { PlaceholderView } from './PlaceholderView';
 import { ShortcutHelpDialog } from './ShortcutHelpDialog';
+import { SnapshotHistory } from './SnapshotHistory';
 
 const LANGUAGE_LABEL_KEYS: Readonly<Record<Locale, string>> = {
   en: SHELL_KEYS.languageEn,
@@ -297,6 +298,7 @@ export function AppShell({
                 />
               ) : undefined}
               {location.route.id === 'doctor' ? <DoctorPanel locale={locale} t={t} /> : undefined}
+              {location.route.id === 'snapshots' ? <SnapshotHistory t={t} /> : undefined}
             </PlaceholderView>
           )}
         </ErrorBoundary>
