@@ -281,6 +281,19 @@ preview contract is preserved, the UI never builds absolute or traversal paths, 
 an AI-assisted draft. D-001 and D-002 are unchanged; Phase 4 targets `v0.5.0`, but no release is claimed
 while gates #127-#130 remain open.
 
+WP-4.4 Editor merged its implementation in [PR #252](https://github.com/woxlo1/DeployMC/pull/252)
+at `8b8117b` with eight Conventional Commits preserved by rebase merge, with issue #66 closed by its
+final evidence PR. It adds a bounded UTF-8 editor content boundary, a CSP-compatible same-origin lint
+worker with deterministic fallback, closed presence parsing that shows only state counts, and a plain
+`textarea` editor with server-authoritative validation, revision-checked writes, read-only decisions,
+manual conflict views, and unsaved-change guards. No CodeMirror or Monaco dependency was added and
+ADR-0011 remains unchanged. All 150 Web tests in 27 files pass and all seven toolchains, 18/18
+required PR checks, and post-merge CI/CodeQL/Scorecard passed. Evidence is server-free with jsdom,
+fetch mocks, and fake sockets/workers only: no browser, running server, real WebSocket, E2E run,
+full integration suite, or in-game command exercised it. The `?state=loading|empty|error` preview
+contract is preserved and Japanese strings are an AI-assisted draft. D-001 and D-002 are unchanged;
+Phase 4 targets `v0.5.0`, but no release is claimed while gates #127-#130 remain open.
+
 PART 40.3 early risk-reduction spikes were merged in PR #210 at `a998f7e` under `docs/research/spikes/`,
 with a reproducible Windows replacement probe. The records distinguish observed output, source verification,
 and `NOT RUN` work; no support tier is claimed. Issue #118 closed at `2026-11-23T11:04:06Z`. PART 41
