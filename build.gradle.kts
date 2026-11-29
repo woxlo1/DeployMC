@@ -1,5 +1,6 @@
 import com.diffplug.gradle.spotless.SpotlessExtension
 import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.api.tasks.bundling.Jar
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.api.tasks.testing.Test
 import org.gradle.jvm.toolchain.JavaLanguageVersion
@@ -38,6 +39,11 @@ subprojects {
         options.compilerArgs.addAll(listOf("-Xlint:all", "-Xlint:-options"))
     }
 
+    tasks.withType<Jar>().configureEach {
+        isPreserveFileTimestamps = false
+        isReproducibleFileOrder = true
+    }
+
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
         testLogging {
@@ -64,6 +70,43 @@ subprojects {
         }
     }
 }
+
+val webDir = rootProject.layout.projectDirectory.dir("web")
+val pnpmExecutable =
+    if (System.getProperty("os.name").lowercase().contains("windows")) "pnpm.cmd" else "pnpm"
+
+val installWebDependencies =
+    tasks.register<Exec>("installWebDependencies") {
+      group = "web"
+      description = "Installs the pinned Web UI dependencies with pnpm."
+      workingDir(webDir.asFile)
+      executable = pnpmExecutable
+      args("install", "--frozen-lockfile")
+      inputs.files(webDir.file("package.json"), webDir.file("pnpm-lock.yaml"))
+      outputs.dir(webDir.dir("node_modules/.pnpm"))
+    }
+
+val buildWeb =
+    tasks.register<Exec>("buildWeb") {
+      group = "web"
+      description = "Builds web/ and prepares web/dist for embedding in the plugin JAR."
+      dependsOn(installWebDependencies)
+      workingDir(webDir.asFile)
+      executable = pnpmExecutable
+      args("build")
+      inputs.files(
+        webDir.file("package.json"),
+        webDir.file("pnpm-lock.yaml"),
+        webDir.file("index.html"),
+        webDir.file("tsconfig.json"),
+        webDir.file("vite.config.ts"),
+        webDir.file("budget.json"),
+      )
+      inputs.dir(webDir.dir("src"))
+      inputs.dir(webDir.dir("scripts"))
+      outputs.dir(webDir.dir("dist"))
+      outputs.dir(webDir.dir("reports"))
+    }
 
 tasks.register("verifyJava8") {
     group = "verification"

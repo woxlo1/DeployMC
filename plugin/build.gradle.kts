@@ -10,12 +10,31 @@ description = "DeployMC plugin aggregator and shaded distribution."
 
 val webDistDir = rootProject.layout.projectDirectory.dir("web/dist")
 val webIndexFile = webDistDir.file("index.html").asFile
+val webAssetsDir = webDistDir.dir("assets").asFile
 val webResourcesDir = layout.buildDirectory.dir("generated/resources/web")
+val buildWebTask = rootProject.tasks.named("buildWeb")
+
+val verifyWebDist =
+    tasks.register("verifyWebDist") {
+      group = "verification"
+      description = "Fails when the built Web UI is missing before it is embedded."
+      dependsOn(buildWebTask)
+      inputs.file(webIndexFile).withPropertyName("webIndex")
+      inputs.dir(webAssetsDir).withPropertyName("webAssets")
+      doLast {
+        val inputFiles = inputs.files.files
+        val index = inputFiles.firstOrNull { it.name == "index.html" }
+        check(index?.isFile == true) { "web/dist/index.html is missing; run the buildWeb task." }
+        val assets = index?.parentFile?.resolve("assets")?.listFiles()
+        check(!assets.isNullOrEmpty()) { "web/dist/assets is empty; run the buildWeb task." }
+      }
+    }
 
 val copyWebDist =
     tasks.register<Sync>("copyWebDist") {
       from(webDistDir)
       into(webResourcesDir.map { it.dir("deploymc-web") })
+      dependsOn(buildWebTask, verifyWebDist)
       inputs.file(webIndexFile).withPropertyName("webIndex")
     }
 
