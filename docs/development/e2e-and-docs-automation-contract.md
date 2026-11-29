@@ -47,9 +47,9 @@ The compatibility harness remains the only owner of the Paper lifecycle.
   mechanism only; it does not change the product or expose a new product behavior.
 - The functional login scenario enters the token through the real identity screen, proving that the
   product's own login flow works. Other scenarios reuse the same UI login state for API calls.
-- An explicit negative scenario opens a browser context with empty `extraHTTPHeaders` and confirms
-  that a token-free API request receives HTTP 401. The static shell is loaded only to establish a
-  same-origin page; no unauthenticated API response is counted as a pass.
+- An explicit negative scenario uses a Playwright `APIRequestContext` with an empty `Authorization`
+  header and confirms that a token-free API request receives HTTP 401. Reading the status through
+  the request context avoids browser fetch being converted to a network error by page policies.
 - No token is persisted by the browser, placed in a URL, used as a subprotocol, or recorded in an
   artifact. The identity panel already keeps the token in memory only.
 
