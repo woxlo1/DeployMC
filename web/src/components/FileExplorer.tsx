@@ -39,6 +39,7 @@ import type { SocketFactory } from '../events/socket';
 import type { Translator } from '../i18n';
 import { EDITOR_KEYS, FILE_KEYS, SHELL_KEYS } from '../i18n/keys';
 import { queryCache } from '../api/queryCache';
+import { useModalFocus } from '../hooks/useModalFocus';
 import { useToast } from '../toast/context';
 import { ConflictNotice } from './ConflictNotice';
 import { FileEditor } from './FileEditor';
@@ -190,9 +191,24 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(320);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const nameDialogRef = useRef<HTMLFormElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const confirmDialogRef = useRef<HTMLDivElement>(null);
+  const confirmCancelRef = useRef<HTMLButtonElement>(null);
   const uploadControllers = useRef(new Map<string, AbortController>());
   const dirtyChangeRef = useRef(onEditorDirtyChange);
   dirtyChangeRef.current = onEditorDirtyChange;
+
+  const handleNameDialogKeyDown = useModalFocus(nameDialogRef, {
+    active: nameDialog !== null,
+    onClose: () => setNameDialog(null),
+    initialFocusRef: nameInputRef,
+  });
+  const handleConfirmDialogKeyDown = useModalFocus(confirmDialogRef, {
+    active: confirmDialog !== null,
+    onClose: () => setConfirmDialog(null),
+    initialFocusRef: confirmCancelRef,
+  });
 
   useEffect(() => () => dirtyChangeRef.current?.(false), []);
 
@@ -1100,12 +1116,16 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
           {nameDialog === null ? null : (
             <div className="file-explorer__dialog-backdrop">
               <form
+                ref={nameDialogRef}
                 className="file-explorer__dialog"
                 role="dialog"
                 aria-modal="true"
+                aria-labelledby="file-name-dialog-title"
+                tabIndex={-1}
+                onKeyDown={handleNameDialogKeyDown}
                 onSubmit={(event) => void submitNameDialog(event)}
               >
-                <h4>
+                <h4 id="file-name-dialog-title">
                   {t(
                     nameDialog.mode === 'rename'
                       ? FILE_KEYS.renameTitle
@@ -1117,7 +1137,7 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
                 <label>
                   <span>{t(FILE_KEYS.nameLabel)}</span>
                   <input
-                    autoFocus
+                    ref={nameInputRef}
                     value={nameDialog.value}
                     onChange={(event) =>
                       setNameDialog({ ...nameDialog, value: event.target.value })
@@ -1138,8 +1158,16 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
 
           {confirmDialog === null ? null : (
             <div className="file-explorer__dialog-backdrop">
-              <div className="file-explorer__dialog" role="dialog" aria-modal="true">
-                <h4>
+              <div
+                ref={confirmDialogRef}
+                className="file-explorer__dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="file-confirm-dialog-title"
+                tabIndex={-1}
+                onKeyDown={handleConfirmDialogKeyDown}
+              >
+                <h4 id="file-confirm-dialog-title">
                   {t(confirmDialog.mode === 'delete' ? FILE_KEYS.deleteTitle : FILE_KEYS.moveTitle)}
                 </h4>
                 <p>
@@ -1156,7 +1184,11 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
                         : FILE_KEYS.moveConfirm,
                     )}
                   </button>
-                  <button type="button" onClick={() => setConfirmDialog(null)}>
+                  <button
+                    ref={confirmCancelRef}
+                    type="button"
+                    onClick={() => setConfirmDialog(null)}
+                  >
                     {t(FILE_KEYS.cancel)}
                   </button>
                 </div>
