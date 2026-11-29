@@ -1,27 +1,38 @@
 # Localization Status
 
-Last updated: 2026-11-19.
+Last updated: 2026-11-29.
 
 The generated source of truth is [docs/i18n/STATUS.md](../i18n/STATUS.md). Do not edit that file by
 hand; regenerate it with `node tools/i18n/check --write-status`.
 
 | Locale | Keys | Missing | Structural errors | Review status |
 |---|---:|---:|---:|---|
-| en | 7 | 0 | 0 | source |
-| ja | 7 | 0 | 0 | machine-translated-draft, no native review |
+| en | 384 | 0 | 0 | source |
+| ja | 384 | 0 | 0 | machine-translated-draft, no native review |
 
-Structural checks cover placeholder parity, ICU syntax, and plural `other` branches. Missing or
-stale translations warn and fall back to English at runtime; structural errors fail CI.
+Structural checks cover placeholder parity, ICU syntax, plural `other` branches, and locale
+formatting directives. Missing or stale translations warn and fall back to English at runtime;
+structural errors fail CI.
 
-Verified commands on 2026-11-18:
+Verified commands on 2026-11-29:
 
 ```text
 node tools/i18n/check
 i18n check passed: 0 error(s), 0 warning(s)
 
 node --test tools/i18n/test/check.test.cjs
-7 tests passed
+8 tests, 8 pass, 0 fail
 ```
+
+WP-4.6 completed the UI localization tasks. English remains bundled as the fail-closed fallback;
+Japanese is loaded on demand as a separate Vite chunk. The translator supports `date`, `time`,
+`number`, and `relative` directives through `Intl` with UTC. `pseudo` and `rtl` are derived test-only
+catalogs accepted from persisted storage for verification; they are not exposed in the language
+switcher and are not production translations. Missing keys fall back through English to the cataloged
+generic message and emit a warning only in development builds. A local ESLint rule rejects
+sentence-like JSX text and user-facing attributes in source components. The Web tests use jsdom and
+fetch mocks only; no browser or running server rendered these paths, and Japanese strings remain an
+AI-assisted draft with no native-review claim.
 
 ## Plugin messages
 

@@ -100,7 +100,8 @@ UI, with structural validation in CI:
 
 ### Follow-up
 
-- Add pseudo-locale and RTL tests.
+- Pseudo-locale and RTL tests were added in WP-4.6; keep them as verification paths, not
+  production locales.
 - Add a translation-status check for documentation headers.
 - Keep the plugin message runtime and its fallback chain under test as new keys are added.
 - Recruit native reviewers before claiming a translation is reviewed.
@@ -110,9 +111,10 @@ UI, with structural validation in CI:
 ## Evidence and validation
 
 - `tools/i18n/check` and its tests exist. The checker validates ICU syntax, placeholders,
-  plural `other` branches, missing keys, unused keys, and catalog staleness.
-- The generated `docs/i18n/STATUS.md` reports the current catalogs. `en` and `ja` each
-  have 7 keys with 0 structural errors at the time of writing.
+  plural `other` branches, locale formatting directives, missing keys, unused keys, and catalog
+  staleness.
+- The generated `docs/i18n/STATUS.md` reports the current catalogs. On 2026-11-29 `en` and `ja`
+  each had 384 keys, 0 missing, and 0 structural errors.
 - CI run
   [44039215763](https://github.com/woxlo1/DeployMC/actions/runs/44039215763) passed the
   i18n job on 2026-11-17.
@@ -124,8 +126,18 @@ UI, with structural validation in CI:
   placeholders, missing-key and missing-placeholder diagnostics, partial fallback, JVM-default-locale
   isolation, sender locale detection, and legacy color translation. See
   [plugin messages](../i18n/plugin-messages.md).
-- **Not verified:** no native-speaker review exists, no RTL locale is implemented, and no
-  real-server plugin message behavior has been observed.
+- WP-4.6 added lazy per-language Web chunks, `Intl`-based date/time/number/relative formatting,
+  persisted locale loading, test-only pseudo/RTL verification catalogs, development missing-key
+  warnings, and an ESLint rule against hard-coded JSX prose. PR
+  [#256](https://github.com/woxlo1/DeployMC/pull/256) rebase-merged four Conventional Commits at
+  `8325797`; 30 Web test files and 171 tests passed, and post-merge CI
+  [46223709006](https://github.com/woxlo1/DeployMC/actions/runs/46223709006), CodeQL
+  [46223709056](https://github.com/woxlo1/DeployMC/actions/runs/46223709056), and Scorecard
+  [46223709008](https://github.com/woxlo1/DeployMC/actions/runs/46223709008) passed.
+- **Not verified:** no native-speaker review exists; `pseudo` and `rtl` are test-only verification
+  catalogs and not a translated production RTL locale; no browser, running server, real WebSocket,
+  E2E run, full integration suite, or in-game command exercised UI localization; no real-server
+  plugin message behavior has been observed.
 
 ## References
 
