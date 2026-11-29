@@ -386,7 +386,10 @@ class HarnessTest(unittest.TestCase):
                 (data / harness.E2E_SAMPLE_NAME).read_text(encoding="utf-8"),
                 harness.E2E_SAMPLE_BODY,
             )
-            self.assertEqual((data / "DeployMC.jar").read_bytes(), b"plugin")
+            self.assertEqual(
+                (sandbox["root"] / "plugins" / "DeployMC.jar").read_bytes(), b"plugin"
+            )
+            self.assertFalse((data / "DeployMC.jar").exists())
             self.assertIn("server-port=40223", (sandbox["root"] / "server.properties").read_text(encoding="utf-8"))
             self.assertFalse(
                 any(
