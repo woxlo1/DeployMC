@@ -63,7 +63,10 @@ has landed.
 - [ ] Coverage targets defined and met for security-critical modules. Evidence: targets in
       [quality](quality.md); measurement #119.
 - [ ] Performance budgets met and documented; soak test passed. Evidence: not yet; #119.
-- [ ] Accessibility checks pass; keyboard-only operation of core workflows. Evidence: not yet; #70.
+- [ ] Accessibility checks pass; keyboard-only operation of core workflows. Partial: WP-4.7 added
+      server-free axe, token-contrast, and keyboard-operation tests, recorded in the
+      [accessibility smoke record](accessibility-smoke.md). All manual screen-reader and real-browser
+      rows remain `NOT RUN`; #70 stays open.
 
 ## 17.5 Documentation and Localization
 
