@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 import { readContext } from '../context.mjs';
 import { signIn } from '../helpers.mjs';
 import { ASSETS, CAPTURE_ROUTES, LOCALES } from '../manifest.mjs';
@@ -51,6 +51,14 @@ async function captureRoute(page, route, locale, frameDir, index) {
       await page.locator('.doctor__form button[type="submit"]').click();
       await page.locator('.doctor__report').waitFor({ timeout: 15_000 });
     }
+  } else if (route === 'snapshots') {
+    await page.locator('.snapshot-history__form').waitFor();
+    const response = page.waitForResponse(
+      (candidate) => candidate.url().includes('/api/v1/snapshots'),
+      { timeout: 15_000 },
+    );
+    await page.locator('.snapshot-history__form button[type="submit"]').click();
+    expect((await response).ok()).toBeTruthy();
   }
   await settle(page);
   await assertNoTokenField(page);
