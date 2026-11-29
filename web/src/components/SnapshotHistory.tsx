@@ -19,6 +19,7 @@ import {
 import type { DiffLineChange, SnapshotDiff, SnapshotRecord } from '../api/generated';
 import { useAuth } from '../auth/store';
 import type { Translator } from '../i18n';
+import { useModalFocus } from '../hooks/useModalFocus';
 import { SNAPSHOT_KEYS } from '../i18n/keys';
 import { useToast } from '../toast/context';
 
@@ -142,6 +143,14 @@ export function SnapshotHistory({ t }: SnapshotHistoryProps) {
   const [restoring, setRestoring] = useState(false);
   const loadController = useRef<AbortController | null>(null);
   const diffController = useRef<AbortController | null>(null);
+  const restoreDialogRef = useRef<HTMLDivElement>(null);
+  const restoreCancelRef = useRef<HTMLButtonElement>(null);
+
+  const handleRestoreDialogKeyDown = useModalFocus(restoreDialogRef, {
+    active: restoreTarget !== null,
+    onClose: () => setRestoreTarget(null),
+    initialFocusRef: restoreCancelRef,
+  });
 
   const handleError = useCallback(
     (error: unknown): void => {
@@ -665,10 +674,13 @@ export function SnapshotHistory({ t }: SnapshotHistoryProps) {
       {restoreTarget === null ? null : (
         <div className="file-explorer__dialog-backdrop">
           <div
+            ref={restoreDialogRef}
             className="file-explorer__dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="snapshot-restore-title"
+            tabIndex={-1}
+            onKeyDown={handleRestoreDialogKeyDown}
           >
             <h3 id="snapshot-restore-title">{t(SNAPSHOT_KEYS.restoreTitle)}</h3>
             <p>
@@ -679,7 +691,12 @@ export function SnapshotHistory({ t }: SnapshotHistoryProps) {
             </p>
             {restoring ? <p role="status">{t(SNAPSHOT_KEYS.restoreChecking)}</p> : null}
             <div className="file-explorer__dialog-actions">
-              <button type="button" onClick={() => setRestoreTarget(null)} disabled={restoring}>
+              <button
+                ref={restoreCancelRef}
+                type="button"
+                onClick={() => setRestoreTarget(null)}
+                disabled={restoring}
+              >
                 {t(SNAPSHOT_KEYS.restoreCancel)}
               </button>
               <button type="button" onClick={() => void confirmRestore()} disabled={restoring}>
