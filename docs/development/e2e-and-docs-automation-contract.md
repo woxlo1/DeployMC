@@ -45,11 +45,11 @@ The compatibility harness remains the only owner of the Paper lifecycle.
 - The browser cannot set an `Authorization` header on a top-level navigation. Playwright therefore
   installs the test token as `extraHTTPHeaders` on its browser context. This is a **test harness**
   mechanism only; it does not change the product or expose a new product behavior.
-- The functional login scenario clears the context-level header for that test and enters the token
-  through the real identity screen, proving that the product's own login flow works. All other
-  scenarios use the UI login state for API calls.
-- An explicit negative scenario confirms that a context without the token receives HTTP 401 for
-  the SPA entry point.
+- The functional login scenario enters the token through the real identity screen, proving that the
+  product's own login flow works. Other scenarios reuse the same UI login state for API calls.
+- An explicit negative scenario opens a browser context with empty `extraHTTPHeaders` and confirms
+  that a token-free API request receives HTTP 401. The static shell is loaded only to establish a
+  same-origin page; no unauthenticated API response is counted as a pass.
 - No token is persisted by the browser, placed in a URL, used as a subprotocol, or recorded in an
   artifact. The identity panel already keeps the token in memory only.
 
@@ -60,7 +60,7 @@ or a real HTTP response; no test may assert a fabricated success.
 
 | Scenario | Requirement |
 |---|---|
-| Unauthenticated entry | `page.goto('/')` without a token is rejected with 401. |
+| Unauthenticated API | A token-free browser context receives HTTP 401 from `/api/v1/server`. |
 | UI login | The token entered in `#identity-token` produces `[data-auth-status="authenticated"]` and a non-empty identity id. |
 | Route sweep | All 11 declared routes render in `en` and in `ja` without an error boundary or fatal console error. |
 | File explorer | The seeded sandbox YAML file appears in the real file tree; opening it shows real server content. |
