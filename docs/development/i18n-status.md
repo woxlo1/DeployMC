@@ -39,6 +39,11 @@ progress. `docs/i18n/STATUS.md` reports 397 keys per catalog with 0 missing and 
 `node tools/i18n/check` and its 8 tool tests were rerun with the results shown above. Japanese entries
 remain an AI-assisted draft with no native-review claim.
 
+WP-4.8 changed build and packaging only: no user-facing string or catalog key was added, removed, or
+changed. `node tools/i18n/check` was rerun for the final evidence PR and again reported 0 errors,
+0 warnings, and 397 keys per catalog with 0 missing and 0 structural errors, so the table above is
+unchanged. Japanese entries remain an AI-assisted draft with no native-review claim.
+
 ## Plugin messages
 
 WP-1.6 added the Bukkit-family [plugin message runtime](../i18n/plugin-messages.md). Its Java

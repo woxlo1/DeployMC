@@ -41,7 +41,9 @@ with eight Conventional Commits; its final evidence PR closed issue #66. WP-4.5 
 diff UI implementation in PR #254 at `08284b5` with three Conventional Commits; its final evidence PR
 closed issue #67. WP-4.6 merged its UI localization implementation in PR #256 at `8325797` with four
 Conventional Commits; its final evidence PR closed issue #68. WP-4.7 merged accessibility and quality
-in PR #258 at `272989e` with eight Conventional Commits; this final evidence PR closes issue #69.
+in PR #258 at `272989e` with eight Conventional Commits; its final evidence PR closed issue #69. WP-4.8
+merged Web embedding and size budgets in PR #260 at `aa906a2` with seven Conventional Commits; this
+final evidence PR closes issue #70.
 
 This is the session-level status page. For per-component facts use
 [implementation status](implementation-status.md); for intended design use the
@@ -106,8 +108,9 @@ under Part 39.3.
    PR #254 at `08284b5`; its final evidence closed the issue without claiming a release. WP-4.6
    (issue #68, milestone `0.5.0`) merged UI localization in PR #256 at `8325797`; its final evidence
    closed the issue without claiming a release. WP-4.7 (issue #69, milestone `0.5.0`) merged
-   accessibility and quality in PR #258 at `272989e`; this final evidence closes the issue without
-   claiming a release.
+   accessibility and quality in PR #258 at `272989e`; its final evidence closed the issue without
+   claiming a release. WP-4.8 (issue #70, milestone `0.5.0`) merged Web embedding and size budgets in
+   PR #260 at `aa906a2`; this final evidence closes the issue without claiming a release.
    Issue #115 (PART 35 fixtures) is complete: stage 1 merged the
   coverage map and a source-built versioned healthy plugin in PR #174 at `bdcd64a`; PRs #175-#178
   added documentation evidence, broken-enable, broken-descriptor, and slow-enable fixtures through
@@ -1484,8 +1487,44 @@ browser, screen reader, running server, real WebSocket endpoint, E2E run, full i
 in-game command exercised accessibility behavior. Every manual row in the
 [accessibility smoke record](accessibility-smoke.md) is `NOT RUN`, and this is not a conformance audit.
 Japanese catalog strings are an AI-assisted draft pending native review. D-001 and D-002 are unchanged,
-and no `v0.5.0` tag or GitHub Release is claimed while gates #127-#130 remain open. This final evidence
-PR records the consolidated evidence and closes issue #69.
+and no `v0.5.0` tag or GitHub Release is claimed while gates #127-#130 remain open. The WP-4.7 final
+evidence PR closed issue #69.
+
+## WP-4.8 Embedding and size budget (issue #70)
+
+WP-4.8 is complete. PR #260 rebase-merged the Web build and budget work at `aa906a2` on
+`2026-11-29T06:07:40Z`, preserving seven Conventional Commits on `main`: `4207183`, `d968c94`,
+`6cef3db`, `12f6748`, `f036f1c`, `4c69c94`, and `aa906a2`. Root Gradle installs pinned pnpm
+dependencies, builds and verifies `web/dist`, and embeds it in a reproducible JAR. Vite emits a
+separate `react-vendor` chunk, disables production source maps by default, and writes a deterministic
+bundle report. `web/budget.json` holds the enforced gzip total, largest-chunk, and JAR limits; the
+checker fails closed and runs in the `java` CI job with an uploaded report. CodeQL Java autobuild now
+prepares pinned pnpm/Node because `gradlew testClasses` reaches the Web tasks.
+
+| Evidence | Result |
+|---|---|
+| Final evidence PR | This PR carries `Closes #70` and owns the status-page updates |
+| Local `git fetch origin main` | Success; implementation base `0ba086f`, final evidence base `aa906a2` |
+| Local `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Exit 0 for the seven implementation commits, with no output |
+| Local `node tools/build/verify-all.cjs` | `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, and `compat`; exit 0 on two consecutive runs after the axe timeout fix (35 Web files / 189 tests) |
+| Local `.\\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | Success, exit 0 |
+| Local `git diff --check` | Success, no output |
+| Budget and determinism detail | `node tools/quality/check.cjs` reported all three budgets `PASS` with exit 0: Web JS gzip total 96,602 bytes (limit 110,000), largest chunk 45,640 bytes (limit 60,000), plugin JAR 4,981,517 bytes (limit 5,500,000). `node --test tools/quality/test/report.test.cjs` passed 8/8 tests. Sixteen Web artifact SHA-256 values matched across clean rebuilds; the plugin JAR hash `28F32B03DAA8AD0E8670DF72CF05844004B9004E837A773DAB62A51F76E9D83E` and 4,981,517-byte size were stable across repeated packaging. |
+| PR required checks | 18/18 required check-runs passed before merge at `2026-11-29T06:07:01Z`; no failed or pending check; PR was `MERGEABLE` / `CLEAN`. The first CI run's CodeQL Java autobuild failed because `pnpm` was absent; the added pnpm/Node setup resolved it and the rerun passed. |
+| Japanese pre-merge verification | [PR #260 verification](https://github.com/woxlo1/DeployMC/pull/260#issuecomment-7251661483) |
+| Japanese post-merge evidence | [PR #260 post-merge evidence](https://github.com/woxlo1/DeployMC/pull/260#issuecomment-7251700903) |
+| Post-merge CI at `aa906a2` | [46232091592](https://github.com/woxlo1/DeployMC/actions/runs/46232091592), `success` at `2026-11-29T06:10:33Z` |
+| Post-merge CodeQL at `aa906a2` | [46232091517](https://github.com/woxlo1/DeployMC/actions/runs/46232091517), `success` at `2026-11-29T06:10:49Z` |
+| Post-merge Scorecard at `aa906a2` | [46232091578](https://github.com/woxlo1/DeployMC/actions/runs/46232091578), `success` at `2026-11-29T06:08:16Z` |
+
+Evidence is local, deterministic, and server-free: no browser, running server, Bukkit mock, real
+WebSocket endpoint, E2E run, full integration suite, in-game command, or screen reader exercised the
+embedding or budget paths. The two full-app axe sweeps have explicit timeouts for parallel Vitest
+runs; assertions are unchanged. No new dependency or user-facing string was added, so i18n catalogs
+are unchanged. The `?state=loading|empty|error` preview contract is preserved. Budgets are regression
+thresholds for deterministic local artifacts, not performance, support-tier, compatibility, or release
+claims. D-001 and D-002 are unchanged, and no `v0.5.0` tag or GitHub Release is claimed while gates
+#127-#130 remain open. This final evidence PR records the consolidated evidence and closes issue #70.
 
 ## PART 40.3 early risk-reduction spikes (issue #118)
 
@@ -1804,10 +1843,12 @@ editor at `8b8117b` with eight Conventional Commits, and its final evidence PR c
 WP-4.5 (issue #67), History and diff UI, is complete; PR #254 rebase-merged the UI at `08284b5` with
 three Conventional Commits, and its final evidence PR closed the issue. WP-4.6 (issue #68), Localization
 of the UI, is complete; PR #256 rebase-merged localization at `8325797` with four Conventional Commits.
-WP-4.7 (issue #69), Accessibility and quality, is complete with this final evidence PR; PR #258
-rebase-merged the work at `272989e` with eight Conventional Commits, and manual screen-reader rows
-remain `NOT RUN`. Owner decision D-002 remains open, so no real Cloudflare Access
-verification or plan-specific guide claim is made until the owner decides.
+WP-4.7 (issue #69), Accessibility and quality, is complete; PR #258 rebase-merged the work at
+`272989e` with eight Conventional Commits, and manual screen-reader rows remain `NOT RUN`. WP-4.8
+(issue #70), Embedding and size budget, is complete with this final evidence PR; PR #260 rebase-merged
+the work at `aa906a2` with seven Conventional Commits, and budgets are regression thresholds only.
+Owner decision D-002 remains open, so no real Cloudflare Access verification or plan-specific guide
+claim is made until the owner decides.
 Work on later items may be
 prepared in parallel but must not be merged ahead of an earlier open issue unless the owner
 explicitly approves.
