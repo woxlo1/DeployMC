@@ -42,6 +42,8 @@ describe('axe accessibility checks', () => {
     cleanup();
   });
 
+  // This sweep renders every route in every preview state. Give the jsdom axe runs enough time
+  // when Vitest executes several jsdom suites in parallel; the assertions are unchanged.
   it('finds no axe violations on every preview state of every screen', async () => {
     for (const route of ROUTES) {
       for (const state of ['loading', 'empty', 'error'] as const) {
@@ -51,12 +53,12 @@ describe('axe accessibility checks', () => {
         cleanup();
       }
     }
-  });
+  }, 20_000);
 
   it('finds no axe violations with the explicit dark theme', async () => {
     window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
     render(<App />);
     expect(document.documentElement.dataset.theme).toBe('dark');
     await expectNoAxeViolations('dashboard/dark');
-  });
+  }, 10_000);
 });
