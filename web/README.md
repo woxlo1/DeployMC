@@ -40,7 +40,8 @@ is a rendering contract, not a simulated API response.
 The files screen provides a bounded, sandbox-relative tree. Directories load lazily one level at a
 time; rows are virtualized for scrolling. Filename search is limited to the first 200 matching names
 within the first four directory levels. Selection supports click, Ctrl/Cmd-click, and Shift-click
-ranges. The context menu offers create, rename, and delete; delete and move require confirmation.
+ranges. The context menu offers edit, create, rename, and delete; delete and move require
+confirmation.
 Rename and move send the current ETag as `If-Match`, and a stale write opens the shared conflict
 notice instead of replaying automatically.
 
@@ -50,6 +51,30 @@ not expose an upload percentage, so no network percentage is invented. Uploads c
 Permission gates and protected/readonly badges are derived from the verified identity and the
 server's `GET /api/v1/me?explain=` decision. The UI never constructs an absolute path, `..`, or a
 backslash path from user input.
+
+## Editor
+
+The context menu's **Edit** action opens a bounded text editor on the files screen. Content is read
+lazily as strict UTF-8, capped at 2 MiB / 1,000,000 code points / 50,000 lines, and rendered in a
+plain `textarea`; no CodeMirror or Monaco dependency is added. Language mode is a closed set of
+`auto`, `yaml`, `json`, `toml`, `properties`, and `text`; wrap and font size are local preferences.
+
+A same-origin module worker produces local hints with a deterministic fallback when `Worker` is
+unavailable. Those hints are advisory only: the authenticated `POST /api/v1/files/validate` result
+is authoritative, and ERROR findings block saving. There is no "save despite errors" action. A save
+validates content first, then writes with the full-file revision from the read as `If-Match`. A stale
+write opens yours/theirs/merged text areas for manual resolution; no automatic merge or blind
+overwrite is performed.
+
+Read/write capability comes from the server's `/api/v1/me?explain=` decision, so protected or
+out-of-scope files open read-only. Unsaved changes are confirmed before switching files, leaving the
+files screen through the sidebar or hash navigation, or unloading the page. `presence.changed`
+events are parsed before state and shown only as bounded viewing/editing/idle counts; display names
+and raw event text are discarded.
+
+These paths are verified server-free with jsdom, fetch mocks, and fake sockets/workers. No real
+browser, running server, WebSocket endpoint, E2E run, full integration suite, or in-game command was
+used for this evidence.
 
 ## Theme and keyboard shortcuts
 
