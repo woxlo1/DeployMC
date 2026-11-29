@@ -15,6 +15,7 @@ kotlin-daemon.*
 # Node / Web
 node_modules/
 dist/
+web/reports/
 .vite/
 coverage/
 *.tsbuildinfo
