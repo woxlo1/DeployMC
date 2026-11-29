@@ -20,12 +20,17 @@ async function sweepRoutes(page, locale) {
   expect(errors).toEqual([]);
 }
 
-test('unauthenticated-entry: the SPA entry point rejects a missing token', async ({ browser }) => {
-  const anonymous = await browser.newContext({ baseURL: context.baseURL });
+test('unauthenticated-entry: token-free API requests receive 401', async ({ browser }) => {
+  // An explicit empty header set prevents the project-level Authorization header from being used.
+  const anonymous = await browser.newContext({
+    baseURL: context.baseURL,
+    extraHTTPHeaders: {},
+  });
   try {
     const page = await anonymous.newPage();
-    const response = await page.goto('/');
-    expect(response?.status()).toBe(401);
+    await page.goto('/healthz');
+    const status = await page.evaluate(async () => (await fetch('/api/v1/server')).status);
+    expect(status).toBe(401);
   } finally {
     await anonymous.close();
   }
@@ -101,6 +106,8 @@ test('snapshots: the snapshot screen completes a real API-backed load', async ({
     { timeout: 15_000 },
   );
   await navigateRoute(page, 'snapshots');
+  // The snapshot store rejects the sandbox root; a concrete seeded path returns an empty page.
+  await page.locator('.snapshot-history__form input').fill(context.sampleFile);
   await page.locator('.snapshot-history__form button[type="submit"]').click();
   const response = await responsePromise;
   expect(response.ok()).toBeTruthy();
