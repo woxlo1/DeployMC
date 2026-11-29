@@ -14,7 +14,10 @@ pnpm test
 pnpm build
 ```
 
-`pnpm build` runs the TypeScript compiler in check-only mode before the Vite production build.
+`pnpm build` runs the TypeScript compiler in check-only mode before the Vite production build. The
+Gradle build also invokes this script automatically before embedding `dist/` in the plugin JAR;
+[embedding and budgets](../docs/development/embedding-and-budgets.md) records the chunk strategy,
+deterministic-build evidence, and enforced size thresholds.
 
 ## Shell routes
 

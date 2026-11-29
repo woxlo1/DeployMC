@@ -40,6 +40,8 @@ on a clean checkout, run the full command or `--only=web,java` once first.
 
 `node tools/quality/check.cjs` reads the resulting Web/JAR artifacts and prints the PART 41 quality
 report; see [quality.md](../../docs/development/quality.md). It does not build or run checks.
+Thresholds live in [`web/budget.json`](../../web/budget.json); the build and embedding contract is
+recorded in [embedding-and-budgets.md](../../docs/development/embedding-and-budgets.md).
 
 ## Requirements
 
