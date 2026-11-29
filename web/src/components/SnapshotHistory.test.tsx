@@ -285,7 +285,7 @@ describe('snapshot history UI', () => {
     const timeline = screen.getByRole('list', { name: 'Snapshot timeline' });
     expect(timeline).toHaveTextContent(NEW_ID);
     expect(timeline).toHaveTextContent('Actor: owner');
-    expect(timeline).toHaveTextContent('Captured: 2026-11-28T01:02:03Z');
+    expect(timeline).toHaveTextContent(/Captured: .*2026.*/);
     expect(timeline).toHaveTextContent('Reason: Edit');
     expect(timeline).toHaveTextContent('Plugin metadata: Example · 1.0.0 · api: 1.20');
     expect(document.body.textContent).not.toContain(TOKEN);

@@ -301,7 +301,7 @@ describe('doctor panel', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), {
       target: { value: 'ja' },
     });
-    expect(screen.getByRole('button', { name: '診断を実行' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: '診断を実行' })).toBeInTheDocument();
     expect(screen.getByText('自己診断')).toBeInTheDocument();
 
     runDoctor(TOKEN, 'Bearer トークン', '診断を実行');

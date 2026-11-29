@@ -8,6 +8,7 @@ describe('App shell', () => {
   beforeEach(() => {
     window.localStorage.clear();
     document.documentElement.lang = 'en';
+    document.documentElement.dir = 'ltr';
     delete document.documentElement.dataset.theme;
     document.documentElement.style.colorScheme = '';
     window.location.hash = routeHash('dashboard');
@@ -30,7 +31,7 @@ describe('App shell', () => {
     expect(document.documentElement.dataset.theme).toBe('system');
   });
 
-  it('switches to Japanese and persists the choice', () => {
+  it('switches to Japanese, loads its catalog lazily, and persists the choice', async () => {
     render(<App />);
 
     fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), {
@@ -38,19 +39,43 @@ describe('App shell', () => {
     });
 
     expect(
-      screen.getByText('Minecraft サーバー向けの、安全で協調的なプラグイン配備ツール。'),
+      await screen.findByText('Minecraft サーバー向けの、安全で協調的なプラグイン配備ツール。'),
     ).toBeInTheDocument();
     expect(screen.getByText('3 個のプラグイン')).toBeInTheDocument();
     expect(window.localStorage.getItem('deploymc.locale')).toBe('ja');
     expect(document.documentElement.lang).toBe('ja');
   });
 
-  it('restores a stored locale', () => {
+  it('restores a stored locale', async () => {
     window.localStorage.setItem('deploymc.locale', 'ja');
 
     render(<App />);
 
-    expect(screen.getByText('プレアルファ：基盤開発中です。')).toBeInTheDocument();
+    expect(await screen.findByText('プレアルファ：基盤開発中です。')).toBeInTheDocument();
+  });
+
+  it('renders the pseudo locale without hard-coded English prose', async () => {
+    window.localStorage.setItem('deploymc.locale', 'pseudo');
+
+    render(<App />);
+
+    await waitFor(() => expect(document.body.textContent).toContain('···'));
+    expect(
+      screen.queryByText('Secure, collaborative plugin deployment for Minecraft servers.'),
+    ).not.toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.documentElement.dir).toBe('ltr');
+  });
+
+  it('applies RTL direction for the RTL verification locale', async () => {
+    window.localStorage.setItem('deploymc.locale', 'rtl');
+
+    render(<App />);
+
+    await waitFor(() => expect(document.body.textContent).toContain('···'));
+    expect(document.documentElement.dir).toBe('rtl');
+    const languageSelect = screen.getAllByRole('combobox')[0];
+    expect(languageSelect?.querySelectorAll('option')).toHaveLength(2);
   });
 
   it('persists a manual theme override', () => {
