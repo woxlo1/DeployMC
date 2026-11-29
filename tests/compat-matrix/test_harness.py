@@ -393,6 +393,17 @@ class HarnessTest(unittest.TestCase):
                 (sandbox["root"] / "plugins" / "DeployMC.jar").read_bytes(), b"plugin"
             )
             self.assertFalse((data / "DeployMC.jar").exists())
+            result = harness.build_e2e_result(
+                argparse.Namespace(entry="paper-26.3"),
+                {"project": "paper", "minecraftVersion": "26.3"},
+                {"id": 256, "channel": "STABLE", "sha256": "a" * 64, "url": "https://example.invalid"},
+                False,
+                40123,
+                40223,
+                {"vendor": "test", "version": "test"},
+                sandbox,
+            )
+            self.assertTrue(result["checks"]["sampleSeededInSandbox"])
             self.assertIn("server-port=40223", (sandbox["root"] / "server.properties").read_text(encoding="utf-8"))
             self.assertFalse(
                 any(
