@@ -40,7 +40,8 @@ evidence PR closed issue #65. WP-4.4 merged its editor implementation in PR #252
 with eight Conventional Commits; its final evidence PR closed issue #66. WP-4.5 merged its history and
 diff UI implementation in PR #254 at `08284b5` with three Conventional Commits; its final evidence PR
 closed issue #67. WP-4.6 merged its UI localization implementation in PR #256 at `8325797` with four
-Conventional Commits; this final evidence PR closes issue #68.
+Conventional Commits; its final evidence PR closed issue #68. WP-4.7 merged accessibility and quality
+in PR #258 at `272989e` with eight Conventional Commits; this final evidence PR closes issue #69.
 
 This is the session-level status page. For per-component facts use
 [implementation status](implementation-status.md); for intended design use the
@@ -103,8 +104,10 @@ under Part 39.3.
    milestone `0.5.0`) merged the editor in PR #252 at `8b8117b`; its final evidence closed the issue
    without claiming a release. WP-4.5 (issue #67, milestone `0.5.0`) merged the history and diff UI in
    PR #254 at `08284b5`; its final evidence closed the issue without claiming a release. WP-4.6
-   (issue #68, milestone `0.5.0`) merged UI localization in PR #256 at `8325797`; this final evidence
-   closes the issue without claiming a release.
+   (issue #68, milestone `0.5.0`) merged UI localization in PR #256 at `8325797`; its final evidence
+   closed the issue without claiming a release. WP-4.7 (issue #69, milestone `0.5.0`) merged
+   accessibility and quality in PR #258 at `272989e`; this final evidence closes the issue without
+   claiming a release.
    Issue #115 (PART 35 fixtures) is complete: stage 1 merged the
   coverage map and a source-built versioned healthy plugin in PR #174 at `bdcd64a`; PRs #175-#178
   added documentation evidence, broken-enable, broken-descriptor, and slow-enable fixtures through
@@ -1448,6 +1451,42 @@ strings are an AI-assisted draft pending native review. D-001 and D-002 are unch
 tag or GitHub Release is claimed while gates #127-#130 remain open. This final evidence PR records the
 consolidated evidence and closes issue #68.
 
+## WP-4.7 Accessibility and quality (issue #69)
+
+WP-4.7 is complete. PR #258 rebase-merged accessibility and quality at `272989e` on
+`2026-11-29T05:10:03Z`, preserving eight Conventional Commits on `main`: `8a8189d`, `00ee4b4`,
+`afdc6d1`, `205f313`, `4160200`, `788b2b5`, `a99bed4`, and `272989e`. Dialogs share a focus trap with
+opener restore and Escape close. The file tree has ARIA tree semantics, roving focus, arrow/Home/End/
+Enter/Space/Shift+F10 actions, a keyboard context menu, and a keyboard-reachable move destination
+picker. Diff row kinds and upload progress bars have catalog-backed accessible names. `axe-core` runs
+over all 11 routes in all three preview states and the dark theme; only `color-contrast` and
+`label-content-name-mismatch` are disabled in jsdom and are not claimed as passed. Deterministic
+token checks cover both themes' WCAG AA text and focus ratios plus the reduced-motion CSS block.
+
+| Evidence | Result |
+|---|---|
+| Final evidence PR | This PR carries `Closes #69` and owns the status-page updates |
+| Local `git fetch origin main` | Success; implementation base `e4c5db8`, final evidence base `272989e` |
+| Local `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Success for the eight implementation commits after a message-only rebase, with no output |
+| Local `node tools/build/verify-all.cjs` | `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, and `compat`; exit 0 on the final rerun |
+| Local `.\\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | Success, `BUILD SUCCESSFUL in 1s`, exit 0 |
+| Local `git diff --check` | Success, no output |
+| Web and i18n detail | `pnpm test` passed 34 files / 186 tests; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, and `pnpm build` passed; focused axe, theme, file-tree, and snapshot tests passed 2, 4, 10, and 7 tests; `node tools/i18n/check` reported 0 errors, 0 warnings, and 397 keys per catalog; the i18n tool tests passed 8 cases with 0 failures |
+| PR required checks | 18/18 required check-runs passed before merge at `2026-11-29T05:09:34Z`; no failed or pending check; PR was `MERGEABLE` / `CLEAN` |
+| Japanese pre-merge verification | [PR #258 verification](https://github.com/woxlo1/DeployMC/pull/258#issuecomment-7251088236) |
+| Japanese post-merge evidence | [PR #258 post-merge evidence](https://github.com/woxlo1/DeployMC/pull/258#issuecomment-7251134542) |
+| Post-merge CI at `272989e` | [46227945797](https://github.com/woxlo1/DeployMC/actions/runs/46227945797), `success` at `2026-11-29T05:12:04Z` |
+| Post-merge CodeQL at `272989e` | [46227945785](https://github.com/woxlo1/DeployMC/actions/runs/46227945785), `success` at `2026-11-29T05:12:51Z` |
+| Post-merge Scorecard at `272989e` | [46227945775](https://github.com/woxlo1/DeployMC/actions/runs/46227945775), `success` at `2026-11-29T05:10:38Z` |
+
+Evidence is server-free with jsdom, axe-core, fetch mocks, and deterministic token checks only. No
+browser, screen reader, running server, real WebSocket endpoint, E2E run, full integration suite, or
+in-game command exercised accessibility behavior. Every manual row in the
+[accessibility smoke record](accessibility-smoke.md) is `NOT RUN`, and this is not a conformance audit.
+Japanese catalog strings are an AI-assisted draft pending native review. D-001 and D-002 are unchanged,
+and no `v0.5.0` tag or GitHub Release is claimed while gates #127-#130 remain open. This final evidence
+PR records the consolidated evidence and closes issue #69.
+
 ## PART 40.3 early risk-reduction spikes (issue #118)
 
 PR #210 recorded the seven spiked areas from PART 40.3: transport, Windows JAR replacement,
@@ -1764,8 +1803,10 @@ final evidence PR closed the issue. WP-4.4 (issue #66), Editor, is complete; PR 
 editor at `8b8117b` with eight Conventional Commits, and its final evidence PR closed the issue.
 WP-4.5 (issue #67), History and diff UI, is complete; PR #254 rebase-merged the UI at `08284b5` with
 three Conventional Commits, and its final evidence PR closed the issue. WP-4.6 (issue #68), Localization
-of the UI, is complete with this final evidence PR; PR #256 rebase-merged localization at `8325797`
-with four Conventional Commits. Owner decision D-002 remains open, so no real Cloudflare Access
+of the UI, is complete; PR #256 rebase-merged localization at `8325797` with four Conventional Commits.
+WP-4.7 (issue #69), Accessibility and quality, is complete with this final evidence PR; PR #258
+rebase-merged the work at `272989e` with eight Conventional Commits, and manual screen-reader rows
+remain `NOT RUN`. Owner decision D-002 remains open, so no real Cloudflare Access
 verification or plan-specific guide claim is made until the owner decides.
 Work on later items may be
 prepared in parallel but must not be merged ahead of an earlier open issue unless the owner

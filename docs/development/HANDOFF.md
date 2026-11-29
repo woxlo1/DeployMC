@@ -5,7 +5,23 @@ Last updated: 2026-11-29. Read [AGENTS.md](../../AGENTS.md) first, then this fil
 
 ## What was just done
 
-- Issue #68 WP-4.6 Localization of the UI is complete with this final evidence PR. PR #256
+- Issue #69 WP-4.7 Accessibility and quality is complete with this final evidence PR. PR #258
+  rebase-merged eight Conventional Commits at `272989e` on `2026-11-29T05:10:03Z`, preserving
+  `8a8189d`, `00ee4b4`, `afdc6d1`, `205f313`, `4160200`, `788b2b5`, `a99bed4`, and `272989e` on
+  `main`. Dialogs share a focus trap with opener restore and Escape close; the file tree has ARIA
+  tree semantics, roving focus, and keyboard actions including a keyboard-reachable move destination
+  picker. Diff row kinds and upload progress bars have catalog-backed names. `axe-core` checks all
+  11 routes in three preview states and the dark theme in jsdom with only `color-contrast` and
+  `label-content-name-mismatch` disabled; token ratios and reduced motion are checked separately.
+  All 34 Web test files / 186 tests pass; `docs/i18n/STATUS.md` reports 397 keys per catalog with 0
+  missing and 0 structural errors; all seven toolchains, 18/18 required PR checks, and post-merge
+  CI/CodeQL/Scorecard passed. Evidence is server-free with jsdom, axe-core, and fetch mocks only: no
+  browser, screen reader, running server, real WebSocket endpoint, E2E, full integration suite, or
+  in-game command exercised it. Every manual row in `docs/development/accessibility-smoke.md` is
+  `NOT RUN`; this is not a conformance audit. The `?state=loading|empty|error` preview contract is
+  preserved and Japanese strings are an AI-assisted draft. D-001 and D-002 are unchanged, and no
+  `v0.5.0` tag or release is claimed while gates #127-#130 remain open.
+- Issue #68 WP-4.6 Localization of the UI is complete with its final evidence PR. PR #256
   rebase-merged four Conventional Commits at `8325797` on `2026-11-29T04:11:38Z`, preserving `97cada3`,
   `1d9080f`, `30001fb`, and `8325797` on `main`. English is bundled as the fail-closed catalog, Japanese
   is loaded as a separate lazy chunk, ICU date/time/number/relative directives use UTC `Intl`, the
@@ -614,12 +630,14 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
 
 ## In flight
 
-- This final evidence PR for issue #68 is open. It carries `Closes #68`; the issue closes when the PR
-  merges. PR #256 implementation evidence, Japanese verification and post-merge comments, and passing
-  PR checks and post-merge CI/CodeQL/Scorecard runs are recorded in the status pages. PR #255 merged
-  at `83ea2e1` and closed issue #67. The `feature/wp46-localization-ui-68` branch still exists locally
-  and remotely after the rebase merge, and `evidence/wp46-localization-68` is temporary for this
-  evidence update. No Dependabot PR was changed by this work.
+- This final evidence PR for issue #69 is open. It carries `Closes #69`; the issue closes when the PR
+  merges. PR #258 implementation evidence, Japanese verification and post-merge comments, and passing
+  PR checks and post-merge CI/CodeQL/Scorecard runs are recorded in the status pages. The PR body's
+  phrase "will close #69" caused GitHub to close the issue automatically when PR #258 merged; it was
+  reopened so this final evidence PR owns the close. The `feature/wp47-accessibility-quality-69`
+  branch was deleted by the rebase merge, and `docs/wp47-final-evidence-69` is temporary for this
+  evidence update. PR #257 merged at `e4c5db8` and closed issue #68. No Dependabot PR was changed by
+  this work.
 - No issue #121 PRs remain in flight. PR #215 was rebase-merged at `267d690`; Japanese verification
   and post-merge evidence comments are recorded. All required checks and post-merge CI/CodeQL/
   Scorecard passed, and issue #121 closed at `2026-11-24T07:55:44Z`. No dependency PR was merged or
@@ -667,17 +685,20 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
   `feature/wp45-history-diff-67` remains locally and remotely after PR #254 merged;
   `evidence/wp45-history-diff-67` was temporary for the WP-4.5 final evidence update.
   `feature/wp46-localization-ui-68` remains locally and remotely after PR #256 merged;
-  `evidence/wp46-localization-68` is temporary for this WP-4.6 final evidence update. Evidence is
+  `evidence/wp46-localization-68` was temporary for the WP-4.6 final evidence update.
+  `feature/wp47-accessibility-quality-69` was deleted when PR #258 merged;
+  `docs/wp47-final-evidence-69` is temporary for this WP-4.7 final evidence update. Evidence is
   recorded in the status pages and pull-request comments.
 - 17 open Dependabot PRs (#23-#39) have been triaged individually; no PR was merged, closed, rebased,
   or approved. Do not merge them in bulk. Owner decision D-009 records the pending dispositions.
-- Open issues: 54 immediately before this final evidence PR merges on 2026-11-29; issue #68 closes
-  on merge, leaving 53. Milestones `0.1.0` through `0.10.0` exist.
+- Open issues: 53 immediately before this final evidence PR merges on 2026-11-29 (issue #69 was
+  reopened after PR #258 auto-closed it); issue #69 closes on merge, leaving 52. Milestones `0.1.0`
+  through `0.10.0` exist.
 
 ## Blocked
 
-- Nothing blocks local implementation of WP-4.7 Accessibility and quality. WP-3.2 through WP-3.7 and
-  WP-4.1 through WP-4.6 are complete; D-002 must still be resolved before real Cloudflare Access
+- Nothing blocks local implementation of WP-4.8 Embedding and size budget. WP-3.2 through WP-3.7 and
+  WP-4.1 through WP-4.7 are complete; D-002 must still be resolved before real Cloudflare Access
   verification or plan-specific guide claims, and release gates #127-#130 block a truthful `v0.4.0`
   tag or GitHub Release. Stored token scopes are enforced as a narrowing filter by WP-3.4 RBAC,
   WP-3.5 records privileged mutations and denials without an off-host anchor, WP-3.6 enforces
@@ -686,7 +707,9 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
   client/state modules that no product event publisher consumes, WP-4.3 exercises the file explorer
   only with jsdom/fetch mocks, WP-4.4 exercises the editor only with jsdom, fetch mocks, and fake
   sockets/workers, WP-4.5 exercises the history and diff UI only with jsdom and fetch mocks, and
-  WP-4.6 exercises localization only with jsdom/fetch mocks and test-only pseudo/RTL catalogs.
+  WP-4.6 exercises localization only with jsdom/fetch mocks and test-only pseudo/RTL catalogs, and
+  WP-4.7 exercises accessibility only with jsdom, axe-core, and deterministic token checks; every
+  manual screen-reader row remains `NOT RUN`.
 - Owner decisions D-001 through D-007 in [decisions pending](decisions-pending.md) affect later
   compatibility, Cloudflare, distribution, and community work. D-009 preserves the Dependabot PR
   branches #23-#39.
@@ -694,8 +717,8 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
 ## Exact next steps
 
 1. Merge this final evidence PR, wait for the required post-merge workflows, post the Japanese
-   post-merge evidence comment, and confirm issue #68 is closed as completed.
-2. Start WP-4.7 (issue #69), Accessibility and quality. Do not claim real Cloudflare compatibility
+   post-merge evidence comment, and confirm issue #69 is closed as completed.
+2. Start WP-4.8 (issue #70), Embedding and size budget. Do not claim real Cloudflare compatibility
    until D-002 is resolved, and do not tag or publish `v0.5.0` until release gates #127-#130 are
    satisfied. Later work may be prepared in parallel but must not merge ahead of an earlier open issue
    without owner approval.

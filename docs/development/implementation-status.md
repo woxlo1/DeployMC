@@ -67,7 +67,10 @@ closed issue #66. WP-4.5 added the history and diff UI in
 [PR #254](https://github.com/woxlo1/DeployMC/pull/254), rebase-merged at `08284b5` with three
 Conventional Commits preserved on `main`; its final evidence PR closed issue #67. WP-4.6 added UI
 localization in [PR #256](https://github.com/woxlo1/DeployMC/pull/256), rebase-merged at `8325797`
-with four Conventional Commits preserved on `main`; this final evidence PR closes issue #68.
+with four Conventional Commits preserved on `main`; its final evidence PR closed issue #68. WP-4.7
+added accessibility and quality in [PR #258](https://github.com/woxlo1/DeployMC/pull/258),
+rebase-merged at `272989e` with eight Conventional Commits preserved on `main`; this final evidence
+PR closes issue #69.
 
 This page states what exists in the repository and what does not. It is deliberately blunt:
 no feature is listed as working unless it was built and exercised. The [roadmap](../../ROADMAP.md)
@@ -522,10 +525,11 @@ Evidence is server-free and jsdom/fake-socket only. No product server event publ
 deployment screen, running server, browser, real WebSocket endpoint, E2E run, full integration suite,
 or in-game command consumed these surfaces. At WP-4.2 the Doctor panel was the only API-connected
 screen; WP-4.3 added the file explorer, WP-4.4 added the editor, WP-4.5 added the history and diff UI,
-and WP-4.6 adds UI localization below. New Japanese catalog strings are an AI-assisted draft pending
-native review. D-001 and D-002 are unchanged. The master specification targets `v0.5.0` for Phase 4,
-but no tag or GitHub Release is claimed and release gates #127-#130 remain open. The WP-4.2 through
-WP-4.5 final evidence PRs closed issues #64-#67, and this WP-4.6 evidence PR closes issue #68.
+and WP-4.6 added UI localization. WP-4.7 adds accessibility verification below. New Japanese catalog
+strings are an AI-assisted draft pending native review. D-001 and D-002 are unchanged. The master
+specification targets `v0.5.0` for Phase 4, but no tag or GitHub Release is claimed and release gates
+#127-#130 remain open. The WP-4.2 through WP-4.6 final evidence PRs closed issues #64-#68, and this
+WP-4.7 evidence PR closes issue #69.
 
 ## WP-4.3 File explorer (issue #65)
 
@@ -697,6 +701,46 @@ in a browser. Japanese catalog strings are an AI-assisted draft pending native r
 D-002 are unchanged. The master specification targets `v0.5.0` for Phase 4, but no tag or GitHub
 Release is claimed and release gates #127-#130 remain open. This final evidence PR records the
 consolidated evidence and closes issue #68.
+
+## WP-4.7 Accessibility and quality (issue #69)
+
+WP-4.7 adds accessibility behavior and server-free verification to the existing Web UI without
+changing the REST, WebSocket, configuration, or Java surfaces. `useModalFocus` centralizes opener
+restore, initial focus, Tab/Shift+Tab trapping, and Escape close for dialogs. The file tree has ARIA
+tree semantics, roving `tabIndex`, arrow/Home/End/Enter/Space/Shift+F10 actions, a keyboard context
+menu, and a keyboard-reachable move destination picker as an alternative to drag-and-drop. Added,
+removed, and unchanged diff rows and upload progress bars have catalog-backed accessible names.
+`axe-core@4.14.1` is pinned as a devDependency and runs against all 11 hash routes in each of the
+three `?state=loading|empty|error` preview states plus the explicit dark theme. Only `color-contrast`
+and `label-content-name-mismatch` are disabled because jsdom has no layout or canvas rendering;
+those rules are not claimed as passed. Deterministic token assertions cover WCAG AA text (4.5:1) and
+focus (3:1) ratios in both themes and the reduced-motion CSS block. The shared preview contract is
+preserved.
+
+| Command or evidence | Result |
+|---|---|
+| Implementation PR | [#258](https://github.com/woxlo1/DeployMC/pull/258) rebase-merged at `272989e` on `2026-11-29T05:10:03Z`; eight Conventional Commits remain individually on `main`: `8a8189d`, `00ee4b4`, `afdc6d1`, `205f313`, `4160200`, `788b2b5`, `a99bed4`, `272989e` |
+| Final evidence PR | This PR carries `Closes #69` and owns the status-page updates |
+| `git fetch origin main` | Success; implementation base `e4c5db8`, final evidence base `272989e`; `main` had not advanced before the implementation merge |
+| `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Exit 0 for the eight implementation commits after a message-only rebase; no output |
+| `node tools/build/verify-all.cjs` | `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, and `compat`; exit 0 on the final rerun |
+| `.\\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | `BUILD SUCCESSFUL in 1s` (74 actionable tasks, all up-to-date), exit 0 |
+| `git diff --check` | Exit 0, no output |
+| Implementation-branch toolchain detail (the same commits were rebase-merged) | Web 34 test files / 186 tests; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, and `pnpm build` passed; `pnpm test -- src/a11y.test.tsx` 2 tests, `pnpm test -- src/themeAccessibility.test.ts` 4 tests, `pnpm test -- src/components/FileExplorer.test.tsx` 10 tests, and `pnpm test -- src/components/SnapshotHistory.test.tsx` 7 tests passed; `node tools/i18n/check` reported 0 errors, 0 warnings, and 397 keys per catalog; `node --test tools/i18n/test/check.test.cjs` passed 8 tests with 0 failures |
+| PR required checks | 18/18 required check-runs passed at `2026-11-29T05:09:34Z`; no failed or pending check; PR was `MERGEABLE` / `CLEAN` |
+| Japanese verification and post-merge evidence | [PR #258 verification](https://github.com/woxlo1/DeployMC/pull/258#issuecomment-7251088236) and [PR #258 post-merge evidence](https://github.com/woxlo1/DeployMC/pull/258#issuecomment-7251134542) |
+| Post-merge CI at `272989e` | [46227945797](https://github.com/woxlo1/DeployMC/actions/runs/46227945797), `success` at `2026-11-29T05:12:04Z` |
+| Post-merge CodeQL at `272989e` | [46227945785](https://github.com/woxlo1/DeployMC/actions/runs/46227945785), `success` at `2026-11-29T05:12:51Z` |
+| Post-merge Scorecard at `272989e` | [46227945775](https://github.com/woxlo1/DeployMC/actions/runs/46227945775), `success` at `2026-11-29T05:10:38Z` |
+
+Evidence is server-free with jsdom, axe-core, fetch mocks, and deterministic token checks only. No
+browser, screen reader, running server, real WebSocket endpoint, E2E run, full integration suite, or
+in-game command exercised accessibility behavior. Every manual assistive-technology row in the
+[accessibility verification record](accessibility-smoke.md) is `NOT RUN`; this is not a conformance
+audit. The two disabled axe rules are not claimed as passed. New Japanese catalog strings are an
+AI-assisted draft pending native review. D-001 and D-002 are unchanged. The master specification
+targets `v0.5.0` for Phase 4, but no tag or GitHub Release is claimed and release gates #127-#130
+remain open. This final evidence PR records the consolidated evidence and closes issue #69.
 
 ## PART 40.3 early risk-reduction spikes (issue #118)
 
