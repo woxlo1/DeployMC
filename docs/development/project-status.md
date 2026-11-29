@@ -1389,6 +1389,7 @@ preserved.
 
 | Evidence | Result |
 |---|---|
+| Final evidence PR | [#255](https://github.com/woxlo1/DeployMC/pull/255) carries `Closes #67` and owns the status-page updates |
 | Local `git fetch origin main` | Success; implementation base `4931b34`, final evidence base `08284b5` |
 | Local `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Success for the three implementation commits, with no commit-message output |
 | Local `node tools/build/verify-all.cjs` | `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, and `compat`; exit 0 |

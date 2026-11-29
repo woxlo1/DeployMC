@@ -601,7 +601,8 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
 
 ## In flight
 
-- This final evidence pull request for issue #67 is not yet merged. It carries `Closes #67`; the issue
+- [Final evidence PR #255](https://github.com/woxlo1/DeployMC/pull/255) for issue #67 is not yet
+  merged. It carries `Closes #67`; the issue
   closes when the PR merges. PR #254 implementation evidence, Japanese verification and post-merge
   comments, and passing PR checks and post-merge CI/CodeQL/Scorecard runs are recorded in the status
   pages. The `feature/wp45-history-diff-67` branch still exists locally and remotely after the rebase
