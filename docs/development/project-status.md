@@ -37,7 +37,9 @@ final evidence PR closed issue #63. WP-4.2 merged its API client implementation 
 `eda9ceb` with six Conventional Commits; its final evidence PR closed issue #64. WP-4.3 merged its
 file explorer implementation in PR #250 at `8b99a23` with five Conventional Commits; its final
 evidence PR closed issue #65. WP-4.4 merged its editor implementation in PR #252 at `8b8117b`
-with eight Conventional Commits; this final evidence PR closes issue #66.
+with eight Conventional Commits; its final evidence PR closed issue #66. WP-4.5 merged its history and
+diff UI implementation in PR #254 at `08284b5` with three Conventional Commits; this final evidence PR
+closes issue #67.
 
 This is the session-level status page. For per-component facts use
 [implementation status](implementation-status.md); for intended design use the
@@ -97,8 +99,9 @@ under Part 39.3.
    the API client and state in PR #248 at `eda9ceb`; its final evidence closed the issue without
    claiming a release. WP-4.3 (issue #65, milestone `0.5.0`) merged the file explorer in PR #250 at
    `8b99a23`; its final evidence closed the issue without claiming a release. WP-4.4 (issue #66,
-   milestone `0.5.0`) merged the editor in PR #252 at `8b8117b`; this final evidence closes the
-   issue without claiming a release.
+   milestone `0.5.0`) merged the editor in PR #252 at `8b8117b`; its final evidence closed the issue
+   without claiming a release. WP-4.5 (issue #67, milestone `0.5.0`) merged the history and diff UI in
+   PR #254 at `08284b5`; this final evidence closes the issue without claiming a release.
    Issue #115 (PART 35 fixtures) is complete: stage 1 merged the
   coverage map and a source-built versioned healthy plugin in PR #174 at `bdcd64a`; PRs #175-#178
   added documentation evidence, broken-enable, broken-descriptor, and slow-enable fixtures through
@@ -1364,7 +1367,47 @@ server, real WebSocket endpoint, E2E run, full integration suite, or in-game com
 editor. The doctor, file explorer, and editor screens are API-connected, but the packaged UI has not
 been rendered in a browser. Japanese catalog strings are an AI-assisted draft pending native review.
 D-001 and D-002 are unchanged, and no `v0.5.0` tag or GitHub Release is claimed while gates #127-#130
-remain open. This final evidence PR records the consolidated evidence and closes issue #66.
+remain open. Its final evidence PR records the consolidated evidence and closed issue #66.
+
+## WP-4.5 History and diff UI (issue #67)
+
+WP-4.5 is complete. PR #254 rebase-merged the history and diff UI at `08284b5` on
+`2026-11-29T02:55:15Z`, preserving three Conventional Commits on `main`: `27da005`, `e5e9a8f`, and
+`08284b5`. No OpenAPI change was needed because the generated snapshot, diff, and restore operations
+already existed. `web/src/api/history.ts` validates sandbox-relative paths and `snap_[0-9a-z]{26}`
+ids, closes diff modes to `auto`, `text`, `yaml`, `json`, and `jar`, caps pages at 50 records and the
+timeline at 500 records, enforces a 2 MiB total diff-text budget, parses responses before React state,
+and normalizes quoted ETags before sending an unquoted `If-Match`. Restore resolves the live entry
+revision through bounded listing calls; an unreadable parent or unproven absence fails closed, and an
+absent target omits `If-Match`.
+
+The snapshots screen shows a per-file timeline with actor, time, reason, and metadata; compares any
+two snapshots through closed selects in side-by-side or inline mode; renders semantic and JAR metadata
+views; and confirms restore in a dialog. All read and restore decisions remain server-authoritative,
+with no local permission impersonation or bypass. The `?state=loading|empty|error` preview contract is
+preserved.
+
+| Evidence | Result |
+|---|---|
+| Local `git fetch origin main` | Success; implementation base `4931b34`, final evidence base `08284b5` |
+| Local `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Success for the three implementation commits, with no commit-message output |
+| Local `node tools/build/verify-all.cjs` | `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, and `compat`; exit 0 |
+| Local `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | Success, `BUILD SUCCESSFUL`, exit 0 |
+| Local `git diff --check` | Success, no output |
+| Web and i18n detail | `pnpm test` passed 29 files / 163 tests, including 6 API-boundary and 7 UI tests; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, and `pnpm build` passed; `node tools/i18n/check` reported 0 errors, 0 warnings, and 378 keys; the i18n tool tests passed 7 cases |
+| PR required checks | 20/20 required check-runs passed before merge on `2026-11-29`; no failed or pending check; PR was `MERGEABLE` / `CLEAN` |
+| Japanese pre-merge verification | [PR #254 verification](https://github.com/woxlo1/DeployMC/pull/254#issuecomment-7249725674) |
+| Japanese post-merge evidence | [PR #254 post-merge evidence](https://github.com/woxlo1/DeployMC/pull/254#issuecomment-7249781000) |
+| Post-merge CI at `08284b5` | [46217985510](https://github.com/woxlo1/DeployMC/actions/runs/46217985510), `success` at `2026-11-29T02:57:32Z` |
+| Post-merge CodeQL at `08284b5` | [46217985542](https://github.com/woxlo1/DeployMC/actions/runs/46217985542), `success` at `2026-11-29T02:58:12Z` |
+| Post-merge Scorecard at `08284b5` | [46217985523](https://github.com/woxlo1/DeployMC/actions/runs/46217985523), `success` at `2026-11-29T02:55:53Z` |
+
+Evidence is server-free and jsdom/fetch-mock only. No browser, running server, real WebSocket endpoint,
+E2E run, full integration suite, or in-game command exercised the history and diff UI. The doctor,
+file explorer, editor, and snapshots screens are API-connected, but the packaged UI has not been
+rendered in a browser. Japanese catalog strings are an AI-assisted draft pending native review.
+D-001 and D-002 are unchanged, and no `v0.5.0` tag or GitHub Release is claimed while gates #127-#130
+remain open. This final evidence PR records the consolidated evidence and closes issue #67.
 
 ## PART 40.3 early risk-reduction spikes (issue #118)
 
@@ -1678,11 +1721,12 @@ PR #246 rebase-merged the shell at `1b16590` with three Conventional Commits. WP
 API client and state, is complete; PR #248 rebase-merged the client at `eda9ceb` with six
 Conventional Commits, and its final evidence PR closed the issue. WP-4.3 (issue #65), File explorer,
 is complete; PR #250 rebase-merged the explorer at `8b99a23` with five Conventional Commits, and its
-final evidence PR closed the issue. WP-4.4 (issue #66), Editor, is complete with this final evidence
-PR; PR #252 rebase-merged the editor at `8b8117b` with eight Conventional Commits. The next oldest
-open item is WP-4.5 (issue #67), History and diff UI. Owner decision D-002
-remains open, so no real Cloudflare Access verification or plan-specific guide claim is made until the
-owner decides. Work on later items may be
+final evidence PR closed the issue. WP-4.4 (issue #66), Editor, is complete; PR #252 rebase-merged the
+editor at `8b8117b` with eight Conventional Commits, and its final evidence PR closed the issue.
+WP-4.5 (issue #67), History and diff UI, is complete with this final evidence PR; PR #254
+rebase-merged the UI at `08284b5` with three Conventional Commits. Owner decision D-002 remains open,
+so no real Cloudflare Access verification or plan-specific guide claim is made until the owner decides.
+Work on later items may be
 prepared in parallel but must not be merged ahead of an earlier open issue unless the owner
 explicitly approves.
 

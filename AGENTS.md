@@ -294,6 +294,19 @@ full integration suite, or in-game command exercised it. The `?state=loading|emp
 contract is preserved and Japanese strings are an AI-assisted draft. D-001 and D-002 are unchanged;
 Phase 4 targets `v0.5.0`, but no release is claimed while gates #127-#130 remain open.
 
+WP-4.5 History and diff UI merged its implementation in [PR #254](https://github.com/woxlo1/DeployMC/pull/254)
+at `08284b5` with three Conventional Commits preserved by rebase merge (`27da005`, `e5e9a8f`,
+`08284b5`), with issue #67 closed by its final evidence PR. It adds a bounded snapshot/diff/restore
+API boundary, a per-file timeline, any-two comparison with side-by-side or inline diff, semantic and JAR
+metadata views, and confirmed restore. Snapshot ids, paths, diff modes, page size, timeline length, and
+the 2 MiB total diff text budget are closed; restore checks the live revision before sending `If-Match`.
+All 29 Web test files and 163 tests pass and all seven toolchains, 20/20 required PR checks, and
+post-merge CI/CodeQL/Scorecard passed. Evidence is server-free and jsdom/fetch-mock only: no browser,
+running server, real WebSocket endpoint, E2E run, full integration suite, or in-game command exercised
+it. The `?state=loading|empty|error` preview contract is preserved and Japanese strings are an
+AI-assisted draft. D-001 and D-002 are unchanged; Phase 4 targets `v0.5.0`, but no release is claimed
+while gates #127-#130 remain open.
+
 PART 40.3 early risk-reduction spikes were merged in PR #210 at `a998f7e` under `docs/research/spikes/`,
 with a reproducible Windows replacement probe. The records distinguish observed output, source verification,
 and `NOT RUN` work; no support tier is claimed. Issue #118 closed at `2026-11-23T11:04:06Z`. PART 41
