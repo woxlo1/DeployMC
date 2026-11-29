@@ -164,12 +164,25 @@ function buildSteps() {
         },
       ],
     },
+    {
+      // Browser-free only: the real Playwright/Paper run is CI authority and is never implied here.
+      key: "e2e",
+      name: "E2E suite structure (manifest, pinned dependency, browser-free)",
+      commands: [
+        {
+          command: "pnpm install --frozen-lockfile --dir tests/e2e",
+          cwd: root,
+          env: { ...process.env, PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1" },
+        },
+        { command: "node tests/e2e/scripts/check-manifest.mjs", cwd: root },
+      ],
+    },
   ];
 }
 
 function usage() {
   console.log(
-    "Usage: node tools/build/verify-all.cjs [--only=java,web,cli,python,spec,i18n,compat]",
+    "Usage: node tools/build/verify-all.cjs [--only=java,web,cli,python,spec,i18n,compat,e2e]",
   );
   console.log("Runs the local equivalents of the CI jobs from the repository root.");
   console.log("A failing command stops its toolchain but the other toolchains still run.");
