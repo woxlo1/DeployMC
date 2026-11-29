@@ -635,6 +635,7 @@ there is no local `snapshots.read` or `snapshots.restore` impersonation or bypas
 | Command or evidence | Result |
 |---|---|
 | Implementation PR | [#254](https://github.com/woxlo1/DeployMC/pull/254) rebase-merged at `08284b5` on `2026-11-29T02:55:15Z`; three Conventional Commits remain individually on `main`: `27da005`, `e5e9a8f`, `08284b5` |
+| Final evidence PR | [#255](https://github.com/woxlo1/DeployMC/pull/255) carries `Closes #67` and owns the status-page updates |
 | `git fetch origin main` | Success; implementation base `4931b34`, final evidence base `08284b5`; `main` had not advanced before merge |
 | `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Exit 0 for the three implementation commits; no commit-message output |
 | `node tools/build/verify-all.cjs` | `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, and `compat`; exit 0 |
