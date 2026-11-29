@@ -38,8 +38,9 @@ final evidence PR closed issue #63. WP-4.2 merged its API client implementation 
 file explorer implementation in PR #250 at `8b99a23` with five Conventional Commits; its final
 evidence PR closed issue #65. WP-4.4 merged its editor implementation in PR #252 at `8b8117b`
 with eight Conventional Commits; its final evidence PR closed issue #66. WP-4.5 merged its history and
-diff UI implementation in PR #254 at `08284b5` with three Conventional Commits; this final evidence PR
-closes issue #67.
+diff UI implementation in PR #254 at `08284b5` with three Conventional Commits; its final evidence PR
+closed issue #67. WP-4.6 merged its UI localization implementation in PR #256 at `8325797` with four
+Conventional Commits; this final evidence PR closes issue #68.
 
 This is the session-level status page. For per-component facts use
 [implementation status](implementation-status.md); for intended design use the
@@ -101,7 +102,9 @@ under Part 39.3.
    `8b99a23`; its final evidence closed the issue without claiming a release. WP-4.4 (issue #66,
    milestone `0.5.0`) merged the editor in PR #252 at `8b8117b`; its final evidence closed the issue
    without claiming a release. WP-4.5 (issue #67, milestone `0.5.0`) merged the history and diff UI in
-   PR #254 at `08284b5`; this final evidence closes the issue without claiming a release.
+   PR #254 at `08284b5`; its final evidence closed the issue without claiming a release. WP-4.6
+   (issue #68, milestone `0.5.0`) merged UI localization in PR #256 at `8325797`; this final evidence
+   closes the issue without claiming a release.
    Issue #115 (PART 35 fixtures) is complete: stage 1 merged the
   coverage map and a source-built versioned healthy plugin in PR #174 at `bdcd64a`; PRs #175-#178
   added documentation evidence, broken-enable, broken-descriptor, and slow-enable fixtures through
@@ -1408,7 +1411,42 @@ E2E run, full integration suite, or in-game command exercised the history and di
 file explorer, editor, and snapshots screens are API-connected, but the packaged UI has not been
 rendered in a browser. Japanese catalog strings are an AI-assisted draft pending native review.
 D-001 and D-002 are unchanged, and no `v0.5.0` tag or GitHub Release is claimed while gates #127-#130
-remain open. This final evidence PR records the consolidated evidence and closes issue #67.
+remain open. Its final evidence PR recorded the consolidated evidence and closed issue #67.
+
+## WP-4.6 Localization of the UI (issue #68)
+
+WP-4.6 is complete. PR #256 rebase-merged localization at `8325797` on `2026-11-29T04:11:38Z`,
+preserving four Conventional Commits on `main`: `97cada3`, `1d9080f`, `30001fb`, and `8325797`.
+English is the bundled fail-closed catalog; Japanese is a separate lazy-loaded Vite chunk. ICU
+`date`, `time`, `number`, and `relative` directives use `Intl` with UTC; the language choice is
+persisted, and `document.documentElement.dir` is set to `rtl` for the test-only verification locale.
+`pseudo` and `rtl` are derived from English and are not selectable in the UI. Missing keys fall back
+to English and then to a cataloged generic message, with development-only warnings. Doctor and
+snapshot records render dates and sizes through catalog formatters. A local ESLint rule rejects
+hard-coded JSX prose. The `?state=loading|empty|error` preview contract is preserved.
+
+| Evidence | Result |
+|---|---|
+| Final evidence PR | This PR carries `Closes #68` and owns the status-page updates |
+| Local `git fetch origin main` | Success; implementation base `83ea2e1`, final evidence base `8325797` |
+| Local `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Success for the four implementation commits, with no commit-message output |
+| Local `node tools/build/verify-all.cjs` | `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, and `compat`; exit 0 |
+| Local `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | Success, `BUILD SUCCESSFUL`, exit 0 |
+| Local `git diff --check` | Success, no output |
+| Web and i18n detail | `pnpm test` passed 30 files / 171 tests; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, and `pnpm build` passed; the build emitted `assets/ja--Dh42d5m.js` as a separate chunk; `node tools/i18n/check` reported 0 errors, 0 warnings, and 384 keys per catalog; the i18n tool tests passed 8 cases with 0 failures |
+| PR required checks | 18/18 required check-runs passed before merge at `2026-11-29T04:11:02Z`; all 21 listed checks passed; no failed or pending check; PR was `MERGEABLE` / `CLEAN` |
+| Japanese pre-merge verification | [PR #256 verification](https://github.com/woxlo1/DeployMC/pull/256#issuecomment-7250502329) |
+| Japanese post-merge evidence | [PR #256 post-merge evidence](https://github.com/woxlo1/DeployMC/pull/256#issuecomment-7250540644) |
+| Post-merge CI at `8325797` | [46223709006](https://github.com/woxlo1/DeployMC/actions/runs/46223709006), `success` at `2026-11-29T04:13:53Z` |
+| Post-merge CodeQL at `8325797` | [46223709056](https://github.com/woxlo1/DeployMC/actions/runs/46223709056), `success` at `2026-11-29T04:14:31Z` |
+| Post-merge Scorecard at `8325797` | [46223709008](https://github.com/woxlo1/DeployMC/actions/runs/46223709008), `success` at `2026-11-29T04:12:16Z` |
+
+Evidence is server-free with jsdom and fetch mocks only. No browser, running server, real WebSocket
+endpoint, E2E run, full integration suite, or in-game command exercised localization. The pseudo and
+RTL catalogs are test-only verification paths, not translated production locales. Japanese catalog
+strings are an AI-assisted draft pending native review. D-001 and D-002 are unchanged, and no `v0.5.0`
+tag or GitHub Release is claimed while gates #127-#130 remain open. This final evidence PR records the
+consolidated evidence and closes issue #68.
 
 ## PART 40.3 early risk-reduction spikes (issue #118)
 
@@ -1724,9 +1762,11 @@ Conventional Commits, and its final evidence PR closed the issue. WP-4.3 (issue 
 is complete; PR #250 rebase-merged the explorer at `8b99a23` with five Conventional Commits, and its
 final evidence PR closed the issue. WP-4.4 (issue #66), Editor, is complete; PR #252 rebase-merged the
 editor at `8b8117b` with eight Conventional Commits, and its final evidence PR closed the issue.
-WP-4.5 (issue #67), History and diff UI, is complete with this final evidence PR; PR #254
-rebase-merged the UI at `08284b5` with three Conventional Commits. Owner decision D-002 remains open,
-so no real Cloudflare Access verification or plan-specific guide claim is made until the owner decides.
+WP-4.5 (issue #67), History and diff UI, is complete; PR #254 rebase-merged the UI at `08284b5` with
+three Conventional Commits, and its final evidence PR closed the issue. WP-4.6 (issue #68), Localization
+of the UI, is complete with this final evidence PR; PR #256 rebase-merged localization at `8325797`
+with four Conventional Commits. Owner decision D-002 remains open, so no real Cloudflare Access
+verification or plan-specific guide claim is made until the owner decides.
 Work on later items may be
 prepared in parallel but must not be merged ahead of an earlier open issue unless the owner
 explicitly approves.
