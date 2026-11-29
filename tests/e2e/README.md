@@ -7,7 +7,7 @@ or imported by the product.
 ## Files
 
 - `manifest.mjs`: the closed list of scenarios, locales, routes, and documentation asset names.
-- `context.mjs`: strict reader for the private context file produced by the harness.
+- `context.mjs`: strict reader for the non-secret context file and the process-local token.
 - `playwright.config.mjs`: loopback base URL and the context-level bearer header.
 - `tests/functional.spec.mjs`: scenarios that assert real UI or HTTP behavior.
 - `tests/skipped.spec.mjs`: master-spec scenarios whose product surfaces do not exist yet.
@@ -16,11 +16,12 @@ or imported by the product.
 ## Authentication
 
 The server protects static assets as well as API routes, and a browser cannot set an
-`Authorization` header on a top-level navigation. The harness writes a private context file and
-Playwright copies its token into `extraHTTPHeaders` for every request. The login scenario clears
-that context and uses the real identity screen instead. No product bypass flag is added, the token
-is never placed in a URL, and the context file is deleted by the harness after the run. Traces are
-disabled because they would record the header.
+`Authorization` header on a top-level navigation. The harness writes a non-secret context file and
+passes the token only through `DEPLOYMC_E2E_TOKEN` in the Playwright child process environment.
+Playwright copies that token into `extraHTTPHeaders` for every request. The login scenario clears
+the header and uses the real identity screen instead. No product bypass flag is added, the token is
+never stored in the context file or placed in a URL, and the context file is deleted by the harness
+after the run. Traces are disabled because they would record the header.
 
 ## Commands
 

@@ -61,8 +61,9 @@ after the shutdown timeout. It exits non-zero unless every required check passes
 
 `e2e` reuses the same verified download and sandbox lifecycle, but starts a clean Paper server
 without the conflicting fixture, provisions a separate test token with the permissions used by the
-UI, seeds a small YAML file, and passes a private context file to Playwright. The context file is
-deleted after the run and is never uploaded as an artifact or written to the result JSON.
+UI, seeds a small YAML file, and passes a non-secret context file to Playwright. The token itself is
+passed only through the Playwright child process environment. The context file is deleted after the
+run and is never uploaded as an artifact or written to the result JSON.
 
 ```powershell
 python tests/compat-matrix/harness.py e2e `

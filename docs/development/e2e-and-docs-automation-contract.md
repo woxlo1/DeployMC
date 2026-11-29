@@ -28,9 +28,10 @@ The compatibility harness remains the only owner of the Paper lifecycle.
   with an explicit role and permission set, provisions a bearer token on the host filesystem,
   seeds one small read-only YAML fixture inside the sandbox, starts Paper, and waits for both the
   `Done` log signal and `/healthz`.
-- The harness passes only a **context file** to Playwright: base URL, token, and non-secret run
-  metadata. The token is a generated test credential and is never written to results, logs,
-  screenshots, GIF frames, or console output.
+- The harness passes a **non-secret context file** to Playwright (base URL, sample name, and locale
+  list). The generated test token is passed only through the Playwright child process environment
+  as `DEPLOYMC_E2E_TOKEN`; it is never written to the context file, results, logs, screenshots, GIF
+  frames, or console output. This also avoids clear-text secret storage detected by CodeQL.
 - Playwright runs as a child process. The harness records its exit status, captures the server log,
   always stops Paper, and fails closed if startup, the suite, asset generation, or clean shutdown
   fails.

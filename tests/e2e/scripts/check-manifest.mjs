@@ -56,6 +56,14 @@ assert.ok(harness.includes('args.context.unlink()'), 'the private context file m
 const contextSource = read(path.join(suite, 'context.mjs'));
 assert.ok(contextSource.includes('CONTEXT_SCHEMA'), 'context reader does not use the manifest schema');
 assert.ok(contextSource.includes('DEPLOYMC_E2E_CONTEXT'), 'context reader ignores the harness variable');
+assert.ok(
+  contextSource.includes('DEPLOYMC_E2E_TOKEN'),
+  'the token must come from the child process environment, not the context file',
+);
+assert.ok(
+  harness.includes('env["DEPLOYMC_E2E_TOKEN"]'),
+  'the harness must pass the token only through the child process environment',
+);
 const config = JSON.parse(read(path.join(suite, 'package.json')));
 assert.equal(config.devDependencies['@playwright/test'], '1.65.1', 'Playwright must be pinned');
 
