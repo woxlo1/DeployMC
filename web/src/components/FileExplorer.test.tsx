@@ -271,4 +271,70 @@ describe('file explorer UI', () => {
     expect(await screen.findByText('File uploaded')).toBeInTheDocument();
     expect(input).toHaveValue('');
   });
+
+  it('supports roving tree focus with arrow keys', async () => {
+    await signIn();
+    await waitFor(() => expect(screen.getAllByRole('treeitem')).toHaveLength(2));
+
+    const tree = screen.getByRole('tree', { name: 'Server files' });
+    expect(tree).toHaveAttribute('aria-multiselectable', 'true');
+    const directory = screen.getByLabelText(/plugins — Folder/);
+    const file = screen.getByLabelText(/notes\.txt/);
+    expect(directory).toHaveAttribute('tabindex', '0');
+    expect(file).toHaveAttribute('tabindex', '-1');
+
+    directory.focus();
+    fireEvent.keyDown(directory, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(file);
+    expect(file).toHaveAttribute('tabindex', '0');
+    expect(directory).toHaveAttribute('tabindex', '-1');
+
+    fireEvent.keyDown(file, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(directory);
+  });
+
+  it('opens the action menu from the keyboard and restores focus on Escape', async () => {
+    await signIn();
+    await waitFor(() => expect(screen.getAllByRole('treeitem')).toHaveLength(2));
+
+    const file = screen.getByLabelText(/notes\.txt/);
+    file.focus();
+    fireEvent.keyDown(file, { key: 'F10', shiftKey: true });
+
+    const menu = screen.getByRole('menu', { name: 'File actions' });
+    expect(document.activeElement).toBe(
+      within(menu).getByRole('menuitem', { name: 'New file here' }),
+    );
+    fireEvent.keyDown(menu, { key: 'Escape' });
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(file);
+  });
+
+  it('moves a selected file with a keyboard-reachable destination picker', async () => {
+    await signIn();
+    await waitFor(() => expect(screen.getAllByRole('treeitem')).toHaveLength(2));
+
+    const file = screen.getByLabelText(/notes\.txt/);
+    fireEvent.contextMenu(file, { clientX: 10, clientY: 10 });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move to folder…' }));
+
+    const picker = screen.getByRole('dialog', { name: 'Choose destination' });
+    expect(document.activeElement).toBe(within(picker).getByLabelText('Destination folder'));
+    fireEvent.change(within(picker).getByLabelText('Destination folder'), {
+      target: { value: 'plugins' },
+    });
+    fireEvent.click(within(picker).getByRole('button', { name: 'Choose' }));
+
+    const confirm = screen.getByRole('dialog', { name: 'Confirm move' });
+    expect(confirm).toHaveTextContent('Move 1 item to plugins?');
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Move' }));
+
+    await waitFor(() => expect(calls.some((call) => call.url === '/api/v1/files/move')).toBe(true));
+    const moveCall = calls.find((call) => call.url === '/api/v1/files/move');
+    expect(JSON.parse(String(moveCall?.init?.body))).toEqual({
+      from: 'notes.txt',
+      to: 'plugins/notes.txt',
+      overwrite: false,
+    });
+  });
 });

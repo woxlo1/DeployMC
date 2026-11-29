@@ -53,6 +53,7 @@ import {
   type FileIconKind,
   type TreeRow,
 } from './fileTree';
+import { treeKeyAction } from './fileTreeNavigation';
 
 interface FileExplorerProps {
   readonly t: Translator;
@@ -163,6 +164,19 @@ function reasonLabel(reason: ExplanationReason | null, t: Translator): string {
   return reason === null ? t(FILE_KEYS.reasonUnknown) : t(REASON_KEYS[reason]);
 }
 
+function focusRowElement(viewport: HTMLElement | null, path: string): boolean {
+  if (viewport === null) {
+    return false;
+  }
+  for (const element of viewport.querySelectorAll<HTMLElement>('[data-path]')) {
+    if (element.getAttribute('data-path') === path) {
+      element.focus();
+      return true;
+    }
+  }
+  return false;
+}
+
 export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExplorerProps) {
   const auth = useAuth();
   const toast = useToast();
@@ -181,6 +195,9 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
   const [menu, setMenu] = useState<ContextMenu | null>(null);
   const [nameDialog, setNameDialog] = useState<NameDialog | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<ConfirmDialog | null>(null);
+  const [movePicker, setMovePicker] = useState<readonly string[] | null>(null);
+  const [moveTarget, setMoveTarget] = useState<string>(ROOT_PATH);
+  const [focusedPath, setFocusedPath] = useState<string | null>(null);
   const [conflict, setConflict] = useState<ApiRequestError | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [explanations, setExplanations] = useState<Readonly<Record<string, Explanation>>>({});
@@ -191,10 +208,14 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(320);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const nameDialogRef = useRef<HTMLFormElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const confirmDialogRef = useRef<HTMLDivElement>(null);
   const confirmCancelRef = useRef<HTMLButtonElement>(null);
+  const moveDialogRef = useRef<HTMLFormElement>(null);
+  const moveSelectRef = useRef<HTMLSelectElement>(null);
+  const focusRequestRef = useRef<string | null>(null);
   const uploadControllers = useRef(new Map<string, AbortController>());
   const dirtyChangeRef = useRef(onEditorDirtyChange);
   dirtyChangeRef.current = onEditorDirtyChange;
@@ -208,6 +229,15 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
     active: confirmDialog !== null,
     onClose: () => setConfirmDialog(null),
     initialFocusRef: confirmCancelRef,
+  });
+  const handleMoveDialogKeyDown = useModalFocus(moveDialogRef, {
+    active: movePicker !== null,
+    onClose: () => setMovePicker(null),
+    initialFocusRef: moveSelectRef,
+  });
+  const handleMenuKeyDown = useModalFocus(menuRef, {
+    active: menu !== null,
+    onClose: () => setMenu(null),
   });
 
   useEffect(() => () => dirtyChangeRef.current?.(false), []);
@@ -383,12 +413,55 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
     return index;
   }, [rows]);
 
+  const directories = useMemo(
+    () =>
+      rows
+        .filter((row) => row.entry.kind === 'directory')
+        .map((row) => row.entry.path)
+        .slice(0, MAX_SELECTION),
+    [rows],
+  );
+
   const window = virtualWindow(rows.length, scrollTop, viewportHeight);
   const visibleRows = useMemo(
     () => rows.slice(window.start, window.end),
     [rows, window.start, window.end],
   );
   const visibleKey = visibleRows.map((row) => row.entry.path).join('|');
+  const activePath =
+    focusedPath !== null && rows.some((row) => row.entry.path === focusedPath)
+      ? focusedPath
+      : (rows[0]?.entry.path ?? null);
+
+  function requestRowFocus(path: string): void {
+    const index = rows.findIndex((row) => row.entry.path === path);
+    if (index < 0) {
+      return;
+    }
+    setFocusedPath(path);
+    const viewport = viewportRef.current;
+    if (viewport !== null && viewport.clientHeight > 0) {
+      const top = index * TREE_ROW_HEIGHT;
+      const bottom = top + TREE_ROW_HEIGHT;
+      if (top < viewport.scrollTop) {
+        viewport.scrollTop = top;
+      } else if (bottom > viewport.scrollTop + viewport.clientHeight) {
+        viewport.scrollTop = bottom - viewport.clientHeight;
+      }
+      setScrollTop(viewport.scrollTop);
+    }
+    focusRequestRef.current = path;
+  }
+
+  useEffect(() => {
+    const path = focusRequestRef.current;
+    if (path === null) {
+      return;
+    }
+    if (focusRowElement(viewportRef.current, path)) {
+      focusRequestRef.current = null;
+    }
+  }, [visibleRows, focusedPath]);
 
   useEffect(() => {
     if (!authenticated || !canWrite || auth.token === null || visibleKey === '') {
@@ -426,10 +499,8 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
     }
     const close = () => setMenu(null);
     document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', close);
     return () => {
       document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', close);
     };
   }, [menu]);
 
@@ -681,6 +752,7 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
 
   function handleRowClick(event: ReactMouseEvent, row: TreeRow): void {
     setMenu(null);
+    setFocusedPath(row.entry.path);
     const next = updateSelection(selected, rows, anchor, row.entry.path, {
       additive: event.ctrlKey || event.metaKey,
       range: event.shiftKey,
@@ -707,6 +779,7 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
 
   function handleContextMenu(event: ReactMouseEvent, path: string): void {
     event.preventDefault();
+    setFocusedPath(path);
     if (!selected.has(path)) {
       setSelected(new Set([path]));
       setAnchor(path);
@@ -715,14 +788,45 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
   }
 
   function handleRowKeyDown(event: KeyboardEvent<HTMLDivElement>, row: TreeRow): void {
-    if (event.key === 'Enter' && row.entry.kind === 'directory') {
-      event.preventDefault();
-      toggleDirectory(row.entry.path);
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return;
     }
     if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
       event.preventDefault();
+      setFocusedPath(row.entry.path);
+      if (!selected.has(row.entry.path)) {
+        setSelected(new Set([row.entry.path]));
+        setAnchor(row.entry.path);
+      }
       setMenu({ x: 0, y: 0, path: row.entry.path });
+      return;
     }
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      setFocusedPath(row.entry.path);
+      if (row.entry.kind === 'directory' && event.key === 'Enter') {
+        toggleDirectory(row.entry.path);
+      } else {
+        const next = updateSelection(selected, rows, anchor, row.entry.path, {
+          additive: false,
+          range: false,
+        });
+        setSelected(next.selected);
+        setAnchor(next.anchor);
+      }
+      return;
+    }
+    const action = treeKeyAction(rows, row.entry.path, event.key, expanded);
+    if (action.kind === 'none') {
+      return;
+    }
+    event.preventDefault();
+    if (action.kind === 'toggle') {
+      toggleDirectory(action.path);
+      requestRowFocus(action.path);
+      return;
+    }
+    requestRowFocus(action.path);
   }
 
   function handleDragStart(event: DragEvent<HTMLDivElement>, path: string): void {
@@ -888,6 +992,7 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
 
           <p className="file-explorer__hint">{t(FILE_KEYS.dropHint)}</p>
           <p className="file-explorer__hint">{t(FILE_KEYS.dropMoveHint)}</p>
+          <p className="file-explorer__hint">{t(FILE_KEYS.treeKeyboardHint)}</p>
 
           <div
             ref={viewportRef}
@@ -914,6 +1019,9 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
             )}
             <div
               className="file-explorer__spacer"
+              role="tree"
+              aria-label={t(FILE_KEYS.treeLabel)}
+              aria-multiselectable="true"
               style={{ height: rows.length * TREE_ROW_HEIGHT }}
             >
               {visibleRows.map((row, offset) => {
@@ -926,6 +1034,8 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
                     key={row.entry.path}
                     role="treeitem"
                     aria-level={row.depth + 1}
+                    aria-posinset={index + 1}
+                    aria-setsize={rows.length}
                     aria-selected={selected.has(row.entry.path)}
                     aria-expanded={
                       row.entry.kind === 'directory' ? expanded.has(row.entry.path) : undefined
@@ -939,7 +1049,7 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
                     data-path={row.entry.path}
                     data-selected={selected.has(row.entry.path) ? 'true' : undefined}
                     draggable
-                    tabIndex={index === 0 ? 0 : -1}
+                    tabIndex={row.entry.path === activePath ? 0 : -1}
                     style={{ top: index * TREE_ROW_HEIGHT, height: TREE_ROW_HEIGHT }}
                     onClick={(event) => handleRowClick(event, row)}
                     onContextMenu={(event) => handleContextMenu(event, row.entry.path)}
@@ -1042,11 +1152,14 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
 
           {menu === null ? null : (
             <div
+              ref={menuRef}
               className="file-explorer__menu"
               role="menu"
               aria-label={t(FILE_KEYS.menuLabel)}
+              tabIndex={-1}
               style={{ left: Math.max(menu.x, 0), top: Math.max(menu.y, 0) }}
               onMouseDown={(event) => event.stopPropagation()}
+              onKeyDown={handleMenuKeyDown}
             >
               <button
                 type="button"
@@ -1097,6 +1210,19 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
                 }}
               >
                 {t(FILE_KEYS.menuRename)}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                disabled={!canWrite}
+                onClick={() => {
+                  const paths = selected.has(menu.path) ? [...selected] : [menu.path];
+                  setMenu(null);
+                  setMovePicker(paths.slice(0, MAX_SELECTION));
+                  setMoveTarget(parentPath(menu.path));
+                }}
+              >
+                {t(FILE_KEYS.menuMove)}
               </button>
               <button
                 type="button"
@@ -1193,6 +1319,52 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
                   </button>
                 </div>
               </div>
+            </div>
+          )}
+
+          {movePicker === null ? null : (
+            <div className="file-explorer__dialog-backdrop">
+              <form
+                ref={moveDialogRef}
+                className="file-explorer__dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="file-move-dialog-title"
+                tabIndex={-1}
+                onKeyDown={handleMoveDialogKeyDown}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  openMove(movePicker, moveTarget);
+                  setMovePicker(null);
+                }}
+              >
+                <h4 id="file-move-dialog-title">{t(FILE_KEYS.movePickerTitle)}</h4>
+                <p>{t(FILE_KEYS.movePickerBody, { count: movePicker.length })}</p>
+                {directories.length === 0 ? (
+                  <p className="file-explorer__hint">{t(FILE_KEYS.moveNoFolders)}</p>
+                ) : null}
+                <label>
+                  <span>{t(FILE_KEYS.moveDestinationLabel)}</span>
+                  <select
+                    ref={moveSelectRef}
+                    value={moveTarget}
+                    onChange={(event) => setMoveTarget(event.target.value)}
+                  >
+                    <option value={ROOT_PATH}>{t(FILE_KEYS.moveRoot)}</option>
+                    {directories.map((path) => (
+                      <option key={path} value={path}>
+                        {path}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="file-explorer__dialog-actions">
+                  <button type="submit">{t(FILE_KEYS.moveChoose)}</button>
+                  <button type="button" onClick={() => setMovePicker(null)}>
+                    {t(FILE_KEYS.cancel)}
+                  </button>
+                </div>
+              </form>
             </div>
           )}
         </>
