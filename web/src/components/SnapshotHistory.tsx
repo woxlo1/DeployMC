@@ -103,6 +103,16 @@ const ERROR_KEYS: Readonly<Record<ApiFailureReason, string>> = {
   aborted: SNAPSHOT_KEYS.errorAborted,
 };
 
+const MILLISECONDS_PER_DAY = 86_400_000;
+
+function relativeDays(iso: string): number {
+  const instant = new Date(iso).getTime();
+  if (!Number.isFinite(instant)) {
+    return 0;
+  }
+  return Math.round((instant - Date.now()) / MILLISECONDS_PER_DAY);
+}
+
 function errorKey(error: unknown): string {
   return isFileRequestError(error) ? ERROR_KEYS[error.reason] : SNAPSHOT_KEYS.errorGeneric;
 }
@@ -358,7 +368,12 @@ export function SnapshotHistory({ t }: SnapshotHistoryProps) {
                   <span>{t(KIND_KEYS[record.kind])}</span>
                 </div>
                 <dl>
-                  <dt>{t(SNAPSHOT_KEYS.created, { value: record.createdAt })}</dt>
+                  <dt>
+                    {t(SNAPSHOT_KEYS.created, {
+                      value: record.createdAt,
+                      relativeDays: relativeDays(record.createdAt),
+                    })}
+                  </dt>
                   <dt>{t(SNAPSHOT_KEYS.actor, { value: record.actor })}</dt>
                   <dt>{t(SNAPSHOT_KEYS.reasonLabel, { value: t(REASON_KEYS[record.reason]) })}</dt>
                   <dt>{t(SNAPSHOT_KEYS.size, { value: record.size })}</dt>

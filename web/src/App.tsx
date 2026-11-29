@@ -4,7 +4,7 @@ import { AuthProvider } from './auth/AuthProvider';
 import { AppShell } from './components/AppShell';
 import { ToastProvider } from './components/ToastProvider';
 import type { SocketFactory } from './events/socket';
-import { createTranslator, detectLocale, isLocale, type Locale } from './i18n';
+import { createTranslator, detectLocale, isLocale, loadLocale, type Locale } from './i18n';
 import { SHELL_KEYS } from './i18n/keys';
 
 const LOCALE_STORAGE_KEY = 'deploymc.locale';
@@ -29,17 +29,41 @@ function persistLocale(locale: Locale): void {
   }
 }
 
+function documentLanguage(locale: Locale): string {
+  if (locale === 'pseudo') {
+    return 'en';
+  }
+  if (locale === 'rtl') {
+    return 'ar';
+  }
+  return locale;
+}
+
 interface AppProps {
   readonly socketFactory?: SocketFactory;
 }
 
 export function App({ socketFactory }: AppProps = {}) {
   const [locale, setLocale] = useState<Locale>(readInitialLocale);
+  const [activeLocale, setActiveLocale] = useState<Locale>('en');
   const [theme, setTheme] = useState<ThemeMode>(readThemeMode);
-  const t = useMemo(() => createTranslator(locale), [locale]);
+  const t = useMemo(() => createTranslator(activeLocale), [activeLocale]);
 
   useEffect(() => {
-    document.documentElement.lang = locale;
+    let active = true;
+    void loadLocale(locale).then(() => {
+      if (active) {
+        setActiveLocale(locale);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [locale]);
+
+  useEffect(() => {
+    document.documentElement.lang = documentLanguage(locale);
+    document.documentElement.dir = locale === 'rtl' ? 'rtl' : 'ltr';
     document.title = t(SHELL_KEYS.appTitle);
     persistLocale(locale);
   }, [locale, t]);
