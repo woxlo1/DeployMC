@@ -11,8 +11,9 @@ test infrastructure and is not a production recommendation. It uses two distinct
 binds only to `127.0.0.1`, uses `online-mode=false`, accepts no production credentials, and
 generates a fresh bearer token per run. The token record is written directly to the
 host-controlled `plugins/DeployMC/tokens.d/` directory; the harness never parses a token from
-console output. The generated record has an owner mapped in the host-controlled test `config.yml`
-to a role with only `server.read`; unknown identities still receive `default-role: none`.
+console output. The smoke record has an owner mapped in the host-controlled test `config.yml`
+to a role with only `server.read`; the E2E record uses a separate owner and the explicit read
+permissions declared in `harness.py`. Unknown identities still receive `default-role: none`.
 
 The conflicting plugin is the `DeployMCTestConflictingLibs` test fixture, not a DeployMC dependency.
 It bundles unrelocated Netty 4.1.100.Final and registers a console-only command that disables
@@ -55,6 +56,25 @@ provisioned token, verifies the two JARs' Netty namespaces, captures a thread du
 DeployMC through the fixture command, verifies the adapter release log and that the
 `DeployMC-netty-*` threads are gone, writes a JSON result, stops the server, and force-kills only
 after the shutdown timeout. It exits non-zero unless every required check passes.
+
+## E2E command
+
+`e2e` reuses the same verified download and sandbox lifecycle, but starts a clean Paper server
+without the conflicting fixture, provisions a separate test token with the permissions used by the
+UI, seeds a small YAML file, and passes a private context file to Playwright. The context file is
+deleted after the run and is never uploaded as an artifact or written to the result JSON.
+
+```powershell
+python tests/compat-matrix/harness.py e2e `
+  --entry paper-26.3 `
+  --plugin-jar plugin/build/libs/DeployMC-0.1.0-SNAPSHOT.jar `
+  --result tests/compat-matrix/results/e2e-v1-local.json `
+  --java 'path\to\jdk-25\bin\java.exe'
+```
+
+Add `--skip-assets` to run only the functional Playwright suite without documentation asset
+generation. The suite and generator must both exit zero and the server must shut down cleanly for
+the harness to report `pass`.
 
 Render a generated evidence section from one or more result files:
 
