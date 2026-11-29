@@ -722,7 +722,9 @@ def prepare_e2e_sandbox(
         "# CI test sandbox only; this is not a production recommendation.\neula=true\n",
         encoding="utf-8",
     )
-    (data / E2E_SAMPLE_NAME).write_text(E2E_SAMPLE_BODY, encoding="utf-8")
+    # The sandbox root is plugins/, and DeployMC/** is protected. Seed the sample outside that
+    # subtree so the file explorer can list and open it through the real API.
+    (plugins / E2E_SAMPLE_NAME).write_text(E2E_SAMPLE_BODY, encoding="utf-8")
     token = provision_e2e_token(token_dir)
     return {
         "root": root,
