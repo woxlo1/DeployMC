@@ -10,9 +10,9 @@ import {
   type DoctorStatus,
 } from '../api/doctor';
 import type { Translator } from '../i18n';
+import { FORMAT_KEYS } from '../i18n/keys';
 
 interface DoctorPanelProps {
-  locale: 'en' | 'ja';
   t: Translator;
 }
 
@@ -86,16 +86,8 @@ function formatEvidenceValue(
   return value;
 }
 
-function formatInstant(value: string, locale: 'en' | 'ja'): string {
-  const instant = new Date(value);
-  if (Number.isNaN(instant.getTime())) {
-    return value;
-  }
-  return instant.toLocaleString(locale, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'UTC',
-  });
+function formatInstant(value: string, t: Translator): string {
+  return t(FORMAT_KEYS.dateTime, { value });
 }
 
 function CheckItem({ check, t }: { check: DoctorCheck; t: Translator }) {
@@ -146,15 +138,7 @@ function CheckItem({ check, t }: { check: DoctorCheck; t: Translator }) {
   );
 }
 
-function ReportView({
-  report,
-  locale,
-  t,
-}: {
-  report: DoctorReport;
-  locale: 'en' | 'ja';
-  t: Translator;
-}) {
+function ReportView({ report, t }: { report: DoctorReport; t: Translator }) {
   return (
     <div className="doctor__report">
       <dl className="doctor__summary">
@@ -169,7 +153,7 @@ function ReportView({
         <div>
           <dt>{t('doctor.report.generatedAt')}</dt>
           <dd>
-            <time dateTime={report.generatedAt}>{formatInstant(report.generatedAt, locale)}</time>
+            <time dateTime={report.generatedAt}>{formatInstant(report.generatedAt, t)}</time>
           </dd>
         </div>
         <div>
@@ -188,7 +172,7 @@ function ReportView({
 }
 
 /** Doctor panel. The bearer token exists only while the user types and during one request. */
-export function DoctorPanel({ locale, t }: DoctorPanelProps) {
+export function DoctorPanel({ t }: DoctorPanelProps) {
   const auth = useAuth();
   const [token, setToken] = useState('');
   const [report, setReport] = useState<DoctorReport | null>(null);
@@ -264,7 +248,7 @@ export function DoctorPanel({ locale, t }: DoctorPanelProps) {
           {t(ERROR_LABEL_KEYS[errorCode])}
         </p>
       )}
-      {report === null ? null : <ReportView report={report} locale={locale} t={t} />}
+      {report === null ? null : <ReportView report={report} t={t} />}
     </section>
   );
 }

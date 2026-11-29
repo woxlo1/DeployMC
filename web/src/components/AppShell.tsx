@@ -7,7 +7,7 @@ import { authStatusLabelKey } from '../auth/status';
 import type { SocketFactory } from '../events/socket';
 import { useHashLocation } from '../hooks/useHashLocation';
 import { useShortcuts } from '../hooks/useShortcuts';
-import { isLocale, SUPPORTED_LOCALES, type Locale, type Translator } from '../i18n';
+import { isUserLocale, USER_LOCALES, type Locale, type Translator, type UserLocale } from '../i18n';
 import { AUTH_KEYS, EDITOR_KEYS, SHELL_KEYS } from '../i18n/keys';
 import { useToast } from '../toast/context';
 import { DoctorPanel } from './DoctorPanel';
@@ -19,7 +19,7 @@ import { PlaceholderView } from './PlaceholderView';
 import { ShortcutHelpDialog } from './ShortcutHelpDialog';
 import { SnapshotHistory } from './SnapshotHistory';
 
-const LANGUAGE_LABEL_KEYS: Readonly<Record<Locale, string>> = {
+const LANGUAGE_LABEL_KEYS: Readonly<Record<UserLocale, string>> = {
   en: SHELL_KEYS.languageEn,
   ja: SHELL_KEYS.languageJa,
 };
@@ -152,7 +152,7 @@ export function AppShell({
 
   const handleLocaleChange = (event: ChangeEvent<HTMLSelectElement>) => {
     const next = event.target.value;
-    if (isLocale(next)) {
+    if (isUserLocale(next)) {
       onLocaleChange(next);
     }
   };
@@ -194,7 +194,7 @@ export function AppShell({
               value={locale}
               onChange={handleLocaleChange}
             >
-              {SUPPORTED_LOCALES.map((supported) => (
+              {USER_LOCALES.map((supported) => (
                 <option key={supported} value={supported}>
                   {t(LANGUAGE_LABEL_KEYS[supported])}
                 </option>
@@ -297,7 +297,7 @@ export function AppShell({
                   }}
                 />
               ) : undefined}
-              {location.route.id === 'doctor' ? <DoctorPanel locale={locale} t={t} /> : undefined}
+              {location.route.id === 'doctor' ? <DoctorPanel t={t} /> : undefined}
               {location.route.id === 'snapshots' ? <SnapshotHistory t={t} /> : undefined}
             </PlaceholderView>
           )}
