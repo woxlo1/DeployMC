@@ -57,6 +57,7 @@ async function captureRoute(page, route, locale, frameDir, index) {
       (candidate) => candidate.url().includes('/api/v1/snapshots'),
       { timeout: 15_000 },
     );
+    await page.locator('.snapshot-history__form input').fill(context.sampleFile);
     await page.locator('.snapshot-history__form button[type="submit"]').click();
     expect((await response).ok()).toBeTruthy();
   }
