@@ -180,6 +180,7 @@
   "files.menu.label": "ファイル操作",
   "files.menu.newFile": "ここにファイルを作成",
   "files.menu.newFolder": "ここにフォルダーを作成",
+  "files.menu.edit": "編集",
   "files.menu.rename": "名前を変更",
   "files.menu.delete": "削除",
   "files.upload.reading": "{name} を読み込み中: {percent}%",

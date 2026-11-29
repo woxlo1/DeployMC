@@ -179,6 +179,7 @@
   "files.menu.label": "File actions",
   "files.menu.newFile": "New file here",
   "files.menu.newFolder": "New folder here",
+  "files.menu.edit": "Edit",
   "files.menu.rename": "Rename",
   "files.menu.delete": "Delete",
   "files.upload.reading": "Reading {name}: {percent}%",

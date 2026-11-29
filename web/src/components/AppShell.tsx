@@ -1,13 +1,14 @@
-import { useCallback, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useCallback, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { createRequestId } from '../app/requestId';
 import { ROUTES, routeHash, type RouteId } from '../app/routes';
 import { isThemeMode, THEME_MODES, type ThemeMode } from '../app/theme';
 import { useAuth } from '../auth/store';
 import { authStatusLabelKey } from '../auth/status';
+import type { SocketFactory } from '../events/socket';
 import { useHashLocation } from '../hooks/useHashLocation';
 import { useShortcuts } from '../hooks/useShortcuts';
 import { isLocale, SUPPORTED_LOCALES, type Locale, type Translator } from '../i18n';
-import { AUTH_KEYS, SHELL_KEYS } from '../i18n/keys';
+import { AUTH_KEYS, EDITOR_KEYS, SHELL_KEYS } from '../i18n/keys';
 import { useToast } from '../toast/context';
 import { DoctorPanel } from './DoctorPanel';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -32,23 +33,73 @@ interface AppShellProps {
   readonly locale: Locale;
   readonly theme: ThemeMode;
   readonly t: Translator;
+  readonly socketFactory?: SocketFactory;
   readonly onLocaleChange: (locale: Locale) => void;
   readonly onThemeChange: (theme: ThemeMode) => void;
 }
 
-export function AppShell({ locale, theme, t, onLocaleChange, onThemeChange }: AppShellProps) {
+export function AppShell({
+  locale,
+  theme,
+  t,
+  socketFactory,
+  onLocaleChange,
+  onThemeChange,
+}: AppShellProps) {
   const location = useHashLocation();
   const toast = useToast();
   const auth = useAuth();
   const mainRef = useRef<HTMLElement>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [editorDirty, setEditorDirty] = useState(false);
+  const acceptedHashRef = useRef(window.location.hash);
 
-  const navigate = useCallback((id: RouteId) => {
-    const next = routeHash(id);
-    if (window.location.hash !== next) {
-      window.location.hash = next;
+  const confirmDiscard = useCallback(() => {
+    return !editorDirty || window.confirm(t(EDITOR_KEYS.unsavedConfirm));
+  }, [editorDirty, t]);
+
+  const navigate = useCallback(
+    (id: RouteId) => {
+      if (!confirmDiscard()) {
+        return;
+      }
+      const next = routeHash(id);
+      acceptedHashRef.current = next;
+      if (window.location.hash !== next) {
+        window.location.hash = next;
+      }
+    },
+    [confirmDiscard],
+  );
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = window.location.hash;
+      if (editorDirty && next !== acceptedHashRef.current) {
+        if (window.confirm(t(EDITOR_KEYS.unsavedConfirm))) {
+          acceptedHashRef.current = next;
+          return;
+        }
+        window.location.hash = acceptedHashRef.current;
+        return;
+      }
+      acceptedHashRef.current = next;
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [editorDirty, t]);
+
+  useEffect(() => {
+    if (!editorDirty) {
+      return;
     }
-  }, []);
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [editorDirty]);
 
   const definitions = useMemo(
     () => [
@@ -186,6 +237,10 @@ export function AppShell({ locale, theme, t, onLocaleChange, onThemeChange }: Ap
                 <a
                   href={routeHash(route.id)}
                   aria-current={location.route?.id === route.id ? 'page' : undefined}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    navigate(route.id);
+                  }}
                 >
                   {t(route.labelKey)}
                 </a>
@@ -224,7 +279,13 @@ export function AppShell({ locale, theme, t, onLocaleChange, onThemeChange }: Ap
                 </p>
               ) : undefined}
               {location.route.id === 'identity' ? <IdentityPanel t={t} /> : undefined}
-              {location.route.id === 'files' ? <FileExplorer t={t} /> : undefined}
+              {location.route.id === 'files' ? (
+                <FileExplorer
+                  t={t}
+                  socketFactory={socketFactory}
+                  onEditorDirtyChange={setEditorDirty}
+                />
+              ) : undefined}
               {location.route.id === 'console' ? (
                 <EventStatus
                   t={t}

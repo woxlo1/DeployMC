@@ -35,11 +35,13 @@ import {
   type UploadProgress,
 } from '../api/files';
 import { useAuth } from '../auth/store';
+import type { SocketFactory } from '../events/socket';
 import type { Translator } from '../i18n';
-import { FILE_KEYS, SHELL_KEYS } from '../i18n/keys';
+import { EDITOR_KEYS, FILE_KEYS, SHELL_KEYS } from '../i18n/keys';
 import { queryCache } from '../api/queryCache';
 import { useToast } from '../toast/context';
 import { ConflictNotice } from './ConflictNotice';
+import { FileEditor } from './FileEditor';
 import {
   TREE_ROW_HEIGHT,
   buildTreeRows,
@@ -53,6 +55,8 @@ import {
 
 interface FileExplorerProps {
   readonly t: Translator;
+  readonly socketFactory?: SocketFactory;
+  readonly onEditorDirtyChange?: (dirty: boolean) => void;
 }
 
 interface NameDialog {
@@ -158,7 +162,7 @@ function reasonLabel(reason: ExplanationReason | null, t: Translator): string {
   return reason === null ? t(FILE_KEYS.reasonUnknown) : t(REASON_KEYS[reason]);
 }
 
-export function FileExplorer({ t }: FileExplorerProps) {
+export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExplorerProps) {
   const auth = useAuth();
   const toast = useToast();
   const [currentPath, setCurrentPath] = useState<string>(ROOT_PATH);
@@ -180,10 +184,17 @@ export function FileExplorer({ t }: FileExplorerProps) {
   const [notice, setNotice] = useState<string | null>(null);
   const [explanations, setExplanations] = useState<Readonly<Record<string, Explanation>>>({});
   const [uploads, setUploads] = useState<readonly UploadState[]>([]);
+  const [editorPath, setEditorPath] = useState<string | null>(null);
+  const [editorReadOnly, setEditorReadOnly] = useState(true);
+  const [editorDirty, setEditorDirty] = useState(false);
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(320);
   const viewportRef = useRef<HTMLDivElement>(null);
   const uploadControllers = useRef(new Map<string, AbortController>());
+  const dirtyChangeRef = useRef(onEditorDirtyChange);
+  dirtyChangeRef.current = onEditorDirtyChange;
+
+  useEffect(() => () => dirtyChangeRef.current?.(false), []);
 
   const permissions = auth.identity?.permissions ?? [];
   const canRead = permissions.includes('files.read');
@@ -209,6 +220,14 @@ export function FileExplorer({ t }: FileExplorerProps) {
       }
     },
     [auth],
+  );
+
+  const handleEditorDirtyChange = useCallback(
+    (dirty: boolean): void => {
+      setEditorDirty(dirty);
+      onEditorDirtyChange?.(dirty);
+    },
+    [onEditorDirtyChange],
   );
 
   const loadDirectory = useCallback(
@@ -454,6 +473,47 @@ export function FileExplorer({ t }: FileExplorerProps) {
       paths: candidates.slice(0, MAX_SELECTION),
       target,
     });
+  }
+
+  async function openEditor(path: string): Promise<void> {
+    if (!authenticated || auth.token === null || !canRead || !isValidRelativePath(path)) {
+      return;
+    }
+    if (entryIndex.get(path)?.kind !== 'file' || editorPath === path) {
+      return;
+    }
+    if (editorDirty && !globalThis.window.confirm(t(EDITOR_KEYS.unsavedConfirm))) {
+      return;
+    }
+    setMenu(null);
+    if (!canWrite) {
+      setEditorReadOnly(true);
+      setEditorPath(path);
+      return;
+    }
+    try {
+      const explanation = await queryCache.read<Explanation>(
+        auth.scope,
+        'getCurrentIdentity',
+        { explain: 'files.write', path },
+        () => explainPermission(auth.token as string, 'files.write', path),
+        CACHE_TTL_MS,
+      );
+      setExplanations((previous) => ({ ...previous, [path]: explanation }));
+      setEditorReadOnly(explanation.decision !== 'allow');
+    } catch {
+      setEditorReadOnly(true);
+    }
+    setEditorPath(path);
+  }
+
+  function closeEditor(): void {
+    if (editorDirty && !globalThis.window.confirm(t(EDITOR_KEYS.unsavedConfirm))) {
+      return;
+    }
+    setEditorPath(null);
+    setEditorDirty(false);
+    handleEditorDirtyChange(false);
   }
 
   async function submitNameDialog(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -950,6 +1010,20 @@ export function FileExplorer({ t }: FileExplorerProps) {
             </ul>
           )}
 
+          {editorPath === null ? null : (
+            <FileEditor
+              path={editorPath}
+              token={auth.token}
+              readOnly={editorReadOnly}
+              t={t}
+              socketFactory={socketFactory}
+              onDirtyChange={handleEditorDirtyChange}
+              onUnauthorized={auth.reportUnauthorized}
+              onSaved={() => refreshAffected([editorPath])}
+              onClose={closeEditor}
+            />
+          )}
+
           {menu === null ? null : (
             <div
               className="file-explorer__menu"
@@ -985,6 +1059,14 @@ export function FileExplorer({ t }: FileExplorerProps) {
                 }}
               >
                 {t(FILE_KEYS.menuNewFolder)}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                disabled={entryIndex.get(menu.path)?.kind !== 'file'}
+                onClick={() => void openEditor(menu.path)}
+              >
+                {t(FILE_KEYS.menuEdit)}
               </button>
               <button
                 type="button"
