@@ -163,6 +163,26 @@ jobs:
             --conflict-plugin-jar tests/fixtures/conflicting-plugin/build/libs/deploymc-test-conflicting-libs-1.0.0.jar \
             --cache-dir tests/compat-matrix/.cache \
             --result tests/compat-matrix/results/compat-v1-${{ matrix.os }}.json
+      - name: Install Web E2E tooling (Ubuntu)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          pnpm install --frozen-lockfile --dir tests/e2e
+          pnpm --dir tests/e2e exec playwright install --with-deps chromium
+          python -m pip install -r tests/e2e/requirements.txt
+      - name: Run real Paper Web E2E and generate documentation assets (Ubuntu)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          java25="$JAVA_HOME_25_X64/bin/java"
+          python -c "import subprocess,sys; subprocess.run([sys.argv[1], '-version'], check=True)" "$java25"
+          python tests/compat-matrix/harness.py e2e \
+            --entry paper-26.3 \
+            --java "$java25" \
+            --plugin-jar plugin/build/libs/DeployMC-0.1.0-SNAPSHOT.jar \
+            --cache-dir tests/compat-matrix/.cache \
+            --result tests/compat-matrix/results/e2e-v1.json \
+            --context tests/compat-matrix/work/e2e-private-context.json
       - name: Upload compatibility artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -172,6 +192,16 @@ jobs:
           path: |
             tests/compat-matrix/results/
             tests/compat-matrix/work/run-*/logs/
+            tests/compat-matrix/work/e2e-run-*/logs/
+      - name: Upload WP-4.9 documentation assets
+        if: always() && runner.os == 'Linux'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wp49-docs-assets
+          if-no-files-found: warn
+          path: |
+            assets/screenshots/
+            assets/demo/
 
   web:
     name: Web
