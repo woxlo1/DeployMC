@@ -66,6 +66,13 @@ assert.ok(
 );
 const config = JSON.parse(read(path.join(suite, 'package.json')));
 assert.equal(config.devDependencies['@playwright/test'], '1.65.1', 'Playwright must be pinned');
+assert.ok(fs.existsSync(path.join(suite, 'scripts', 'generate-assets.mjs')), 'asset generator is missing');
+assert.ok(fs.existsSync(path.join(suite, 'scripts', 'assemble-gifs.py')), 'GIF assembler is missing');
+assert.equal(
+  read(path.join(suite, 'requirements.txt')).trim(),
+  'Pillow==13.0.0',
+  'Pillow must be pinned',
+);
 
 console.log(
   `e2e structure OK: ${SCENARIOS.length} scenarios, ${SKIPPED_SCENARIOS.length} declared skips, ` +

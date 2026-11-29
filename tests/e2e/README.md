@@ -12,6 +12,9 @@ or imported by the product.
 - `tests/functional.spec.mjs`: scenarios that assert real UI or HTTP behavior.
 - `tests/skipped.spec.mjs`: master-spec scenarios whose product surfaces do not exist yet.
 - `scripts/check-manifest.mjs`: browser-free structural check used by `tools/build/verify-all.cjs`.
+- `scripts/generate-assets.mjs`: captures real UI screenshots and frame sequences from the running server.
+- `scripts/assemble-gifs.py`: assembles deterministic GIFs from those frames with pinned Pillow.
+- `requirements.txt`: pinned Pillow version used only by the documentation generator.
 
 ## Authentication
 
@@ -38,6 +41,11 @@ python tests/compat-matrix/harness.py e2e `
   --java 'path\to\jdk-25\bin\java.exe' `
   --skip-assets
 ```
+
+Omit `--skip-assets` to generate `assets/screenshots/<locale>/<route>.png` and
+`assets/demo/<locale>-demo.gif` after the functional suite passes. The generator installs Pillow
+with `python -m pip install -r tests/e2e/requirements.txt`. CI uploads the generated assets so they
+can be inspected before any binary file is committed to a documentation PR.
 
 Set `DEPLOYMC_E2E_CONTEXT` only when invoking Playwright directly; the harness sets it for both the
 suite and the asset generator. A local run needs Java 25 for Paper and an installed Chromium build.
