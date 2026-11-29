@@ -143,6 +143,7 @@ export const FILE_KEYS = {
   menuLabel: 'files.menu.label',
   menuNewFile: 'files.menu.newFile',
   menuNewFolder: 'files.menu.newFolder',
+  menuEdit: 'files.menu.edit',
   menuRename: 'files.menu.rename',
   menuDelete: 'files.menu.delete',
   uploadReading: 'files.upload.reading',

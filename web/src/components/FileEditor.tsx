@@ -223,7 +223,7 @@ export function FileEditor({
         return true;
       } catch (error) {
         if (isConflict(error)) {
-          const currentText = conflict?.yours ?? text;
+          const currentText = content;
           setConflict({
             error,
             yours: currentText,
@@ -257,7 +257,7 @@ export function FileEditor({
         writeController.current = null;
       }
     },
-    [conflict?.yours, handleError, onDirtyChange, onSaved, path, text, toast, token],
+    [handleError, onDirtyChange, onSaved, path, toast, token],
   );
 
   useEffect(
@@ -270,7 +270,12 @@ export function FileEditor({
 
   const serverFindings = validation?.findings.slice(0, MAX_EDITOR_FINDINGS) ?? [];
   const blockSave =
-    readOnly || loading || busy !== null || baseline === null || validation?.valid === false;
+    readOnly ||
+    loading ||
+    busy !== null ||
+    baseline === null ||
+    conflict !== null ||
+    validation?.valid === false;
 
   return (
     <section className="app__panel editor" aria-labelledby="editor-heading">
@@ -345,7 +350,11 @@ export function FileEditor({
             readOnly={readOnly || busy !== null}
             value={text}
             style={{ fontSize: `${fontSize}px` }}
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => {
+              setText(event.target.value);
+              setValidation(null);
+              setNotice(null);
+            }}
           />
 
           <div className="editor__actions">

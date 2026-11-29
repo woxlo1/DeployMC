@@ -3,6 +3,7 @@ import { applyTheme, persistThemeMode, readThemeMode, type ThemeMode } from './a
 import { AuthProvider } from './auth/AuthProvider';
 import { AppShell } from './components/AppShell';
 import { ToastProvider } from './components/ToastProvider';
+import type { SocketFactory } from './events/socket';
 import { createTranslator, detectLocale, isLocale, type Locale } from './i18n';
 import { SHELL_KEYS } from './i18n/keys';
 
@@ -28,7 +29,11 @@ function persistLocale(locale: Locale): void {
   }
 }
 
-export function App() {
+interface AppProps {
+  readonly socketFactory?: SocketFactory;
+}
+
+export function App({ socketFactory }: AppProps = {}) {
   const [locale, setLocale] = useState<Locale>(readInitialLocale);
   const [theme, setTheme] = useState<ThemeMode>(readThemeMode);
   const t = useMemo(() => createTranslator(locale), [locale]);
@@ -62,6 +67,7 @@ export function App() {
           locale={locale}
           theme={theme}
           t={t}
+          socketFactory={socketFactory}
           onLocaleChange={setLocale}
           onThemeChange={setTheme}
         />
