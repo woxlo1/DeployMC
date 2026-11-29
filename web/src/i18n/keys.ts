@@ -4,6 +4,15 @@
  * Keeping the keys in one module lets the i18n checker see every message key without scattering
  * string literals through layout code.
  */
+export const FORMAT_KEYS = {
+  missingMessage: 'format.missingMessage',
+  dateTime: 'format.dateTime',
+  date: 'format.date',
+  time: 'format.time',
+  number: 'format.number',
+  relative: 'format.relative',
+} as const;
+
 export const SHELL_KEYS = {
   appTitle: 'app.title',
   appTagline: 'app.tagline',
