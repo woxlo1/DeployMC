@@ -820,6 +820,17 @@ E2E_REQUIRED_CHECKS = (
 )
 
 
+def e2e_checks_passed(
+    checks: Dict[str, Any], include_assets: bool, include_shutdown: bool
+) -> bool:
+    required = E2E_REQUIRED_CHECKS + (("assetGenerationPassed",) if include_assets else ())
+    return all(
+        checks.get(name) is True
+        for name in required
+        if include_shutdown or name != "cleanShutdown"
+    )
+
+
 def run_e2e(args: argparse.Namespace) -> int:
     entry = get_entry(args.entry, args.entries)
     build = resolve_build(entry)
@@ -918,12 +929,10 @@ def run_e2e(args: argparse.Namespace) -> int:
         if leaked:
             result["tokenLeakInLogs"] = leaked
 
-        required = E2E_REQUIRED_CHECKS + (
-            () if args.skip_assets else ("assetGenerationPassed",)
-        )
+        # The server is still running here, so clean shutdown is evaluated in the finally block.
         result["status"] = (
             "pass"
-            if all(checks.get(name) is True for name in required)
+            if e2e_checks_passed(checks, not args.skip_assets, False)
             else "fail"
         )
     except Exception as error:  # noqa: BLE001 - every failure is recorded and fails the run
@@ -933,7 +942,7 @@ def run_e2e(args: argparse.Namespace) -> int:
             checks["cleanShutdown"] = stop_server(process, stdin, args.shutdown_timeout)
             result["status"] = (
                 "pass"
-                if result["status"] == "pass" and checks["cleanShutdown"] is True
+                if e2e_checks_passed(checks, not args.skip_assets, True)
                 else "fail"
             )
         if args.context.is_file():

@@ -333,6 +333,22 @@ class HarnessTest(unittest.TestCase):
             self.assertNotIn("      - server.restart", text)
             self.assertNotIn("      - tokens.manage.all", text)
 
+    def test_e2e_final_status_waits_for_clean_shutdown(self) -> None:
+        checks = {name: True for name in harness.E2E_REQUIRED_CHECKS}
+        checks["assetGenerationPassed"] = True
+
+        self.assertTrue(harness.e2e_checks_passed(checks, True, False))
+        self.assertTrue(harness.e2e_checks_passed(checks, True, True))
+
+        checks["cleanShutdown"] = False
+        self.assertTrue(harness.e2e_checks_passed(checks, True, False))
+        self.assertFalse(harness.e2e_checks_passed(checks, True, True))
+
+        checks["cleanShutdown"] = True
+        checks["assetGenerationPassed"] = False
+        self.assertFalse(harness.e2e_checks_passed(checks, True, True))
+        self.assertTrue(harness.e2e_checks_passed(checks, False, True))
+
     def test_e2e_context_never_stores_the_token(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
