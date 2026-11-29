@@ -714,7 +714,8 @@ def prepare_e2e_sandbox(
         directory.mkdir(parents=True, exist_ok=True)
 
     shutil.copyfile(str(server_jar), str(root / "server.jar"))
-    shutil.copyfile(str(plugin_jar), str(data / "DeployMC.jar"))
+    # Paper only loads JARs directly under plugins/, not from a plugin's data directory.
+    shutil.copyfile(str(plugin_jar), str(plugins / "DeployMC.jar"))
     write_e2e_config(template, data / "config.yml", api_port)
     write_server_properties(root / "server.properties", minecraft_port)
     (root / "eula.txt").write_text(
