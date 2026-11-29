@@ -28,7 +28,7 @@ test('unauthenticated-entry: token-free API requests receive 401', async ({ brow
   });
   try {
     const page = await anonymous.newPage();
-    await page.goto('/healthz');
+    await page.goto('/');
     const status = await page.evaluate(async () => (await fetch('/api/v1/server')).status);
     expect(status).toBe(401);
   } finally {
