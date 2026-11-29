@@ -5,18 +5,31 @@ Last updated: 2026-11-29. Read [AGENTS.md](../../AGENTS.md) first, then this fil
 
 ## What was just done
 
-- Issue #67 WP-4.5 History and diff UI is complete with this final evidence PR. PR #254 rebase-merged
-  three Conventional Commits at `08284b5` on `2026-11-29T02:55:15Z`, preserving `27da005`, `e5e9a8f`,
-  and `08284b5` on `main`. The `snapshots` route now hosts a sandbox-relative per-file timeline, any-two
-  comparison with side-by-side or inline diff, semantic and JAR metadata views, and confirmed restore.
-  The bounded API validates ids, paths, diff modes, page and timeline limits, and the 2 MiB total diff
-  budget; restore checks the live revision before sending `If-Match` and fails closed on unproven
-  absence. All 29 Web test files / 163 tests pass; all seven toolchains, 20/20 required PR checks, and
-  post-merge CI/CodeQL/Scorecard passed. Evidence is server-free and jsdom/fetch-mock only: no browser,
-  running server, real WebSocket endpoint, E2E, full integration suite, or in-game command exercised
-  it. The `?state=loading|empty|error` preview contract is preserved, all decisions remain
-  server-authoritative, and Japanese strings are an AI-assisted draft. D-001 and D-002 are unchanged,
-  and no `v0.5.0` tag or release is claimed while gates #127-#130 remain open.
+- Issue #68 WP-4.6 Localization of the UI is complete with this final evidence PR. PR #256
+  rebase-merged four Conventional Commits at `8325797` on `2026-11-29T04:11:38Z`, preserving `97cada3`,
+  `1d9080f`, `30001fb`, and `8325797` on `main`. English is bundled as the fail-closed catalog, Japanese
+  is loaded as a separate lazy chunk, ICU date/time/number/relative directives use UTC `Intl`, the
+  selected locale is persisted, and RTL `document.documentElement.dir` is exercised with a test-only
+  locale. Pseudo and RTL catalogs are hidden from the language switcher; missing keys fall back through
+  English to a cataloged generic message with development-only warnings. A local ESLint rule rejects
+  hard-coded JSX prose. All 30 Web test files / 171 tests pass; `docs/i18n/STATUS.md` reports 384 keys
+  per catalog with 0 missing and 0 structural errors; all seven toolchains, 18/18 required PR checks,
+  and post-merge CI/CodeQL/Scorecard passed. Evidence is server-free with jsdom/fetch mocks only: no
+  browser, running server, real WebSocket endpoint, E2E, full integration suite, or in-game command
+  exercised it. The `?state=loading|empty|error` preview contract is preserved and Japanese strings
+  are an AI-assisted draft. D-001 and D-002 are unchanged, and no `v0.5.0` tag or release is claimed
+  while gates #127-#130 remain open.
+- Issue #67 WP-4.5 History and diff UI is complete. Its final evidence PR #255 closed the issue. PR
+  #254 rebase-merged three Conventional Commits at `08284b5` on `2026-11-29T02:55:15Z`, preserving
+  `27da005`, `e5e9a8f`, and `08284b5` on `main`. The `snapshots` route now hosts a sandbox-relative
+  per-file timeline, any-two comparison with side-by-side or inline diff, semantic and JAR metadata
+  views, and confirmed restore. The bounded API validates ids, paths, diff modes, page and timeline
+  limits, and the 2 MiB total diff budget; restore checks the live revision before sending `If-Match`
+  and fails closed on unproven absence. All 29 Web test files / 163 tests pass; all seven toolchains,
+  20/20 required PR checks, and post-merge CI/CodeQL/Scorecard passed. Evidence is server-free and
+  jsdom/fetch-mock only: no browser, running server, real WebSocket endpoint, E2E, full integration
+  suite, or in-game command exercised it. The `?state=loading|empty|error` preview contract is
+  preserved, all decisions remain server-authoritative, and Japanese strings are an AI-assisted draft.
 - Issue #66 WP-4.4 Editor is complete. Its final evidence PR closed the issue. PR #252 rebase-merged eight
   Conventional Commits at `8b8117b` on `2026-11-29T01:06:44Z`, preserving `a57d50d`, `fdc1390`,
   `635b2d3`, `c24df46`, `5040571`, `bbfed26`, `244f974`, and `8b8117b` on `main`. The `files` route
@@ -601,13 +614,12 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
 
 ## In flight
 
-- [Final evidence PR #255](https://github.com/woxlo1/DeployMC/pull/255) for issue #67 is not yet
-  merged. It carries `Closes #67`; the issue
-  closes when the PR merges. PR #254 implementation evidence, Japanese verification and post-merge
-  comments, and passing PR checks and post-merge CI/CodeQL/Scorecard runs are recorded in the status
-  pages. The `feature/wp45-history-diff-67` branch still exists locally and remotely after the rebase
-  merge, and `evidence/wp45-history-diff-67` is temporary for this evidence update. No Dependabot PR
-  was changed by this work.
+- This final evidence PR for issue #68 is open. It carries `Closes #68`; the issue closes when the PR
+  merges. PR #256 implementation evidence, Japanese verification and post-merge comments, and passing
+  PR checks and post-merge CI/CodeQL/Scorecard runs are recorded in the status pages. PR #255 merged
+  at `83ea2e1` and closed issue #67. The `feature/wp46-localization-ui-68` branch still exists locally
+  and remotely after the rebase merge, and `evidence/wp46-localization-68` is temporary for this
+  evidence update. No Dependabot PR was changed by this work.
 - No issue #121 PRs remain in flight. PR #215 was rebase-merged at `267d690`; Japanese verification
   and post-merge evidence comments are recorded. All required checks and post-merge CI/CodeQL/
   Scorecard passed, and issue #121 closed at `2026-11-24T07:55:44Z`. No dependency PR was merged or
@@ -653,17 +665,19 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
   `feature/wp44-editor-66` remains locally and remotely after PR #252 merged;
   `feature/wp44-evidence-66` was temporary for the WP-4.4 final evidence update.
   `feature/wp45-history-diff-67` remains locally and remotely after PR #254 merged;
-  `evidence/wp45-history-diff-67` is temporary for the WP-4.5 final evidence update. Evidence is
+  `evidence/wp45-history-diff-67` was temporary for the WP-4.5 final evidence update.
+  `feature/wp46-localization-ui-68` remains locally and remotely after PR #256 merged;
+  `evidence/wp46-localization-68` is temporary for this WP-4.6 final evidence update. Evidence is
   recorded in the status pages and pull-request comments.
 - 17 open Dependabot PRs (#23-#39) have been triaged individually; no PR was merged, closed, rebased,
   or approved. Do not merge them in bulk. Owner decision D-009 records the pending dispositions.
-- Open issues: 55 immediately before this final evidence PR merges on 2026-11-29; issue #67 closes
-  on merge, leaving 54. Milestones `0.1.0` through `0.10.0` exist.
+- Open issues: 54 immediately before this final evidence PR merges on 2026-11-29; issue #68 closes
+  on merge, leaving 53. Milestones `0.1.0` through `0.10.0` exist.
 
 ## Blocked
 
-- Nothing blocks local implementation of WP-4.6 Localization of the UI. WP-3.2 through WP-3.7 and
-  WP-4.1 through WP-4.5 are complete; D-002 must still be resolved before real Cloudflare Access
+- Nothing blocks local implementation of WP-4.7 Accessibility and quality. WP-3.2 through WP-3.7 and
+  WP-4.1 through WP-4.6 are complete; D-002 must still be resolved before real Cloudflare Access
   verification or plan-specific guide claims, and release gates #127-#130 block a truthful `v0.4.0`
   tag or GitHub Release. Stored token scopes are enforced as a narrowing filter by WP-3.4 RBAC,
   WP-3.5 records privileged mutations and denials without an off-host anchor, WP-3.6 enforces
@@ -671,7 +685,8 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
   have not been run, WP-4.1 renders a shell that no browser has exercised, WP-4.2 provides
   client/state modules that no product event publisher consumes, WP-4.3 exercises the file explorer
   only with jsdom/fetch mocks, WP-4.4 exercises the editor only with jsdom, fetch mocks, and fake
-  sockets/workers, and WP-4.5 exercises the history and diff UI only with jsdom and fetch mocks.
+  sockets/workers, WP-4.5 exercises the history and diff UI only with jsdom and fetch mocks, and
+  WP-4.6 exercises localization only with jsdom/fetch mocks and test-only pseudo/RTL catalogs.
 - Owner decisions D-001 through D-007 in [decisions pending](decisions-pending.md) affect later
   compatibility, Cloudflare, distribution, and community work. D-009 preserves the Dependabot PR
   branches #23-#39.
@@ -679,11 +694,11 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
 ## Exact next steps
 
 1. Merge this final evidence PR, wait for the required post-merge workflows, post the Japanese
-   post-merge evidence comment, and confirm issue #67 is closed as completed.
-2. Start WP-4.6 (issue #68), Localization of the UI. Do not claim real Cloudflare compatibility until
-   D-002 is resolved, and do not tag or publish `v0.5.0` until release gates #127-#130 are satisfied.
-   Later work may be prepared in parallel but must not merge ahead of an earlier open issue without
-   owner approval.
+   post-merge evidence comment, and confirm issue #68 is closed as completed.
+2. Start WP-4.7 (issue #69), Accessibility and quality. Do not claim real Cloudflare compatibility
+   until D-002 is resolved, and do not tag or publish `v0.5.0` until release gates #127-#130 are
+   satisfied. Later work may be prepared in parallel but must not merge ahead of an earlier open issue
+   without owner approval.
 3. Update project status, implementation status, this handoff, and AGENTS.md at the end of each
    session when repository state changes.
 
