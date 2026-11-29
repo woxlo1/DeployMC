@@ -15,7 +15,9 @@ Root `build.gradle.kts` registers:
 `web/dist/assets` is missing. `copyWebDist` depends on both `buildWeb` and `verifyWebDist`, and
 `processResources` / `sourcesJar` depend on `copyWebDist`, so the plugin JAR cannot embed a stale or
 empty Web build. `installWebDependencies` and `buildWeb` declare file inputs and outputs, and the
-verification task is compatible with the Gradle configuration cache.
+verification task is compatible with the Gradle configuration cache. The `codeql.yml` Java/Kotlin
+autobuild job also prepares the pinned pnpm and Node.js versions, because `gradlew testClasses` now
+reaches the Web build tasks.
 
 All `Jar` tasks use `isPreserveFileTimestamps = false` and `isReproducibleFileOrder = true`.
 
