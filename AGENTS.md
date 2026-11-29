@@ -322,6 +322,23 @@ suite, or in-game command exercised it. The `?state=loading|empty|error` preview
 and Japanese strings are an AI-assisted draft. D-001 and D-002 are unchanged; Phase 4 targets `v0.5.0`,
 but no release is claimed while gates #127-#130 remain open.
 
+WP-4.7 Accessibility and quality merged its implementation in [PR #258](https://github.com/woxlo1/DeployMC/pull/258)
+at `272989e` with eight Conventional Commits preserved by rebase merge (`8a8189d`, `00ee4b4`,
+`afdc6d1`, `205f313`, `4160200`, `788b2b5`, `a99bed4`, `272989e`), with issue #69 closed by this final
+evidence PR. It adds a shared modal focus trap with opener restore, full keyboard operation and ARIA
+tree semantics for the file tree, a keyboard-reachable move destination picker, direct `axe-core`
+checks over all 11 routes in all three preview states and the dark theme, deterministic both-theme
+contrast and reduced-motion assertions, and catalog-backed names for diff line kinds and upload
+progress. All 34 Web test files and 186 tests pass and all seven toolchains, 18/18 required PR checks,
+and post-merge CI/CodeQL/Scorecard passed. `docs/i18n/STATUS.md` reports `en` and `ja` with 397 keys
+each, 0 missing, and 0 structural errors. Axe runs in jsdom with only `color-contrast` and
+`label-content-name-mismatch` disabled; every manual screen-reader and real-browser row in
+`docs/development/accessibility-smoke.md` is `NOT RUN`. Evidence is server-free and jsdom/fetch-mock
+only: no browser, running server, real WebSocket endpoint, E2E run, full integration suite, or in-game
+command exercised it. The `?state=loading|empty|error` preview contract is preserved and Japanese
+strings are an AI-assisted draft. D-001 and D-002 are unchanged; Phase 4 targets `v0.5.0`, but no
+release is claimed while gates #127-#130 remain open.
+
 PART 40.3 early risk-reduction spikes were merged in PR #210 at `a998f7e` under `docs/research/spikes/`,
 with a reproducible Windows replacement probe. The records distinguish observed output, source verification,
 and `NOT RUN` work; no support tier is claimed. Issue #118 closed at `2026-11-23T11:04:06Z`. PART 41

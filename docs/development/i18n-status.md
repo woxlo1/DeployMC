@@ -7,8 +7,8 @@ hand; regenerate it with `node tools/i18n/check --write-status`.
 
 | Locale | Keys | Missing | Structural errors | Review status |
 |---|---:|---:|---:|---|
-| en | 384 | 0 | 0 | source |
-| ja | 384 | 0 | 0 | machine-translated-draft, no native review |
+| en | 397 | 0 | 0 | source |
+| ja | 397 | 0 | 0 | machine-translated-draft, no native review |
 
 Structural checks cover placeholder parity, ICU syntax, plural `other` branches, and locale
 formatting directives. Missing or stale translations warn and fall back to English at runtime;
@@ -33,6 +33,11 @@ generic message and emit a warning only in development builds. A local ESLint ru
 sentence-like JSX text and user-facing attributes in source components. The Web tests use jsdom and
 fetch mocks only; no browser or running server rendered these paths, and Japanese strings remain an
 AI-assisted draft with no native-review claim.
+
+WP-4.7 added 13 catalog keys for accessible dialog and tree actions, diff line kinds, and upload
+progress. `docs/i18n/STATUS.md` reports 397 keys per catalog with 0 missing and 0 structural errors;
+`node tools/i18n/check` and its 8 tool tests were rerun with the results shown above. Japanese entries
+remain an AI-assisted draft with no native-review claim.
 
 ## Plugin messages
 
