@@ -324,7 +324,7 @@ but no release is claimed while gates #127-#130 remain open.
 
 WP-4.7 Accessibility and quality merged its implementation in [PR #258](https://github.com/woxlo1/DeployMC/pull/258)
 at `272989e` with eight Conventional Commits preserved by rebase merge (`8a8189d`, `00ee4b4`,
-`afdc6d1`, `205f313`, `4160200`, `788b2b5`, `a99bed4`, `272989e`), with issue #69 closed by this final
+`afdc6d1`, `205f313`, `4160200`, `788b2b5`, `a99bed4`, `272989e`), with issue #69 closed by its final
 evidence PR. It adds a shared modal focus trap with opener restore, full keyboard operation and ARIA
 tree semantics for the file tree, a keyboard-reachable move destination picker, direct `axe-core`
 checks over all 11 routes in all three preview states and the dark theme, deterministic both-theme
@@ -338,6 +338,23 @@ only: no browser, running server, real WebSocket endpoint, E2E run, full integra
 command exercised it. The `?state=loading|empty|error` preview contract is preserved and Japanese
 strings are an AI-assisted draft. D-001 and D-002 are unchanged; Phase 4 targets `v0.5.0`, but no
 release is claimed while gates #127-#130 remain open.
+
+WP-4.8 Embedding and size budget merged its implementation in [PR #260](https://github.com/woxlo1/DeployMC/pull/260)
+at `aa906a2` with seven Conventional Commits preserved by rebase merge (`4207183`, `d968c94`,
+`6cef3db`, `12f6748`, `f036f1c`, `4c69c94`, `aa906a2`), with issue #70 closed by this final evidence PR.
+Root Gradle installs pinned pnpm dependencies, builds and verifies `web/dist`, and embeds it in a
+reproducible plugin JAR. Vite splits React packages into a vendor chunk, disables production source
+maps by default, and writes a deterministic bundle report without new dependencies. `web/budget.json`
+holds the gzip total, largest-chunk, and JAR thresholds enforced in the `java` CI job. All 35 Web test
+files and 189 tests pass and all seven toolchains, 18/18 required PR checks, and post-merge
+CI/CodeQL/Scorecard passed. Measured values are 96,602 bytes of Web JS gzip, 45,640 bytes for the
+largest chunk, and a 4,981,517-byte plugin JAR; 16 Web artifact hashes and the JAR hash were stable
+across repeated builds. Evidence is local, deterministic, and server-free: no browser, running server,
+real WebSocket endpoint, E2E run, full integration suite, in-game command, or screen reader exercised
+it. Budgets are regression thresholds, not performance, support-tier, or release claims. No new
+dependency or user-facing string was added, so i18n catalogs are unchanged; the
+`?state=loading|empty|error` preview contract is preserved. D-001 and D-002 are unchanged; Phase 4
+targets `v0.5.0`, but no release is claimed while gates #127-#130 remain open.
 
 PART 40.3 early risk-reduction spikes were merged in PR #210 at `a998f7e` under `docs/research/spikes/`,
 with a reproducible Windows replacement probe. The records distinguish observed output, source verification,

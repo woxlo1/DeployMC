@@ -69,8 +69,10 @@ Conventional Commits preserved on `main`; its final evidence PR closed issue #67
 localization in [PR #256](https://github.com/woxlo1/DeployMC/pull/256), rebase-merged at `8325797`
 with four Conventional Commits preserved on `main`; its final evidence PR closed issue #68. WP-4.7
 added accessibility and quality in [PR #258](https://github.com/woxlo1/DeployMC/pull/258),
-rebase-merged at `272989e` with eight Conventional Commits preserved on `main`; this final evidence
-PR closes issue #69.
+rebase-merged at `272989e` with eight Conventional Commits preserved on `main`; its final evidence PR
+closed issue #69. WP-4.8 added deterministic Web embedding and size budgets in
+[PR #260](https://github.com/woxlo1/DeployMC/pull/260), rebase-merged at `aa906a2` with seven
+Conventional Commits preserved on `main`; this final evidence PR closes issue #70.
 
 This page states what exists in the repository and what does not. It is deliberately blunt:
 no feature is listed as working unless it was built and exercised. The [roadmap](../../ROADMAP.md)
@@ -525,11 +527,12 @@ Evidence is server-free and jsdom/fake-socket only. No product server event publ
 deployment screen, running server, browser, real WebSocket endpoint, E2E run, full integration suite,
 or in-game command consumed these surfaces. At WP-4.2 the Doctor panel was the only API-connected
 screen; WP-4.3 added the file explorer, WP-4.4 added the editor, WP-4.5 added the history and diff UI,
-and WP-4.6 added UI localization. WP-4.7 adds accessibility verification below. New Japanese catalog
-strings are an AI-assisted draft pending native review. D-001 and D-002 are unchanged. The master
-specification targets `v0.5.0` for Phase 4, but no tag or GitHub Release is claimed and release gates
-#127-#130 remain open. The WP-4.2 through WP-4.6 final evidence PRs closed issues #64-#68, and this
-WP-4.7 evidence PR closes issue #69.
+and WP-4.6 added UI localization. WP-4.7 added accessibility verification. WP-4.8 adds deterministic
+embedding and budget evidence below. New Japanese catalog strings are an AI-assisted draft pending
+native review; WP-4.8 added no user-facing strings and left the catalogs unchanged. D-001 and D-002
+are unchanged. The master specification targets `v0.5.0` for Phase 4, but no tag or GitHub Release is
+claimed and release gates #127-#130 remain open. The WP-4.2 through WP-4.7 final evidence PRs closed
+issues #64-#69, and this WP-4.8 evidence PR closes issue #70.
 
 ## WP-4.3 File explorer (issue #65)
 
@@ -740,7 +743,47 @@ in-game command exercised accessibility behavior. Every manual assistive-technol
 audit. The two disabled axe rules are not claimed as passed. New Japanese catalog strings are an
 AI-assisted draft pending native review. D-001 and D-002 are unchanged. The master specification
 targets `v0.5.0` for Phase 4, but no tag or GitHub Release is claimed and release gates #127-#130
-remain open. This final evidence PR records the consolidated evidence and closes issue #69.
+remain open. The WP-4.7 final evidence PR closed issue #69.
+
+## WP-4.8 Embedding and size budget (issue #70)
+
+WP-4.8 makes the Web build a reproducible part of the root Gradle build without changing the REST,
+WebSocket, configuration, or Java API surfaces. `installWebDependencies` and `buildWeb` install the
+pinned pnpm lockfile and produce `web/dist`; `copyWebDist` and `verifyWebDist` depend on them, and all
+`Jar` tasks are reproducible. Vite produces a separate `react-vendor` chunk, disables production
+source maps by default with a `DEPLOYMC_SOURCEMAPS=1` override, and writes a deterministic local
+bundle-analysis report. `web/budget.json` is the single source for the enforced thresholds; the
+quality checker validates the artifact signatures, fails closed on missing or malformed input, and
+runs in the `java` CI job with an uploaded report. The CodeQL Java autobuild now prepares pinned pnpm
+and Node.js because `gradlew testClasses` reaches the Web build tasks. The two full-app axe sweeps
+have explicit 20 s / 10 s timeouts for parallel Vitest runs; their assertions are unchanged.
+
+| Command or evidence | Result |
+|---|---|
+| Implementation PR | [#260](https://github.com/woxlo1/DeployMC/pull/260) rebase-merged at `aa906a2` on `2026-11-29T06:07:40Z`; seven Conventional Commits remain individually on `main`: `4207183`, `d968c94`, `6cef3db`, `12f6748`, `f036f1c`, `4c69c94`, `aa906a2` |
+| Final evidence PR | This PR carries `Closes #70` and owns the status-page updates |
+| `git fetch origin main` | Success; implementation base `0ba086f`, final evidence base `aa906a2`; `main` had not advanced before the implementation merge |
+| `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Exit 0 for the seven implementation commits; no output |
+| `node tools/build/verify-all.cjs` | `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, and `compat`; exit 0 on two consecutive runs after the axe timeout fix (35 Web files / 189 tests) |
+| `.\\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | `BUILD SUCCESSFUL`, exit 0 |
+| `git diff --check` | Exit 0, no output |
+| Budget and determinism detail | `node tools/quality/check.cjs` reported all three budgets `PASS` with exit 0: Web JS gzip total 96,602 bytes (limit 110,000), largest chunk 45,640 bytes (limit 60,000), plugin JAR 4,981,517 bytes (limit 5,500,000). `node --test tools/quality/test/report.test.cjs` passed 8/8 tests. Sixteen Web artifact SHA-256 values matched across clean rebuilds; the plugin JAR hash `28F32B03DAA8AD0E8670DF72CF05844004B9004E837A773DAB62A51F76E9D83E` and 4,981,517-byte size were stable across repeated packaging. |
+| PR required checks | 18/18 required check-runs passed at `2026-11-29T06:07:01Z`; no failed or pending check; PR was `MERGEABLE` / `CLEAN`. The first CI run's CodeQL Java autobuild failed because `pnpm` was absent; the added pnpm/Node setup resolved the observed cause and the rerun passed. |
+| Japanese verification and post-merge evidence | [PR #260 verification](https://github.com/woxlo1/DeployMC/pull/260#issuecomment-7251661483) and [PR #260 post-merge evidence](https://github.com/woxlo1/DeployMC/pull/260#issuecomment-7251700903) |
+| Post-merge CI at `aa906a2` | [46232091592](https://github.com/woxlo1/DeployMC/actions/runs/46232091592), `success` at `2026-11-29T06:10:33Z` |
+| Post-merge CodeQL at `aa906a2` | [46232091517](https://github.com/woxlo1/DeployMC/actions/runs/46232091517), `success` at `2026-11-29T06:10:49Z` |
+| Post-merge Scorecard at `aa906a2` | [46232091578](https://github.com/woxlo1/DeployMC/actions/runs/46232091578), `success` at `2026-11-29T06:08:16Z` |
+
+Evidence is local, deterministic, and server-free: no browser, running server, Bukkit mock, real
+WebSocket endpoint, E2E run, full integration suite, in-game command, or screen reader exercised the
+embedding or budget paths. An earlier `verify-all.cjs` run hit the 5-second Vitest default in two a11y
+sweeps under parallel load; the explicit timeouts allow the same assertions to finish. No new runtime
+or build dependency was added, and no user-facing string changed, so i18n catalogs are unchanged. The
+`?state=loading|empty|error` preview contract is preserved. Budgets are regression thresholds for
+deterministic local artifacts, not performance, support-tier, compatibility, or release claims.
+D-001 and D-002 are unchanged. The master specification targets `v0.5.0` for Phase 4, but no tag or
+GitHub Release is claimed and release gates #127-#130 remain open. This final evidence PR records the
+consolidated evidence and closes issue #70.
 
 ## PART 40.3 early risk-reduction spikes (issue #118)
 

@@ -5,7 +5,23 @@ Last updated: 2026-11-29. Read [AGENTS.md](../../AGENTS.md) first, then this fil
 
 ## What was just done
 
-- Issue #69 WP-4.7 Accessibility and quality is complete with this final evidence PR. PR #258
+- Issue #70 WP-4.8 Embedding and size budget is complete with this final evidence PR. PR #260
+  rebase-merged seven Conventional Commits at `aa906a2` on `2026-11-29T06:07:40Z`, preserving
+  `4207183`, `d968c94`, `6cef3db`, `12f6748`, `f036f1c`, `4c69c94`, and `aa906a2` on `main`. Root Gradle
+  installs pinned pnpm dependencies, builds and verifies `web/dist`, and embeds it in a reproducible
+  plugin JAR. Vite emits a `react-vendor` chunk, disables production source maps by default, and writes
+  a deterministic local bundle report; `web/budget.json` holds the thresholds enforced in the `java`
+  CI job. CodeQL Java autobuild now prepares pnpm/Node because `gradlew testClasses` reaches the Web
+  build tasks. All 35 Web test files / 189 tests pass; all seven toolchains, 18/18 required PR checks,
+  and post-merge CI/CodeQL/Scorecard passed. Measured budgets are 96,602 bytes of Web JS gzip, a
+  45,640-byte largest chunk, and a 4,981,517-byte JAR; 16 Web artifact hashes and the JAR hash were
+  stable across repeated builds. Evidence is local, deterministic, and server-free: no browser,
+  running server, real WebSocket endpoint, E2E, full integration suite, in-game command, or screen
+  reader exercised it. No new dependency or user-facing string was added, so i18n catalogs are
+  unchanged. Budgets are regression thresholds, not performance, support-tier, or release claims.
+  D-001 and D-002 are unchanged, and no `v0.5.0` tag or release is claimed while gates #127-#130 remain
+  open.
+- Issue #69 WP-4.7 Accessibility and quality is complete with its final evidence PR. PR #258
   rebase-merged eight Conventional Commits at `272989e` on `2026-11-29T05:10:03Z`, preserving
   `8a8189d`, `00ee4b4`, `afdc6d1`, `205f313`, `4160200`, `788b2b5`, `a99bed4`, and `272989e` on
   `main`. Dialogs share a focus trap with opener restore and Escape close; the file tree has ARIA
@@ -630,14 +646,15 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
 
 ## In flight
 
-- This final evidence PR for issue #69 is open. It carries `Closes #69`; the issue closes when the PR
-  merges. PR #258 implementation evidence, Japanese verification and post-merge comments, and passing
-  PR checks and post-merge CI/CodeQL/Scorecard runs are recorded in the status pages. The PR body's
-  phrase "will close #69" caused GitHub to close the issue automatically when PR #258 merged; it was
-  reopened so this final evidence PR owns the close. The `feature/wp47-accessibility-quality-69`
-  branch was deleted by the rebase merge, and `docs/wp47-final-evidence-69` is temporary for this
-  evidence update. PR #257 merged at `e4c5db8` and closed issue #68. No Dependabot PR was changed by
-  this work.
+- This final evidence PR for issue #70 is open. It carries `Closes #70`; the issue closes when the PR
+  merges. PR #260 implementation evidence, Japanese verification and post-merge comments, and passing
+  PR checks and post-merge CI/CodeQL/Scorecard runs are recorded in the status pages. The
+  `feature/wp48-embedding-size-budget-70` branch remains locally and remotely after the rebase merge,
+  and `docs/wp48-final-evidence-70` is temporary for this evidence update. PR #259 merged at `0ba086f`
+  and closed issue #69. No Dependabot PR was changed by this work.
+- Issue #69 was closed by PR #259. The PR #258 body phrase "will close #69" had auto-closed the issue
+  when PR #258 merged, so it was reopened so PR #259 owned the close; the
+  `feature/wp47-accessibility-quality-69` branch was deleted by that rebase merge.
 - No issue #121 PRs remain in flight. PR #215 was rebase-merged at `267d690`; Japanese verification
   and post-merge evidence comments are recorded. All required checks and post-merge CI/CodeQL/
   Scorecard passed, and issue #121 closed at `2026-11-24T07:55:44Z`. No dependency PR was merged or
@@ -687,18 +704,19 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
   `feature/wp46-localization-ui-68` remains locally and remotely after PR #256 merged;
   `evidence/wp46-localization-68` was temporary for the WP-4.6 final evidence update.
   `feature/wp47-accessibility-quality-69` was deleted when PR #258 merged;
-  `docs/wp47-final-evidence-69` is temporary for this WP-4.7 final evidence update. Evidence is
+  `docs/wp47-final-evidence-69` was temporary for the WP-4.7 final evidence update.
+  `feature/wp48-embedding-size-budget-70` remains locally and remotely after PR #260 merged;
+  `docs/wp48-final-evidence-70` is temporary for this WP-4.8 final evidence update. Evidence is
   recorded in the status pages and pull-request comments.
 - 17 open Dependabot PRs (#23-#39) have been triaged individually; no PR was merged, closed, rebased,
   or approved. Do not merge them in bulk. Owner decision D-009 records the pending dispositions.
-- Open issues: 53 immediately before this final evidence PR merges on 2026-11-29 (issue #69 was
-  reopened after PR #258 auto-closed it); issue #69 closes on merge, leaving 52. Milestones `0.1.0`
-  through `0.10.0` exist.
+- Open issues: 52 immediately before this final evidence PR merges on 2026-11-29; issue #70 closes on
+  merge, leaving 51. Milestones `0.1.0` through `0.10.0` exist.
 
 ## Blocked
 
-- Nothing blocks local implementation of WP-4.8 Embedding and size budget. WP-3.2 through WP-3.7 and
-  WP-4.1 through WP-4.7 are complete; D-002 must still be resolved before real Cloudflare Access
+- Nothing blocks local implementation of WP-4.9 E2E and docs automation. WP-3.2 through WP-3.7 and
+  WP-4.1 through WP-4.8 are complete; D-002 must still be resolved before real Cloudflare Access
   verification or plan-specific guide claims, and release gates #127-#130 block a truthful `v0.4.0`
   tag or GitHub Release. Stored token scopes are enforced as a narrowing filter by WP-3.4 RBAC,
   WP-3.5 records privileged mutations and denials without an off-host anchor, WP-3.6 enforces
@@ -709,7 +727,8 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
   sockets/workers, WP-4.5 exercises the history and diff UI only with jsdom and fetch mocks, and
   WP-4.6 exercises localization only with jsdom/fetch mocks and test-only pseudo/RTL catalogs, and
   WP-4.7 exercises accessibility only with jsdom, axe-core, and deterministic token checks; every
-  manual screen-reader row remains `NOT RUN`.
+  manual screen-reader row remains `NOT RUN`, and WP-4.8 verifies embedding and budgets only from
+  local deterministic artifacts.
 - Owner decisions D-001 through D-007 in [decisions pending](decisions-pending.md) affect later
   compatibility, Cloudflare, distribution, and community work. D-009 preserves the Dependabot PR
   branches #23-#39.
@@ -717,11 +736,10 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
 ## Exact next steps
 
 1. Merge this final evidence PR, wait for the required post-merge workflows, post the Japanese
-   post-merge evidence comment, and confirm issue #69 is closed as completed.
-2. Start WP-4.8 (issue #70), Embedding and size budget. Do not claim real Cloudflare compatibility
-   until D-002 is resolved, and do not tag or publish `v0.5.0` until release gates #127-#130 are
-   satisfied. Later work may be prepared in parallel but must not merge ahead of an earlier open issue
-   without owner approval.
+   post-merge evidence comment, and confirm issue #70 is closed as completed.
+2. Start WP-4.9 E2E and docs automation. Do not claim real Cloudflare compatibility until D-002 is
+   resolved, and do not tag or publish `v0.5.0` until release gates #127-#130 are satisfied. Later work
+   may be prepared in parallel but must not merge ahead of an earlier open issue without owner approval.
 3. Update project status, implementation status, this handoff, and AGENTS.md at the end of each
    session when repository state changes.
 
