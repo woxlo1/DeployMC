@@ -29,6 +29,12 @@ interface SnapshotHistoryProps {
 
 type DiffView = 'side-by-side' | 'inline';
 
+const LINE_KIND_KEYS: Readonly<Record<DiffLineChange['kind'], string>> = {
+  added: SNAPSHOT_KEYS.lineAdded,
+  removed: SNAPSHOT_KEYS.lineRemoved,
+  context: SNAPSHOT_KEYS.lineUnchanged,
+};
+
 const KIND_KEYS: Readonly<Record<SnapshotRecord['kind'], string>> = {
   file: SNAPSHOT_KEYS.kindFile,
   jar: SNAPSHOT_KEYS.kindJar,
@@ -300,6 +306,7 @@ export function SnapshotHistory({ t }: SnapshotHistoryProps) {
     return (
       <tr key={key} data-kind={line.kind}>
         <td>
+          <span className="sr-only">{t(LINE_KIND_KEYS[line.kind])}</span>
           {line.kind === 'added' ? null : (
             <>
               <span className="snapshot-history__line-number">{line.oldLine ?? ''}</span>
@@ -324,6 +331,7 @@ export function SnapshotHistory({ t }: SnapshotHistoryProps) {
     return (
       <div key={key} className="snapshot-history__inline-row" data-kind={line.kind}>
         <code aria-hidden="true">{marker}</code>
+        <span className="sr-only">{t(LINE_KIND_KEYS[line.kind])}</span>
         <pre>{line.text}</pre>
       </div>
     );
