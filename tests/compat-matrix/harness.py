@@ -736,11 +736,10 @@ def prepare_e2e_sandbox(
 
 
 def write_e2e_context(path: Path, sandbox: Dict[str, Any]) -> None:
-    """Write the browser context file. It contains the test token and is never an artifact."""
+    """Write the non-secret browser context file. The token is passed only via child env."""
     context = {
         "schema": E2E_CONTEXT_SCHEMA,
         "baseURL": "http://127.0.0.1:{}".format(sandbox["apiPort"]),
-        "token": sandbox["token"],
         "sampleFile": E2E_SAMPLE_NAME,
         "locales": ["en", "ja"],
     }
@@ -856,6 +855,9 @@ def run_e2e(args: argparse.Namespace) -> int:
         write_e2e_context(args.context, sandbox)
         env = os.environ.copy()
         env["DEPLOYMC_E2E_CONTEXT"] = str(args.context.resolve())
+        # The token is a short-lived process-local value for the Playwright child only. Writing it
+        # to a file would be clear-text secret storage and would risk accidental artifact upload.
+        env["DEPLOYMC_E2E_TOKEN"] = sandbox["token"]
         process, stdin = start_server(args.java, sandbox)
         wait_for_done(sandbox["serverLog"], process, args.timeout)
         wait_for_health("http://127.0.0.1:{}".format(api_port), 60)

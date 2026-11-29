@@ -1,4 +1,4 @@
-/** Strict reader for the private harness context file. Never logs or echoes the token. */
+/** Strict reader for the non-secret harness context and the process-local token. */
 import fs from 'node:fs';
 import { CONTEXT_SCHEMA, LOCALES } from './manifest.mjs';
 
@@ -24,11 +24,15 @@ export function readContext() {
     fail('root value must be an object');
   }
   if (raw.schema !== CONTEXT_SCHEMA) fail('unexpected schema');
+  if (Object.prototype.hasOwnProperty.call(raw, 'token')) {
+    fail('a token must never be stored in the context file');
+  }
   const match = typeof raw.baseURL === 'string' ? LOOPBACK.exec(raw.baseURL) : null;
   if (match === null || Number(match[1]) < 1 || Number(match[1]) > 65535) {
     fail('baseURL must be a loopback HTTP URL');
   }
-  if (typeof raw.token !== 'string' || !TOKEN.test(raw.token)) fail('token shape is invalid');
+  const token = process.env.DEPLOYMC_E2E_TOKEN;
+  if (typeof token !== 'string' || !TOKEN.test(token)) fail('token shape is invalid');
   if (
     !Array.isArray(raw.locales) ||
     raw.locales.length !== LOCALES.length ||
@@ -41,7 +45,7 @@ export function readContext() {
   }
   return Object.freeze({
     baseURL: raw.baseURL,
-    token: raw.token,
+    token,
     sampleFile: raw.sampleFile,
     locales: Object.freeze([...raw.locales]),
   });

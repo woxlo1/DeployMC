@@ -333,7 +333,7 @@ class HarnessTest(unittest.TestCase):
             self.assertNotIn("      - server.restart", text)
             self.assertNotIn("      - tokens.manage.all", text)
 
-    def test_e2e_context_keeps_the_token_out_of_results(self) -> None:
+    def test_e2e_context_never_stores_the_token(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             sandbox = {
@@ -359,7 +359,8 @@ class HarnessTest(unittest.TestCase):
 
             self.assertEqual(context["schema"], harness.E2E_CONTEXT_SCHEMA)
             self.assertEqual(context["baseURL"], "http://127.0.0.1:40123")
-            self.assertEqual(context["token"], sandbox["token"])
+            self.assertNotIn("token", context)
+            self.assertNotIn(sandbox["token"], context_path.read_text(encoding="utf-8"))
             self.assertNotIn(sandbox["token"], json.dumps(result))
             self.assertFalse(result["checks"]["sampleSeededInSandbox"])
 
