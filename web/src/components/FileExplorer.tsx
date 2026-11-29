@@ -1105,7 +1105,11 @@ export function FileExplorer({ t, socketFactory, onEditorDirtyChange }: FileExpl
                 <li key={upload.id} data-phase={upload.phase}>
                   <span>{upload.name}</span>
                   {upload.phase === 'reading' ? (
-                    <progress value={upload.loaded} max={upload.total || 1} />
+                    <progress
+                      value={upload.loaded}
+                      max={upload.total || 1}
+                      aria-label={t(FILE_KEYS.uploadProgress, { name: upload.name })}
+                    />
                   ) : null}
                   <span>
                     {t(

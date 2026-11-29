@@ -309,6 +309,7 @@ describe('snapshot history UI', () => {
     expect(screen.getByText('Line endings differ between the two snapshots.')).toBeInTheDocument();
     const removed = document.querySelector('tr[data-kind="removed"]');
     expect(removed).toHaveTextContent('old: value');
+    expect(removed).toHaveTextContent('Removed line');
     expect(document.body.textContent).not.toContain(TOKEN);
     const diffCall = calls.find((call) => call.url.startsWith('/api/v1/snapshots/diff?'));
     expect(diffCall?.url).toBe(`/api/v1/snapshots/diff?a=${NEW_ID}&b=${OLD_ID}&mode=auto`);
@@ -318,6 +319,9 @@ describe('snapshot history UI', () => {
     });
     expect(document.querySelectorAll('.snapshot-history__inline-row')).toHaveLength(3);
     expect(screen.getByText('new: value')).toBeInTheDocument();
+    expect(
+      document.querySelector('.snapshot-history__inline-row[data-kind="context"]'),
+    ).toHaveTextContent('Unchanged line');
   });
 
   it('renders JAR metadata changes through the catalog view', async () => {
