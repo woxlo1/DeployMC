@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "evidence": {
+    "url": "https://github.com/woxlo1/DeployMC/pull/210",
+    "accessed": "2026-11-23",
+    "note": "PR #210 records the original size spike. The current baselines below were measured locally during WP-4.8 from deterministic Web and JAR artifacts; the final evidence PR records the exact commands and results."
+  },
+  "budgets": [
+    {
+      "key": "webJsGzipTotal",
+      "label": "Web JS gzip total",
+      "budgetBytes": 110000,
+      "baselineBytes": 96602,
+      "expectedPath": "web/dist/assets/*.js.gz",
+      "kind": "gzipTotal"
+    },
+    {
+      "key": "webLargestJsGzip",
+      "label": "Largest Web JS gzip chunk",
+      "budgetBytes": 60000,
+      "baselineBytes": 45640,
+      "expectedPath": "web/dist/assets/*.js.gz",
+      "kind": "gzipLargest"
+    },
+    {
+      "key": "pluginJar",
+      "label": "Plugin JAR",
+      "budgetBytes": 5500000,
+      "baselineBytes": 4981517,
+      "expectedPath": "plugin/build/libs/DeployMC-0.1.0-SNAPSHOT.jar",
+      "kind": "jar"
+    }
+  ]
+}

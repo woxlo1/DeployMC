@@ -14,10 +14,12 @@ node tools/quality/check.cjs
 node tools/quality/check.cjs --report docs/development/quality-report.md
 ```
 
-The tool reads `web/dist/assets/*.js.gz` and `plugin/build/libs/DeployMC-0.1.0-SNAPSHOT.jar`. Run
+The tool reads thresholds from [`web/budget.json`](../../web/budget.json), sums every
+`web/dist/assets/*.js.gz` artifact, checks the largest gzip chunk, and measures
+`plugin/build/libs/DeployMC-0.1.0-SNAPSHOT.jar`. Run
 [`verify-all.cjs`](../../tools/build/README.md) first when those artifacts are absent. The tool does
 not run builds, tests, network calls, or CI checks. `--report <path>` only writes the generated
-report; it cannot inject measurements. A missing, ambiguous, unreadable, or over-budget artifact
+report; it cannot inject measurements. A missing, invalid, unreadable, or over-budget artifact
 produces a `NOT MEASURED` or `FAIL` result and a non-zero exit code.
 
 ## Initial targets
@@ -29,7 +31,7 @@ produces a `NOT MEASURED` or `FAIL` result and a non-zero exit code.
 | Web UI | Unit coverage >= 70%; all core workflows covered by E2E | NOT MEASURED; no product screens |
 | CLI / SDKs | Line coverage >= 80% plus conformance suite | NOT MEASURED; skeletons only |
 | Static analysis | Zero new high-severity findings; warnings treated as errors where practical | NOT MEASURED by this tool; linters and CodeQL pass on skeletons, but no product-code finding baseline is collected |
-| Bundle sizes | Web UI gzip budget set after the size spike and enforced; plugin JAR size reported per PR with a regression threshold | Two local artifact budgets are enforced below; no CI regression gate added |
+| Bundle sizes | Web UI gzip budget set after the size spike and enforced; plugin JAR size reported per PR with a regression threshold | Three local artifact budgets are enforced below and in the `java` CI job; see [embedding and budgets](embedding-and-budgets.md) |
 | Startup overhead | Plugin enable time under 1 second excluding optional network checks (initial target) | NOT MEASURED; no running-server timing after adapter wiring |
 | Idle overhead | CPU and memory budget measured on a reference server profile and documented | NOT MEASURED; no reference profile |
 | API stability | No breaking changes to released API versions | NOT MEASURED; no breaking-change check |
@@ -39,19 +41,22 @@ produces a `NOT MEASURED` or `FAIL` result and a non-zero exit code.
 
 ## Derived artifact budgets
 
-These budgets are derived from the local baseline recorded for #118, with headroom. They are not
-performance, support, or compatibility claims.
+Thresholds are stored in [`web/budget.json`](../../web/budget.json). The original baseline came from
+the size spike for #118; the current baselines were measured locally during WP-4.8 from
+deterministic Web and JAR artifacts. They are not performance, support, or compatibility claims.
 
-| Artifact | Enforced budget | Local measurement | Evidence |
+| Artifact | Enforced budget | Current local measurement | Evidence |
 |---|---:|---:|---|
-| Web main JS gzip | <= 60000 bytes | 50632 bytes | [Embedded UI size spike (PR #210)](https://github.com/woxlo1/DeployMC/pull/210), accessed 2026-11-23 |
-| Final plugin JAR | <= 5500000 bytes | 4721584 bytes | [Embedded UI size spike (PR #210)](https://github.com/woxlo1/DeployMC/pull/210), accessed 2026-11-23 |
+| Total Web JS gzip | <= 110000 bytes | 96602 bytes | [Embedded UI size spike (PR #210)](https://github.com/woxlo1/DeployMC/pull/210), accessed 2026-11-23; WP-4.8 local rebuild |
+| Largest Web JS gzip chunk | <= 60000 bytes | 45640 bytes | WP-4.8 local rebuild, [embedding and budgets](embedding-and-budgets.md) |
+| Final plugin JAR | <= 5500000 bytes | 4981517 bytes | WP-4.8 local rebuild, [embedding and budgets](embedding-and-budgets.md) |
 
 The full spike is at
 [`docs/research/spikes/06-embedded-ui-size.md`](../research/spikes/06-embedded-ui-size.md), merged in
-PR #210 at `a998f7e`. PR #210 remains the evidence link for the two local measurements.
+PR #210 at `a998f7e`. PR #210 remains the original evidence link; the WP-4.8 page records the exact
+commands and observed hashes for the refreshed baselines.
 
-Only these two budgets are measured by the reporting tool. Every other PART 41 area remains an
+Only these three budgets are measured by the reporting tool. Every other PART 41 area remains an
 unmeasured signal, including coverage, E2E, static-analysis findings, startup, idle overhead,
 API breakage, docs link/key checks, i18n gate results, and flakiness. The report prints
 `NOT MEASURED` for those areas; it does not implement or verify those gates.

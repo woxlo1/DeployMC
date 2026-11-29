@@ -4,32 +4,85 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const DEFAULT_ROOT = path.resolve(__dirname, '..', '..');
-const WEB_GZIP_PATTERN = 'web/dist/assets/*.js.gz';
-const PLUGIN_JAR_PATH = 'plugin/build/libs/DeployMC-0.1.0-SNAPSHOT.jar';
-const EVIDENCE_URL = 'https://github.com/woxlo1/DeployMC/pull/210';
-const EVIDENCE_ACCESSED = '2026-11-23';
+const BUDGET_CONFIG_PATH = path.join(DEFAULT_ROOT, 'web', 'budget.json');
 const SPIKE_PATH = 'docs/research/spikes/06-embedded-ui-size.md';
 
 class UsageError extends Error {}
 
-const BUDGETS = Object.freeze([
-  Object.freeze({
-    key: 'webJsGzip',
-    label: 'Web main JS gzip',
-    budgetBytes: 60000,
-    baselineBytes: 50632,
-    expectedPath: WEB_GZIP_PATTERN,
-    kind: 'gzip',
-  }),
-  Object.freeze({
-    key: 'pluginJar',
-    label: 'Plugin JAR',
-    budgetBytes: 5500000,
-    baselineBytes: 4721584,
-    expectedPath: PLUGIN_JAR_PATH,
-    kind: 'jar',
-  }),
-]);
+const GZIP_MAGIC = Buffer.from([0x1f, 0x8b]);
+const JAR_MAGIC = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
+const BUDGET_KINDS = new Set(['gzipTotal', 'gzipLargest', 'jar']);
+
+function requireString(value, field) {
+  if (typeof value !== 'string' || value.length === 0) {
+    throw new Error(`${field} must be a non-empty string`);
+  }
+  return value;
+}
+
+function requirePositiveInteger(value, field) {
+  if (!Number.isSafeInteger(value) || value <= 0) {
+    throw new Error(`${field} must be a positive integer`);
+  }
+  return value;
+}
+
+function loadBudgetConfig(root = DEFAULT_ROOT) {
+  const configPath = path.join(root, 'web', 'budget.json');
+  let raw;
+  try {
+    raw = fs.readFileSync(configPath, 'utf8');
+  } catch (error) {
+    throw new Error(`unreadable budget config (${error.code || 'error'}): ${configPath}`);
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (error) {
+    throw new Error(`invalid budget config JSON: ${configPath}: ${error.message}`);
+  }
+  if (!parsed || typeof parsed !== 'object' || parsed.version !== 1) {
+    throw new Error(`unsupported budget config version: ${configPath}`);
+  }
+  if (!Array.isArray(parsed.budgets) || parsed.budgets.length === 0) {
+    throw new Error(`budget config must define at least one budget: ${configPath}`);
+  }
+  if (
+    !parsed.evidence ||
+    typeof parsed.evidence.url !== 'string' ||
+    typeof parsed.evidence.accessed !== 'string' ||
+    typeof parsed.evidence.note !== 'string'
+  ) {
+    throw new Error(`budget config evidence is incomplete: ${configPath}`);
+  }
+
+  const budgets = parsed.budgets.map((entry, index) => {
+    if (!entry || typeof entry !== 'object') {
+      throw new Error(`budget ${index} must be an object: ${configPath}`);
+    }
+    if (!BUDGET_KINDS.has(entry.kind)) {
+      throw new Error(`unsupported budget kind: ${entry.kind}`);
+    }
+    return Object.freeze({
+      key: requireString(entry.key, `budget ${index} key`),
+      label: requireString(entry.label, `budget ${index} label`),
+      budgetBytes: requirePositiveInteger(entry.budgetBytes, `budget ${index} budgetBytes`),
+      baselineBytes: requirePositiveInteger(entry.baselineBytes, `budget ${index} baselineBytes`),
+      expectedPath: requireString(entry.expectedPath, `budget ${index} expectedPath`),
+      kind: entry.kind,
+    });
+  });
+
+  return {
+    evidence: Object.freeze({ ...parsed.evidence }),
+    budgets: Object.freeze(budgets),
+  };
+}
+
+const BUDGET_CONFIG = loadBudgetConfig(DEFAULT_ROOT);
+const BUDGETS = BUDGET_CONFIG.budgets;
+const BUDGET_EVIDENCE = BUDGET_CONFIG.evidence;
 
 const AREAS = Object.freeze([
   Object.freeze({
@@ -65,7 +118,7 @@ const AREAS = Object.freeze([
   Object.freeze({
     id: 'bundle-sizes',
     name: 'Bundle sizes',
-    gate: 'Web main JS gzip <= 60000 bytes; plugin JAR <= 5500000 bytes',
+    gate: BUDGETS.map((budget) => `${budget.label} <= ${budget.budgetBytes} bytes`).join('; '),
     evidence: '',
   }),
   Object.freeze({
@@ -131,7 +184,7 @@ function helpText() {
     'Usage: node tools/quality/check.cjs [--report <path>]',
     '',
     'Prints the PART 41 quality report from existing Web and plugin artifacts.',
-    'No builds, tests, network calls, or CI checks are run.',
+    `Budgets are read from ${path.relative(DEFAULT_ROOT, BUDGET_CONFIG_PATH).split(path.sep).join('/')}; no builds, tests, network calls, or CI checks are run.`,
     '--report <path> writes the generated report to the given path.',
     'Exit codes: 0 measured budgets within limits; 1 missing or over-budget artifact;',
     '2 invalid command line or report write error.',
@@ -171,7 +224,7 @@ function measured(artifactPath, measuredBytes, budget) {
   };
 }
 
-function checkGzipArtifact(root, budget) {
+function checkGzipArtifacts(root, budget) {
   const assetDir = path.join(root, 'web', 'dist', 'assets');
   let entries;
   try {
@@ -185,24 +238,31 @@ function checkGzipArtifact(root, budget) {
     .map((entry) => entry.name)
     .sort();
   if (names.length === 0) return notMeasured(`missing artifact: ${budget.expectedPath}`);
-  if (names.length > 1) {
-    return notMeasured(
-      `ambiguous artifact: expected exactly one ${budget.expectedPath}; found ${names.length}`,
-    );
+
+  const candidates = [];
+  for (const name of names) {
+    const candidatePath = displayPath(root, path.join(assetDir, name));
+    try {
+      const signature = readSignature(path.join(assetDir, name), 2);
+      if (!signature.equals(GZIP_MAGIC)) {
+        return notMeasured(`invalid gzip signature: ${candidatePath}`);
+      }
+      candidates.push({ artifactPath: candidatePath, bytes: fs.statSync(path.join(assetDir, name)).size });
+    } catch (error) {
+      return notMeasured(`unreadable artifact (${error.code || 'error'}): ${candidatePath}`);
+    }
   }
 
-  const candidate = path.join(assetDir, names[0]);
-  const candidatePath = displayPath(root, candidate);
-  try {
-    const signature = readSignature(candidate, 2);
-    if (signature.length < 2 || signature[0] !== 0x1f || signature[1] !== 0x8b) {
-      return notMeasured(`invalid gzip signature: ${candidatePath}`);
-    }
-    const stats = fs.statSync(candidate);
-    return measured(candidatePath, stats.size, budget);
-  } catch (error) {
-    return notMeasured(`unreadable artifact (${error.code || 'error'}): ${candidatePath}`);
+  if (budget.kind === 'gzipTotal') {
+    const total = candidates.reduce((sum, candidate) => sum + candidate.bytes, 0);
+    const artifactPath = candidates.map((candidate) => candidate.artifactPath).join(', ');
+    return measured(artifactPath, total, budget);
   }
+
+  const largest = candidates.reduce((best, candidate) =>
+    candidate.bytes > best.bytes ? candidate : best,
+  );
+  return measured(largest.artifactPath, largest.bytes, budget);
 }
 
 function checkJarArtifact(root, budget) {
@@ -218,8 +278,7 @@ function checkJarArtifact(root, budget) {
   const display = displayPath(root, jarPath);
   try {
     const signature = readSignature(jarPath, 4);
-    const expected = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
-    if (!signature.equals(expected)) return notMeasured(`invalid jar signature: ${display}`);
+    if (!signature.equals(JAR_MAGIC)) return notMeasured(`invalid jar signature: ${display}`);
     return measured(display, stats.size, budget);
   } catch (error) {
     return notMeasured(`unreadable artifact (${error.code || 'error'}): ${display}`);
@@ -228,8 +287,7 @@ function checkJarArtifact(root, budget) {
 
 function inspectBudgets(root) {
   return BUDGETS.map((budget) => {
-    const measurement =
-      budget.kind === 'gzip' ? checkGzipArtifact(root, budget) : checkJarArtifact(root, budget);
+    const measurement = budget.kind === 'jar' ? checkJarArtifact(root, budget) : checkGzipArtifacts(root, budget);
     return { ...budget, ...measurement };
   });
 }
@@ -286,10 +344,12 @@ function buildReport(results) {
     '',
     '## Budget evidence',
     '',
-    'The two enforced budgets are derived from local measurements recorded for #118: Web main JS',
-    `gzip baseline ${BUDGETS[0].baselineBytes} bytes and plugin JAR baseline ` +
-      `${BUDGETS[1].baselineBytes} bytes. These are local baselines, not support or`,
-    `performance claims. Evidence: [PR #210](${EVIDENCE_URL}), accessed ${EVIDENCE_ACCESSED}.`,
+    `The ${BUDGETS.length} enforced budgets are read from \`web/budget.json\`. Current baselines:`,
+    ...BUDGETS.map((budget) => `- ${budget.label}: ${budget.baselineBytes} bytes`),
+    '',
+    'These are local baselines, not support or performance claims. Original spike evidence:',
+    `[PR #210](${BUDGET_EVIDENCE.url}), accessed ${BUDGET_EVIDENCE.accessed}.`,
+    BUDGET_EVIDENCE.note,
     `The full spike is at \`${SPIKE_PATH}\`, merged in PR #210 at \`a998f7e\`.`,
     '',
     '## Summary',
@@ -326,4 +386,14 @@ function run(argv, options = {}) {
   };
 }
 
-module.exports = { AREAS, BUDGETS, UsageError, buildReport, helpText, inspectBudgets, run };
+module.exports = {
+  AREAS,
+  BUDGETS,
+  BUDGET_EVIDENCE,
+  UsageError,
+  buildReport,
+  helpText,
+  inspectBudgets,
+  loadBudgetConfig,
+  run,
+};
