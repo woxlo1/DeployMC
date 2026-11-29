@@ -20,20 +20,13 @@ async function sweepRoutes(page, locale) {
   expect(errors).toEqual([]);
 }
 
-test('unauthenticated-entry: token-free API requests receive 401', async ({ browser }) => {
-  // An explicit empty header set prevents the project-level Authorization header from being used.
-  const anonymous = await browser.newContext({
-    baseURL: context.baseURL,
-    extraHTTPHeaders: {},
+test('unauthenticated-entry: token-free API requests receive 401', async ({ request }) => {
+  // Override the project-level Authorization header with an empty value. This APIRequestContext
+  // sends no credential, and its HTTP status is read without browser CSP or fetch conversion.
+  const response = await request.get('/api/v1/server', {
+    headers: { Authorization: '' },
   });
-  try {
-    const page = await anonymous.newPage();
-    await page.goto('/');
-    const status = await page.evaluate(async () => (await fetch('/api/v1/server')).status);
-    expect(status).toBe(401);
-  } finally {
-    await anonymous.close();
-  }
+  expect(response.status()).toBe(401);
 });
 
 test('ui-login: the real identity screen authenticates and clears the token field', async ({ page }) => {
