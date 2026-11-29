@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
@@ -307,6 +308,111 @@ class HarnessTest(unittest.TestCase):
                     40123,
                     40123,
                 )
+
+    def test_provision_e2e_token_uses_a_separate_identity(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            token_dir = Path(directory) / "tokens.d"
+            secret = harness.provision_e2e_token(token_dir, lambda _: b"b" * 32)
+            record = json.loads((token_dir / "compat-e2e.json").read_text(encoding="utf-8"))
+
+            self.assertEqual(record["id"], harness.E2E_TOKEN_ID)
+            self.assertEqual(record["owner"], harness.E2E_OWNER)
+            self.assertNotIn(secret, (token_dir / "compat-e2e.json").read_text(encoding="utf-8"))
+
+    def test_write_e2e_config_grants_only_the_declared_permissions(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "config.yml"
+            harness.write_e2e_config(harness.DEFAULT_CONFIG_TEMPLATE, target, 40123)
+            text = target.read_text(encoding="utf-8")
+
+            self.assertIn("port: 40123", text)
+            self.assertIn("  {}:".format(harness.E2E_ROLE), text)
+            for permission in harness.E2E_PERMISSIONS:
+                self.assertIn("      - {}".format(permission), text)
+            self.assertIn("  {}:".format(harness.E2E_OWNER), text)
+            self.assertNotIn("      - server.restart", text)
+            self.assertNotIn("      - tokens.manage.all", text)
+
+    def test_e2e_context_keeps_the_token_out_of_results(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sandbox = {
+                "apiPort": 40123,
+                "token": "dmc_context_test_token",
+                "root": root,
+                "serverLog": root / "server.log",
+            }
+            context_path = root / "context.json"
+            harness.write_e2e_context(context_path, sandbox)
+            context = json.loads(context_path.read_text(encoding="utf-8"))
+            args = argparse.Namespace(entry="paper-26.3")
+            result = harness.build_e2e_result(
+                args,
+                {"project": "paper", "minecraftVersion": "26.3"},
+                {"id": 256, "channel": "STABLE", "sha256": "a" * 64, "url": "https://example.invalid"},
+                False,
+                40123,
+                40223,
+                {"vendor": "test", "version": "test"},
+                sandbox,
+            )
+
+            self.assertEqual(context["schema"], harness.E2E_CONTEXT_SCHEMA)
+            self.assertEqual(context["baseURL"], "http://127.0.0.1:40123")
+            self.assertEqual(context["token"], sandbox["token"])
+            self.assertNotIn(sandbox["token"], json.dumps(result))
+            self.assertFalse(result["checks"]["sampleSeededInSandbox"])
+
+    def test_prepare_e2e_sandbox_seeds_a_sample_without_a_conflict_plugin(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            server_jar = root / "server.jar"
+            plugin_jar = root / "plugin.jar"
+            server_jar.write_bytes(b"server")
+            plugin_jar.write_bytes(b"plugin")
+
+            sandbox = harness.prepare_e2e_sandbox(
+                root / "work",
+                server_jar,
+                plugin_jar,
+                harness.DEFAULT_CONFIG_TEMPLATE,
+                40123,
+                40223,
+            )
+            data = sandbox["root"] / "plugins" / "DeployMC"
+
+            self.assertEqual(
+                (data / harness.E2E_SAMPLE_NAME).read_text(encoding="utf-8"),
+                harness.E2E_SAMPLE_BODY,
+            )
+            self.assertEqual((data / "DeployMC.jar").read_bytes(), b"plugin")
+            self.assertIn("server-port=40223", (sandbox["root"] / "server.properties").read_text(encoding="utf-8"))
+            self.assertFalse(
+                any(
+                    harness.CONFLICT_PLUGIN_NAME in path.name
+                    for path in (sandbox["root"] / "plugins").iterdir()
+                )
+            )
+            with self.assertRaises(harness.HarnessError):
+                harness.prepare_e2e_sandbox(
+                    root / "work",
+                    server_jar,
+                    plugin_jar,
+                    harness.DEFAULT_CONFIG_TEMPLATE,
+                    40123,
+                    40123,
+                )
+
+    def test_e2e_parser_exposes_the_private_context_flag(self) -> None:
+        parser = harness.build_parser()
+
+        args = parser.parse_args(
+            ["e2e", "--plugin-jar", "plugin.jar", "--skip-assets", "--context", "private.json"]
+        )
+
+        self.assertEqual(args.command, "e2e")
+        self.assertEqual(args.context, Path("private.json"))
+        self.assertTrue(args.skip_assets)
 
     def test_render_section_replaces_markers(self) -> None:
         matrix = harness.BEGIN_MARKER + "\nold\n" + harness.END_MARKER + "\n"
