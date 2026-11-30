@@ -45,7 +45,9 @@ in PR #258 at `272989e` with eight Conventional Commits; its final evidence PR c
 merged Web embedding and size budgets in PR #260 at `aa906a2` with seven Conventional Commits; its
 final evidence PR closed issue #70. WP-4.9 merged its automation contract in PR #262 at `3ef916d`,
 its harness and Playwright suite in PR #263 at `c3ecaf9`, and its CI wiring and asset generator in
-PR #264 at `9e1e8e9`; this final evidence PR closes issue #71.
+PR #264 at `9e1e8e9`; its final evidence PR closed issue #71. WP-5.1 merged its JAR validation
+contract in PR #266 at `a5472ef` and its Java 8 core in PR #267 at `1f8a564`; this final evidence PR
+closes issue #72.
 
 This is the session-level status page. For per-component facts use
 [implementation status](implementation-status.md); for intended design use the
@@ -114,8 +116,10 @@ under Part 39.3.
    claiming a release. WP-4.8 (issue #70, milestone `0.5.0`) merged Web embedding and size budgets in
    PR #260 at `aa906a2`; its final evidence closed the issue without claiming a release. WP-4.9
    (issue #71, milestone `0.5.0`) merged the contract in PR #262 at `3ef916d`, the harness and suite
-   in PR #263 at `c3ecaf9`, and the CI wiring and asset generator in PR #264 at `9e1e8e9`; this final
-   evidence closes the issue without claiming a release.
+   in PR #263 at `c3ecaf9`, and the CI wiring and asset generator in PR #264 at `9e1e8e9`; its final
+   evidence closed the issue without claiming a release. WP-5.1 (issue #72, milestone `0.6.0`)
+   merged the contract in PR #266 at `a5472ef` and the Java 8 validator in PR #267 at `1f8a564`;
+   this final evidence closes the issue without claiming a release.
    Issue #115 (PART 35 fixtures) is complete: stage 1 merged the
   coverage map and a source-built versioned healthy plugin in PR #174 at `bdcd64a`; PRs #175-#178
   added documentation evidence, broken-enable, broken-descriptor, and slow-enable fixtures through
@@ -1565,6 +1569,38 @@ four skipped scenarios remain unimplemented product surfaces. No support tier, r
 integration suite, in-game command, or real Cloudflare environment is claimed. D-001 and D-002 are
 unchanged, and release gates #127-#130 remain open.
 
+## WP-5.1 JAR inspection and validation (issue #72)
+
+WP-5.1 is complete as a Java 8 core boundary. PR #266 merged the normative contract at `a5472ef` on
+`2026-11-30T08:08:18Z` with two Conventional Commits. PR #267 rebase-merged the implementation at
+`1f8a564` on `2026-11-30T08:51:57Z` with seven Conventional Commits preserved on `main`:
+`e05392b`, `74716c4`, `ed052b3`, `c46a141`, `820c355`, `9cf9619`, and `1f8a564`.
+
+| Evidence | Result |
+|---|---|
+| Final evidence PR | This PR carries `Closes #72` and owns the status-page updates |
+| Local `git fetch origin main` | Success; contract and implementation bases were current at each push; final evidence branch created from `1f8a564` |
+| Local `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Pass after a message-only rewrite to wrap over-long body lines; no violations |
+| Local `node tools/build/verify-all.cjs` | Exit 0; `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, `compat`, and `e2e` |
+| Local `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | `BUILD SUCCESSFUL` |
+| Local `git diff --check` | Success, no output |
+| Java tests | 700 tests, 0 failures, 0 errors, 1 skipped; `JarValidatorTest` 23 tests and `JarValidatorHostileFixturesTest` 7 tests pass |
+| PART 35 hostile archives | All six committed archive fixtures are regenerated, hash-checked against the manifest, and passed through the real validator; `current.reader` values remain unchanged |
+| Contract and implementation PR checks | 18/18 required and 21/21 listed checks passed for each PR; no failed or pending required check |
+| Japanese pre-merge verification | [PR #266](https://github.com/woxlo1/DeployMC/pull/266#issuecomment-7272522463); [PR #267](https://github.com/woxlo1/DeployMC/pull/267#issuecomment-7273437716) |
+| Japanese post-merge evidence | [PR #266](https://github.com/woxlo1/DeployMC/pull/266#issuecomment-7272602886); [PR #267](https://github.com/woxlo1/DeployMC/pull/267#issuecomment-7273516661) |
+| Post-merge CI at `a5472ef` / `1f8a564` | [46379124180](https://github.com/woxlo1/DeployMC/actions/runs/46379124180) / [46385359026](https://github.com/woxlo1/DeployMC/actions/runs/46385359026), both `success` |
+| Post-merge CodeQL at `a5472ef` / `1f8a564` | [46379124387](https://github.com/woxlo1/DeployMC/actions/runs/46379124387) / [46385358959](https://github.com/woxlo1/DeployMC/actions/runs/46385358959), both `success` |
+| Post-merge Scorecard at `a5472ef` / `1f8a564` | [46379124772](https://github.com/woxlo1/DeployMC/actions/runs/46379124772) / [46385358969](https://github.com/woxlo1/DeployMC/actions/runs/46385358969), both `success` |
+
+The validator reads only in-memory bytes through a safe central-directory reader, covers the four
+closed descriptor families, returns bounded localized `jar.*` findings, and fails closed when a
+required signature cannot be verified by a host-supplied verifier. Evidence is server-free and
+fixture-driven. No deployment engine, REST route, Web UI, running server, Bukkit mock, browser,
+E2E run, full integration suite, or in-game command consumed it. Full configuration-bound wiring,
+hash-policy file parsing, verifier budget, malware detection, support tier, release, and a `v0.6.0`
+tag are not claimed; D-001 and D-002 are unchanged.
+
 ## PART 40.3 early risk-reduction spikes (issue #118)
 
 PR #210 recorded the seven spiked areas from PART 40.3: transport, Windows JAR replacement,
@@ -1844,6 +1880,10 @@ matrix remains empty and `softwareName` is still `Unknown`.
   review was performed. See [research](../research/README.md).
 - Japanese Web and plugin message strings are machine-translated drafts without native review. See
   [i18n status](i18n-status.md).
+- The WP-5.1 `core.jar` validator and hostile-fixture tests are server-free only. No deployment
+  engine, REST route, Web UI, running server, or command consumes its report. Full configuration
+  bounds are accepted through immutable host context, but not all are wired into `ConfigManager`;
+  hash-policy file parsing and verifier budget remain absent. The validator does not detect malware.
 - Many security-critical components are designed or only partially implemented. The WP-2.3 store,
   restore primitives, retention, verify/repair, GC, and the WP-2.6 snapshot REST routes now exist,
   but no running server, UI, or command consumes them. See
@@ -1886,11 +1926,14 @@ WP-4.7 (issue #69), Accessibility and quality, is complete; PR #258 rebase-merge
 `272989e` with eight Conventional Commits, and manual screen-reader rows remain `NOT RUN`. WP-4.8
 (issue #70), Embedding and size budget, is complete; PR #260 rebase-merged the work at `aa906a2` with
 seven Conventional Commits, and budgets are regression thresholds only. WP-4.9 (issue #71), real
-Paper Web E2E and documentation assets, is complete with this final evidence PR; PR #264 rebase-merged
-eleven Conventional Commits at `9e1e8e9`, CI ran 10 passing Playwright tests with 4 explicit skips,
-and the inspected assets are linked from both READMEs. No support tier or release is claimed.
-Owner decision D-002 remains open, so no real Cloudflare Access verification or plan-specific guide
-claim is made until the owner decides.
+Paper Web E2E and documentation assets, is complete; PR #264 rebase-merged eleven Conventional
+Commits at `9e1e8e9`, CI ran 10 passing Playwright tests with 4 explicit skips, and the inspected
+assets are linked from both READMEs. WP-5.1 (issue #72), JAR inspection and validation, is complete
+with this final evidence PR; PR #266 merged the contract at `a5472ef` and PR #267 rebase-merged
+seven Conventional Commits at `1f8a564`, with no deployment, REST, Web, or running-server consumer.
+WP-5.2 (issue #73), the deployment state machine, remains next in the owner-directed order.
+No support tier or release is claimed. Owner decision D-002 remains open, so no real Cloudflare
+Access verification or plan-specific guide claim is made until the owner decides.
 Work on later items may be
 prepared in parallel but must not be merged ahead of an earlier open issue unless the owner
 explicitly approves.

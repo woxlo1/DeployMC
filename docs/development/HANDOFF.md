@@ -5,6 +5,26 @@ Last updated: 2026-11-30. Read [AGENTS.md](../../AGENTS.md) first, then this fil
 
 ## What was just done
 
+- Issue #72 WP-5.1 JAR inspection and validation is complete with this final evidence PR. PR #266
+  merged the normative contract at `a5472ef` on `2026-11-30T08:08:18Z` with two Conventional Commits
+  (`6b9d849`, `a5472ef`), and PR #267 rebase-merged the Java 8 `core.jar` implementation at `1f8a564`
+  on `2026-11-30T08:51:57Z` with seven Conventional Commits preserved on `main` (`e05392b`,
+  `74716c4`, `ed052b3`, `c46a141`, `820c355`, `9cf9619`, `1f8a564`). The validator reads ZIP
+  central-directory metadata without extraction, checks four descriptor families, returns bounded
+  deterministic localized `jar.*` findings, and fails closed when a required signature has no
+  host-supplied verifier. All six PART 35 hostile archive fixtures pass through the real validator
+  with manifest `current.reader` values unchanged. Local checks passed: `git fetch origin main`,
+  commitlint, `node tools/build/verify-all.cjs` with all eight toolchains `PASS`,
+  `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` BUILD SUCCESSFUL, and
+  `git diff --check` with no output. Java XML reports 700 tests, 0 failures, 0 errors, and 1 skipped;
+  the JAR tests contribute 23 validator and 7 hostile-fixture tests. Both PRs had 18/18 required and
+  21/21 listed checks pass, with Japanese verification and post-merge comments. Post-merge CI,
+  CodeQL, and Scorecard passed at both `a5472ef` and `1f8a564`. Evidence is server-free: no
+  deployment engine, REST route, Web UI, running server, Bukkit mock, browser, E2E run, full
+  integration suite, or in-game command consumed it. Full configuration-bound wiring,
+  hash-policy file parsing, verifier budget, malware detection, support tier, and release are not
+  claimed. D-001 and D-002 are unchanged, and no `v0.6.0` tag is claimed while gates #127-#130
+  remain open.
 - Issue #71 WP-4.9 real Paper Web E2E and documentation assets is complete with this final evidence
   PR. PR #262 merged the contract at `3ef916d`, PR #263 merged the harness and Playwright suite at
   `c3ecaf9`, and PR #264 rebase-merged at `9e1e8e9` on `2026-11-30T07:25:38Z`, preserving eleven
@@ -725,29 +745,34 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
   `feature/wp47-accessibility-quality-69` was deleted when PR #258 merged;
   `docs/wp47-final-evidence-69` was temporary for the WP-4.7 final evidence update.
   `feature/wp48-embedding-size-budget-70` remains locally and remotely after PR #260 merged;
-  `docs/wp48-final-evidence-70` is temporary for this WP-4.8 final evidence update. Evidence is
-  recorded in the status pages and pull-request comments.
+  `docs/wp48-final-evidence-70` was temporary for the WP-4.8 final evidence update. WP-4.9
+  contract, suite, and evidence branches remain from PRs #262-#264.
+  `docs/wp51-jar-validation-contract-72` and `feature/wp51-jar-validation-core-72` remain locally and
+  remotely after PRs #266 and #267 merged; `docs/wp51-final-evidence-72` is temporary for this WP-5.1
+  final evidence update. Evidence is recorded in the status pages and pull-request comments.
 - 17 open Dependabot PRs (#23-#39) have been triaged individually; no PR was merged, closed, rebased,
   or approved. Do not merge them in bulk. Owner decision D-009 records the pending dispositions.
-- Open issues: 52 immediately before this final evidence PR merges on 2026-11-29; issue #70 closes on
-  merge, leaving 51. Milestones `0.1.0` through `0.10.0` exist.
+- Open issues: 50 immediately before this final evidence PR merges on 2026-11-30; issue #72 closes on
+  merge, leaving 49. Milestones `0.1.0` through `0.10.0` exist.
 
 ## Blocked
 
-- Nothing blocks local implementation of WP-4.9 E2E and docs automation. WP-3.2 through WP-3.7 and
-  WP-4.1 through WP-4.8 are complete; D-002 must still be resolved before real Cloudflare Access
-  verification or plan-specific guide claims, and release gates #127-#130 block a truthful `v0.4.0`
-  tag or GitHub Release. Stored token scopes are enforced as a narrowing filter by WP-3.4 RBAC,
-  WP-3.5 records privileged mutations and denials without an off-host anchor, WP-3.6 enforces
-  transport protections without a running-server consumer, WP-3.7 documents deployment checks that
-  have not been run, WP-4.1 renders a shell that no browser has exercised, WP-4.2 provides
-  client/state modules that no product event publisher consumes, WP-4.3 exercises the file explorer
-  only with jsdom/fetch mocks, WP-4.4 exercises the editor only with jsdom, fetch mocks, and fake
-  sockets/workers, WP-4.5 exercises the history and diff UI only with jsdom and fetch mocks, and
-  WP-4.6 exercises localization only with jsdom/fetch mocks and test-only pseudo/RTL catalogs, and
-  WP-4.7 exercises accessibility only with jsdom, axe-core, and deterministic token checks; every
-  manual screen-reader row remains `NOT RUN`, and WP-4.8 verifies embedding and budgets only from
-  local deterministic artifacts.
+- Nothing blocks local implementation of WP-5.2 deployment state machinery, subject to the
+  owner-directed issue order. WP-3.2 through WP-3.7, WP-4.1 through WP-4.9, and WP-5.1 are complete;
+  D-002 must still be resolved before real Cloudflare Access verification or plan-specific guide
+  claims, and release gates #127-#130 block any truthful release tag or GitHub Release. Stored token
+  scopes are enforced as a narrowing filter by WP-3.4 RBAC, WP-3.5 records privileged mutations and
+  denials without an off-host anchor, WP-3.6 enforces transport protections without a running-server
+  consumer, WP-3.7 documents deployment checks that have not been run, WP-4.1 renders a shell that
+  no browser has locally exercised, WP-4.2 provides client/state modules that no product event
+  publisher consumes, WP-4.3 exercises the file explorer only with jsdom/fetch mocks, WP-4.4
+  exercises the editor only with jsdom, fetch mocks, and fake sockets/workers, WP-4.5 exercises the
+  history and diff UI only with jsdom and fetch mocks, WP-4.6 exercises localization only with
+  jsdom/fetch mocks and test-only pseudo/RTL catalogs, WP-4.7 exercises accessibility only with
+  jsdom, axe-core, and deterministic token checks with every manual row `NOT RUN`, WP-4.8 verifies
+  embedding and budgets only from local deterministic artifacts, WP-4.9 E2E evidence is CI-only,
+  and WP-5.1 exercises JAR validation only from server-free tests and regenerated fixtures with no
+  deployment, REST, Web, or running-server consumer.
 - Owner decisions D-001 through D-007 in [decisions pending](decisions-pending.md) affect later
   compatibility, Cloudflare, distribution, and community work. D-009 preserves the Dependabot PR
   branches #23-#39.
@@ -755,10 +780,11 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
 ## Exact next steps
 
 1. Merge this final evidence PR, wait for the required post-merge workflows, post the Japanese
-   post-merge evidence comment, and confirm issue #70 is closed as completed.
-2. Start WP-4.9 E2E and docs automation. Do not claim real Cloudflare compatibility until D-002 is
-   resolved, and do not tag or publish `v0.5.0` until release gates #127-#130 are satisfied. Later work
-   may be prepared in parallel but must not merge ahead of an earlier open issue without owner approval.
+   post-merge evidence comment, and confirm issue #72 is closed as completed.
+2. Start WP-5.2 deployment state machine work only in the owner-directed order. Do not claim real
+   Cloudflare compatibility until D-002 is resolved, and do not tag or publish a release until gates
+   #127-#130 are satisfied. Later work may be prepared in parallel but must not merge ahead of an
+   earlier open issue without owner approval.
 3. Update project status, implementation status, this handoff, and AGENTS.md at the end of each
    session when repository state changes.
 

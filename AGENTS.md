@@ -372,6 +372,23 @@ CI/CodeQL/Scorecard passed. Local real-Paper E2E, browser capture, asset visual 
 in-game command, or real Cloudflare environment is claimed. D-001 and D-002 are unchanged; Phase 4
 targets `v0.5.0`, but no release is claimed while gates #127-#130 remain open.
 
+WP-5.1 JAR inspection and validation merged its normative contract in
+[PR #266](https://github.com/woxlo1/DeployMC/pull/266) at `a5472ef` with two Conventional Commits
+and its Java 8 `core.jar` implementation in
+[PR #267](https://github.com/woxlo1/DeployMC/pull/267) at `1f8a564` with seven Conventional Commits
+preserved by rebase merge; issue #72 closes with this final evidence PR. The validator reads ZIP
+central-directory metadata without extraction, checks `plugin.yml`, `paper-plugin.yml`, `bungee.yml`,
+and `velocity-plugin.json`, returns bounded deterministic `jar.*` findings, and requires a
+host-supplied verifier for signature checks. All six PART 35 hostile archive fixtures pass through
+the real validator while manifest `current.reader` values remain unchanged. All eight toolchains
+report `PASS`, Java XML reports 700 tests with 0 failures, 0 errors, and 1 skipped, all required PR
+checks and post-merge CI/CodeQL/Scorecard passed, and both PRs carry Japanese verification and
+post-merge comments. Evidence is server-free: no deployment engine, REST route, Web UI, running
+server, Bukkit mock, browser, E2E run, full integration suite, or in-game command consumed the
+validator. Full configuration-bound wiring, hash-policy file parsing, and verifier budget remain
+open, and no malware detection is claimed. D-001 and D-002 are unchanged; Phase 5 targets `v0.6.0`,
+but no tag or GitHub Release is claimed while gates #127-#130 remain open.
+
 PART 40.3 early risk-reduction spikes were merged in PR #210 at `a998f7e` under `docs/research/spikes/`,
 with a reproducible Windows replacement probe. The records distinguish observed output, source verification,
 and `NOT RUN` work; no support tier is claimed. Issue #118 closed at `2026-11-23T11:04:06Z`. PART 41
