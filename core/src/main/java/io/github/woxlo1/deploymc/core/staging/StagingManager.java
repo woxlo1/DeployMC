@@ -310,6 +310,8 @@ public final class StagingManager {
       Files.deleteIfExists(part.absolutePath());
       Files.createFile(part.absolutePath());
       restrict(part.absolutePath());
+      // Re-resolve after creation so the file-key belongs to the file, not its parent.
+      part = resolveStaging(partRelative, SandboxAccessMode.WRITE);
       FileChannel channel =
           FileChannel.open(
               part.absolutePath(),
