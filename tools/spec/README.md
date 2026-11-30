@@ -13,7 +13,7 @@ npm run lint
 npm test
 ```
 
-`npm run lint` runs four independent checks:
+`npm run lint` runs five independent checks:
 
 | Check | Tool | Target |
 |---|---|---|
@@ -21,10 +21,13 @@ npm test
 | `lint:asyncapi` | local script using `@asyncapi/parser` | `specification/api/asyncapi.yaml` |
 | `lint:config` | local script using `ajv` and `yaml` | `specification/config/example.config.yaml` against `config.schema.json` |
 | `lint:state-machine` | local script using `yaml` | the normative YAML block in `specification/deployment/state-machine.md` |
+| `lint:staging` | local script using `yaml` | the normative YAML block in `specification/deployment/staging.md` |
 
 `npm test` runs `node:test` cases for the local checkers and both Web generators, including
 negative cases such as an invalid or empty AsyncAPI document, an undefined role reference, an
-illegal deployment transition, and stale generated output.
+illegal deployment transition, an unsafe staging decision, and stale generated output. The staging
+checks reject any decision table that is not closed, selects a direct write for a loaded target,
+changes a normative bound, or records platform runtime evidence as anything other than `NOT_RUN`.
 
 ## Web client generation
 
