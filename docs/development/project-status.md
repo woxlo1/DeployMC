@@ -46,8 +46,9 @@ merged Web embedding and size budgets in PR #260 at `aa906a2` with seven Convent
 final evidence PR closed issue #70. WP-4.9 merged its automation contract in PR #262 at `3ef916d`,
 its harness and Playwright suite in PR #263 at `c3ecaf9`, and its CI wiring and asset generator in
 PR #264 at `9e1e8e9`; its final evidence PR closed issue #71. WP-5.1 merged its JAR validation
-contract in PR #266 at `a5472ef` and its Java 8 core in PR #267 at `1f8a564`; this final evidence PR
-closes issue #72.
+contract in PR #266 at `a5472ef` and its Java 8 core in PR #267 at `1f8a564`; its final evidence PR
+closed issue #72. WP-5.2 merged its deployment contract in PR #269 at `dda88f2` and its Java 8
+`core.deploy` implementation in PR #270 at `63b9301`; this final evidence PR closes issue #73.
 
 This is the session-level status page. For per-component facts use
 [implementation status](implementation-status.md); for intended design use the
@@ -119,7 +120,9 @@ under Part 39.3.
    in PR #263 at `c3ecaf9`, and the CI wiring and asset generator in PR #264 at `9e1e8e9`; its final
    evidence closed the issue without claiming a release. WP-5.1 (issue #72, milestone `0.6.0`)
    merged the contract in PR #266 at `a5472ef` and the Java 8 validator in PR #267 at `1f8a564`;
-   this final evidence closes the issue without claiming a release.
+   its final evidence closed the issue without claiming a release. WP-5.2 (issue #73, milestone
+   `0.6.0`) merged the contract in PR #269 at `dda88f2` and the Java 8 deployment model in PR #270
+   at `63b9301`; this final evidence closes the issue without claiming a release.
    Issue #115 (PART 35 fixtures) is complete: stage 1 merged the
   coverage map and a source-built versioned healthy plugin in PR #174 at `bdcd64a`; PRs #175-#178
   added documentation evidence, broken-enable, broken-descriptor, and slow-enable fixtures through
@@ -1601,6 +1604,40 @@ E2E run, full integration suite, or in-game command consumed it. Full configurat
 hash-policy file parsing, verifier budget, malware detection, support tier, release, and a `v0.6.0`
 tag are not claimed; D-001 and D-002 are unchanged.
 
+## WP-5.2 deployment model and persistence (issue #73)
+
+WP-5.2 is complete as a Java 8 core model and persistence boundary. PR #269 merged the normative
+contract at `dda88f2` on `2026-11-30T09:48:20Z` with two Conventional Commits (`b7fd964`,
+`dda88f2`). PR #270 rebase-merged the implementation at `63b9301` on `2026-11-30T10:30:35Z` with
+five Conventional Commits preserved on `main`: `cf93ce8`, `9ec01f6`, `ae5507c`, `ea52908`, and
+`63b9301`.
+
+| Evidence | Result |
+|---|---|
+| Final evidence PR | This PR carries `Closes #73` and owns the status-page updates |
+| Local `git fetch origin main` | Success; contract and implementation bases were current at each push; final evidence branch created from `63b9301` |
+| Local `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Pass after a message-only rewrite to wrap over-long body lines |
+| Local `node tools/build/verify-all.cjs` | Exit 0; `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, `compat`, and `e2e` |
+| Local `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | `BUILD SUCCESSFUL` |
+| Local `git diff --check` | Success, no output |
+| Java tests | 732 tests, 0 failures, 0 errors, 1 skipped; 32 deployment-model targeted tests and the product model conformance test pass |
+| Contract and implementation PR checks | 18/18 required and 21/21 listed checks passed for each PR; no failed or pending required check |
+| Japanese pre-merge verification | [PR #269](https://github.com/woxlo1/DeployMC/pull/269#issuecomment-7274705346); [PR #270](https://github.com/woxlo1/DeployMC/pull/270#issuecomment-7275688869) |
+| Japanese post-merge evidence | [PR #269](https://github.com/woxlo1/DeployMC/pull/269#issuecomment-7274795397); [PR #270](https://github.com/woxlo1/DeployMC/pull/270#issuecomment-7275779799) |
+| Japanese correction | [PR #270 toolchain-count correction](https://github.com/woxlo1/DeployMC/pull/270#issuecomment-7275816492) records eight passing `verify-all.cjs` toolchains |
+| Post-merge CI at `dda88f2` / `63b9301` | [46394007980](https://github.com/woxlo1/DeployMC/actions/runs/46394007980) / [46400667201](https://github.com/woxlo1/DeployMC/actions/runs/46400667201), both `success` |
+| Post-merge CodeQL at `dda88f2` / `63b9301` | [46394008024](https://github.com/woxlo1/DeployMC/actions/runs/46394008024) / [46400667162](https://github.com/woxlo1/DeployMC/actions/runs/46400667162), both `success` |
+| Post-merge Scorecard at `dda88f2` / `63b9301` | [46394007999](https://github.com/woxlo1/DeployMC/actions/runs/46394007999) / [46400667160](https://github.com/woxlo1/DeployMC/actions/runs/46400667160), both `success` |
+
+The model supplies closed states and transitions, bounded canonical JSON records, fault-injectable
+atomic commits, hashed idempotency, a single-active lock, cancellation and approval boundaries, a
+pure recovery planner, and persisted plan history. The first complete Java run exposed a
+Windows-specific assertion that read the locked owner-token file; it now reads after release, and
+both the targeted rerun and the full verification passed. No staging, target writes, restart
+orchestration, plugin verification, rollback execution, REST/Web consumer, platform host, running
+server, Bukkit mock, browser, E2E run, full integration suite, or in-game command exercised the
+model. Support tier, release, and a `v0.6.0` tag are not claimed; D-001 and D-002 are unchanged.
+
 ## PART 40.3 early risk-reduction spikes (issue #118)
 
 PR #210 recorded the seven spiked areas from PART 40.3: transport, Windows JAR replacement,
@@ -1884,6 +1921,10 @@ matrix remains empty and `softwareName` is still `Unknown`.
   engine, REST route, Web UI, running server, or command consumes its report. Full configuration
   bounds are accepted through immutable host context, but not all are wired into `ConfigManager`;
   hash-policy file parsing and verifier budget remain absent. The validator does not detect malware.
+- The WP-5.2 `core.deploy` model and persistence boundary is server-free only. It does not stage
+  files, replace targets, restart the server, verify plugins, execute rollback, or expose REST/Web
+  routes, and no platform host or in-game command consumes it. Canonical records and idempotency
+  are implemented, but a complete deployment engine and recovery execution remain absent.
 - Many security-critical components are designed or only partially implemented. The WP-2.3 store,
   restore primitives, retention, verify/repair, GC, and the WP-2.6 snapshot REST routes now exist,
   but no running server, UI, or command consumes them. See
@@ -1928,10 +1969,12 @@ WP-4.7 (issue #69), Accessibility and quality, is complete; PR #258 rebase-merge
 seven Conventional Commits, and budgets are regression thresholds only. WP-4.9 (issue #71), real
 Paper Web E2E and documentation assets, is complete; PR #264 rebase-merged eleven Conventional
 Commits at `9e1e8e9`, CI ran 10 passing Playwright tests with 4 explicit skips, and the inspected
-assets are linked from both READMEs. WP-5.1 (issue #72), JAR inspection and validation, is complete
-with this final evidence PR; PR #266 merged the contract at `a5472ef` and PR #267 rebase-merged
-seven Conventional Commits at `1f8a564`, with no deployment, REST, Web, or running-server consumer.
-WP-5.2 (issue #73), the deployment state machine, remains next in the owner-directed order.
+assets are linked from both READMEs. WP-5.1 (issue #72), JAR inspection and validation, is complete;
+PR #266 merged the contract at `a5472ef` and PR #267 rebase-merged seven Conventional Commits at
+`1f8a564`, with no deployment, REST, Web, or running-server consumer. WP-5.2 (issue #73), deployment
+model and persistence, is complete with this final evidence PR; PR #269 merged the contract at
+`dda88f2` and PR #270 rebase-merged five Conventional Commits at `63b9301`. The model is verified
+only by server-free tests and has no execution engine or product consumer.
 No support tier or release is claimed. Owner decision D-002 remains open, so no real Cloudflare
 Access verification or plan-specific guide claim is made until the owner decides.
 Work on later items may be

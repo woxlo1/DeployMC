@@ -81,7 +81,11 @@ issue #71. WP-5.1 merged its normative JAR validation contract in
 [PR #266](https://github.com/woxlo1/DeployMC/pull/266) at `a5472ef` with two Conventional Commits
 and its Java 8 `core.jar` implementation in
 [PR #267](https://github.com/woxlo1/DeployMC/pull/267) at `1f8a564` with seven Conventional Commits
-preserved by rebase merge; this final evidence PR closes issue #72.
+preserved by rebase merge; issue #72 is closed. WP-5.2 merged its normative deployment contract in
+[PR #269](https://github.com/woxlo1/DeployMC/pull/269) at `dda88f2` with two Conventional Commits and
+its Java 8 core implementation in [PR #270](https://github.com/woxlo1/DeployMC/pull/270) at
+`63b9301` with five Conventional Commits preserved by rebase merge; this final evidence PR closes
+issue #73.
 
 This page states what exists in the repository and what does not. It is deliberately blunt:
 no feature is listed as working unless it was built and exercised. The [roadmap](../../ROADMAP.md)
@@ -868,6 +872,48 @@ engine, REST route, Web UI, running server, Bukkit mock, browser, E2E run, full 
 or in-game command consumed it. The host must supply immutable context and an optional verifier;
 full configuration-bound wiring into `ConfigManager`, hash-policy file parsing, and verifier budget
 are not implemented. No malware detection, support tier, release, or `v0.6.0` tag is claimed, and
+D-001 and D-002 are unchanged.
+
+## WP-5.2 deployment model and persistence (issue #73)
+
+WP-5.2 adds the Java 8 `core.deploy` transaction boundary defined by
+`specification/deployment/state-machine.md`. The product model has 19 closed states and 29 closed
+transitions with stable reason codes and localized diagnostics. Immutable records serialize to
+strict canonical JSON under 1 MiB, reject external control characters and non-integer numbers, and
+accept manifest paths only from the sandbox resolver. The record store commits through fault-
+injectable atomic writes, idempotency keys are stored only as hashes, and one advisory lock prevents
+a second active deployment. A pure recovery planner maps persisted records and bounded observations
+to closed plan values without executing side effects. The host-controlled coordinator begins and
+reuses deployments, rejects busy and conflicting requests, records validation/snapshots/target
+writes, enforces approval and cancellation boundaries, bounds rollback attempts, and persists the
+planner decision in history.
+
+| Command or evidence | Result |
+|---|---|
+| Contract PR | [#269](https://github.com/woxlo1/DeployMC/pull/269) merged at `dda88f2` on `2026-11-30T09:48:20Z`; two Conventional Commits (`b7fd964`, `dda88f2`) remain on `main` |
+| Implementation PR | [#270](https://github.com/woxlo1/DeployMC/pull/270) rebase-merged at `63b9301` on `2026-11-30T10:30:35Z`; five Conventional Commits remain on `main`: `cf93ce8`, `9ec01f6`, `ae5507c`, `ea52908`, `63b9301` |
+| Final evidence PR | This PR carries `Closes #73` and owns the status-page updates |
+| `git fetch origin main` | Success; contract and implementation bases were current at each push; final evidence branch created from `63b9301` |
+| `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Pass after a message-only rewrite to wrap over-long commit body lines |
+| `node tools/build/verify-all.cjs` | Exit 0; `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, `compat`, and `e2e` |
+| `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | `BUILD SUCCESSFUL` |
+| `git diff --check` | Exit 0, no output |
+| Java test totals | 732 tests, 0 failures, 0 errors, 1 skipped across the Java modules; state/transition 4, JSON/record 6, persistence 4, recovery planner 7, and coordinator 11 targeted tests pass, and the product model conformance test passes |
+| Contract PR checks | 18/18 required and 21/21 listed checks passed; no failed or pending required check |
+| Implementation PR checks | 18/18 required and 21/21 listed checks passed at `2026-11-30T10:30:01Z`; no failed or pending required check |
+| Japanese pre-merge verification | [PR #269 verification](https://github.com/woxlo1/DeployMC/pull/269#issuecomment-7274705346); [PR #270 verification](https://github.com/woxlo1/DeployMC/pull/270#issuecomment-7275688869) |
+| Japanese post-merge evidence | [PR #269 post-merge evidence](https://github.com/woxlo1/DeployMC/pull/269#issuecomment-7274795397); [PR #270 post-merge evidence](https://github.com/woxlo1/DeployMC/pull/270#issuecomment-7275779799) |
+| Japanese correction | [PR #270 toolchain-count correction](https://github.com/woxlo1/DeployMC/pull/270#issuecomment-7275816492) records that `verify-all.cjs` listed eight passing toolchains, not seven |
+| Post-merge CI at `dda88f2` / `63b9301` | [46394007980](https://github.com/woxlo1/DeployMC/actions/runs/46394007980) / [46400667201](https://github.com/woxlo1/DeployMC/actions/runs/46400667201), both `success` |
+| Post-merge CodeQL at `dda88f2` / `63b9301` | [46394008024](https://github.com/woxlo1/DeployMC/actions/runs/46394008024) / [46400667162](https://github.com/woxlo1/DeployMC/actions/runs/46400667162), both `success` |
+| Post-merge Scorecard at `dda88f2` / `63b9301` | [46394007999](https://github.com/woxlo1/DeployMC/actions/runs/46394007999) / [46400667160](https://github.com/woxlo1/DeployMC/actions/runs/46400667160), both `success` |
+
+The first implementation-wide run failed one Windows-specific persistence assertion that read the
+locked owner-token file while the lock was held. The assertion moved after lock release, and both the
+targeted rerun and the subsequent complete verification passed. This is a modeled boundary only:
+no staging, target writes, restart orchestration, plugin verification, rollback execution, REST/Web
+consumer, platform host, running server, Bukkit mock, browser, E2E run, full integration suite, or
+in-game command exercised the model. No support tier, release, or `v0.6.0` tag is claimed, and
 D-001 and D-002 are unchanged.
 
 ## PART 40.3 early risk-reduction spikes (issue #118)
@@ -1751,9 +1797,11 @@ The following are documented as intended behavior. They are **not** code.
   no UI or command consumes them.
 - Running-server use of the REST validation endpoint and `ValidationGate`; the registry, gate, and
   HTTP route exist, but no running server uses them.
-- Deployment staging, transaction and state persistence, restart orchestration, verification,
-  rollback, and REST/Web/running-server consumption of validation results. The WP-5.1 `core.jar`
-  validator is implemented, but no deployment engine or product path consumes it.
+- Deployment staging, restart orchestration, plugin verification, rollback execution, and
+  REST/Web/running-server consumption of validation results. The WP-5.1 `core.jar` validator is
+  implemented, and WP-5.2 now supplies canonical record persistence, hashed idempotency, a
+  single-active lock, cancellation, approval, and a pure recovery planner, but no product path
+  executes a deployment engine.
 - Console capture, ring buffer, filtering, and command dispatch through an adapter.
 - Real-server execution of in-game `/deploymc` commands; the WP-1.8 smoke uses the HTTP API and a fixture disable command, not the product command surface.
 - Native review of the Japanese command and authentication catalogs.
@@ -1828,6 +1876,13 @@ toolchains, `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cach
 tests, 0 failures, 0 errors, and 1 skipped test. PRs #266 and #267 each had 18/18 required checks
 pass and post-merge CI, CodeQL, and Scorecard runs succeed on `main`; the PART 35 hostile archives
 were regenerated and fed through the real validator without changing manifest reader values.
+
+For WP-5.2, the final evidence branch ran the same four checks with eight `verify-all.cjs`
+toolchains `PASS`, `BUILD SUCCESSFUL`, and `git diff --check` output empty. Current Gradle JUnit
+XML reports 732 tests, 0 failures, 0 errors, and 1 skipped test. PRs #269 and #270 each had 18/18
+required checks pass and post-merge CI, CodeQL, and Scorecard runs succeed on `main`. The first
+implementation-wide Java run exposed a Windows lock-file read assertion; the test was corrected to
+read after release and then passed in both the targeted and full verification runs.
 
 ## Related documents
 

@@ -5,7 +5,26 @@ Last updated: 2026-11-30. Read [AGENTS.md](../../AGENTS.md) first, then this fil
 
 ## What was just done
 
-- Issue #72 WP-5.1 JAR inspection and validation is complete with this final evidence PR. PR #266
+- Issue #73 WP-5.2 deployment model and persistence is complete with this final evidence PR. PR #269
+  merged the normative contract at `dda88f2` on `2026-11-30T09:48:20Z` with two Conventional Commits
+  (`b7fd964`, `dda88f2`), and PR #270 rebase-merged the Java 8 `core.deploy` implementation at
+  `63b9301` on `2026-11-30T10:30:35Z` with five Conventional Commits preserved on `main` (`cf93ce8`,
+  `9ec01f6`, `ae5507c`, `ea52908`, `63b9301`). The model has 19 states, 29 transitions, bounded
+  canonical JSON records, fault-injectable atomic commits, hashed idempotency, a single-active lock,
+  cancellation and approval boundaries, a pure recovery planner, and a host-controlled coordinator.
+  Local checks passed: `git fetch origin main`, commitlint,
+  `node tools/build/verify-all.cjs` with all eight toolchains `PASS`,
+  `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` BUILD SUCCESSFUL, and
+  `git diff --check` with no output. Java XML reports 732 tests, 0 failures, 0 errors, and 1 skipped;
+  the 32 deployment-model targeted tests and the product model conformance test pass. Both PRs had
+  18/18 required and 21/21 listed checks pass, with Japanese verification and post-merge comments;
+  a correction comment on PR #270 records eight passing toolchains, not seven. Post-merge CI,
+  CodeQL, and Scorecard passed at both `dda88f2` and `63b9301`. Evidence is server-free: no staging,
+  target writes, restart orchestration, plugin verification, rollback execution, REST/Web consumer,
+  platform host, running server, Bukkit mock, browser, E2E run, full integration suite, or in-game
+  command exercised it. Support tier, release, and a `v0.6.0` tag are not claimed while gates
+  #127-#130 remain open; D-001 and D-002 are unchanged.
+- Issue #72 WP-5.1 JAR inspection and validation is complete. PR #266
   merged the normative contract at `a5472ef` on `2026-11-30T08:08:18Z` with two Conventional Commits
   (`6b9d849`, `a5472ef`), and PR #267 rebase-merged the Java 8 `core.jar` implementation at `1f8a564`
   on `2026-11-30T08:51:57Z` with seven Conventional Commits preserved on `main` (`e05392b`,
@@ -748,17 +767,21 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
   `docs/wp48-final-evidence-70` was temporary for the WP-4.8 final evidence update. WP-4.9
   contract, suite, and evidence branches remain from PRs #262-#264.
   `docs/wp51-jar-validation-contract-72` and `feature/wp51-jar-validation-core-72` remain locally and
-  remotely after PRs #266 and #267 merged; `docs/wp51-final-evidence-72` is temporary for this WP-5.1
-  final evidence update. Evidence is recorded in the status pages and pull-request comments.
+  remotely after PRs #266 and #267 merged; `docs/wp51-final-evidence-72` was temporary for the WP-5.1
+  final evidence update. `spec/wp52-deployment-model-73` and `feat/wp52-deployment-model-73` remain
+  locally and remotely after PRs #269 and #270 merged; `docs/wp52-final-evidence-73` is temporary for
+  this WP-5.2 final evidence update. Evidence is recorded in the status pages and pull-request
+  comments.
 - 17 open Dependabot PRs (#23-#39) have been triaged individually; no PR was merged, closed, rebased,
   or approved. Do not merge them in bulk. Owner decision D-009 records the pending dispositions.
-- Open issues: 50 immediately before this final evidence PR merges on 2026-11-30; issue #72 closes on
-  merge, leaving 49. Milestones `0.1.0` through `0.10.0` exist.
+- Open issues: 49 immediately before this final evidence PR merges on 2026-11-30; issue #73 closes on
+  merge, leaving 48. Milestones `0.1.0` through `0.10.0` exist.
 
 ## Blocked
 
-- Nothing blocks local implementation of WP-5.2 deployment state machinery, subject to the
-  owner-directed issue order. WP-3.2 through WP-3.7, WP-4.1 through WP-4.9, and WP-5.1 are complete;
+- Nothing blocks local implementation of WP-5.3 staging and application strategy (issue #74),
+  subject to the owner-directed issue order. WP-3.2 through WP-3.7, WP-4.1 through WP-4.9, WP-5.1,
+  and WP-5.2 are complete;
   D-002 must still be resolved before real Cloudflare Access verification or plan-specific guide
   claims, and release gates #127-#130 block any truthful release tag or GitHub Release. Stored token
   scopes are enforced as a narrowing filter by WP-3.4 RBAC, WP-3.5 records privileged mutations and
@@ -772,7 +795,9 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
   jsdom, axe-core, and deterministic token checks with every manual row `NOT RUN`, WP-4.8 verifies
   embedding and budgets only from local deterministic artifacts, WP-4.9 E2E evidence is CI-only,
   and WP-5.1 exercises JAR validation only from server-free tests and regenerated fixtures with no
-  deployment, REST, Web, or running-server consumer.
+  deployment, REST, Web, or running-server consumer. WP-5.2 exercises the deployment model only
+  from server-free tests; it has no execution engine, REST/Web consumer, platform host, or running-
+  server consumer.
 - Owner decisions D-001 through D-007 in [decisions pending](decisions-pending.md) affect later
   compatibility, Cloudflare, distribution, and community work. D-009 preserves the Dependabot PR
   branches #23-#39.
@@ -780,8 +805,8 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
 ## Exact next steps
 
 1. Merge this final evidence PR, wait for the required post-merge workflows, post the Japanese
-   post-merge evidence comment, and confirm issue #72 is closed as completed.
-2. Start WP-5.2 deployment state machine work only in the owner-directed order. Do not claim real
+   post-merge evidence comment, and confirm issue #73 is closed as completed.
+2. Start WP-5.3 staging and application strategy work only in the owner-directed order. Do not claim real
    Cloudflare compatibility until D-002 is resolved, and do not tag or publish a release until gates
    #127-#130 are satisfied. Later work may be prepared in parallel but must not merge ahead of an
    earlier open issue without owner approval.
