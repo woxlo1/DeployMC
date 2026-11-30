@@ -11,13 +11,24 @@ import java.util.Set;
 public final class YamlValue {
 
   private final Object value;
+  private final String lexeme;
   private final int line;
   private final int column;
 
   public YamlValue(Object value, int line, int column) {
+    this(value, value == null ? null : String.valueOf(value), line, column);
+  }
+
+  public YamlValue(Object value, String lexeme, int line, int column) {
     this.value = value;
+    this.lexeme = lexeme;
     this.line = line;
     this.column = column;
+  }
+
+  /** Original scalar text before YAML tag conversion, or a synthesized text for other values. */
+  public String lexeme() {
+    return lexeme == null ? "" : lexeme;
   }
 
   public Object raw() {

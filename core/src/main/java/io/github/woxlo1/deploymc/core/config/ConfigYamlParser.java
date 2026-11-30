@@ -100,7 +100,8 @@ public final class ConfigYamlParser {
     int line = node.getStartMark().getLine() + 1;
     int column = node.getStartMark().getColumn() + 1;
     if (node instanceof ScalarNode) {
-      return new YamlValue(scalar((ScalarNode) node), line, column);
+      ScalarNode scalarNode = (ScalarNode) node;
+      return new YamlValue(scalar(scalarNode), scalarNode.getValue(), line, column);
     }
     if (node instanceof MappingNode) {
       Map<String, YamlValue> values = new LinkedHashMap<String, YamlValue>();
