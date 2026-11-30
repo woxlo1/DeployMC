@@ -346,7 +346,11 @@ class DeploymentRecoveryContractTest {
     assertTrue(sources.size() < 1000, "Source scan must stay bounded");
     String status = normalized("docs/development/implementation-status.md");
     assertTrue(
-        status.contains("There is still no deployment engine or Web UI screen"),
+        status.contains("Normative transition data and checks; no engine"),
+        NO_PRODUCT_IMPLEMENTATION);
+    assertTrue(
+        status.contains(
+            "Deployment validation, staging, state persistence, restart orchestration, verification, and rollback."),
         NO_PRODUCT_IMPLEMENTATION);
   }
 
