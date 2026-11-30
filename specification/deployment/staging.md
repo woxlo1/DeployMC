@@ -1,9 +1,11 @@
 # Deployment staging and application strategy contract
 
 > **Status: WP-5.3 normative contract (2026-11-30).** This document defines the staging layout,
-> hash chain, closed application decision table, and compatibility evidence requirements. It does
-> not claim that a staging engine, restart mechanism, or platform application path is implemented.
-> The narrative design is in
+> hash chain, closed application decision table, and compatibility evidence requirements. A
+> server-free Java 8 `core.staging` boundary implements the staging, manifest, verification, and
+> decision parts of this contract. It does not claim that a host apply mechanism, restart mechanism,
+> platform application path, REST route, or real loaded-JAR runtime evidence exists. The narrative
+> design is in
 > [`docs/architecture/deployment-state-machine.md`](../../docs/architecture/deployment-state-machine.md);
 > this document wins when the two disagree. Source: master specification WP-5.3 and Part 9.4.
 
@@ -240,8 +242,8 @@ unless its separate tier rules are satisfied.
 
 ## 8. Stable codes
 
-The following codes are introduced here and are reserved until the WP-5.3 implementation produces
-them:
+The following codes are produced by the server-free `core.staging` implementation. Their HTTP
+mapping is normative for future REST adapters, but no REST route or running server is claimed:
 
 | Code | HTTP | Retryable | Meaning |
 |---|---:|---|---|

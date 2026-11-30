@@ -245,13 +245,14 @@ The full normative behavior, pointers, positions, and limits are defined in
 | `deployments.artifact-invalid` | 422 | no | The uploaded artifact is not a valid plugin archive. |
 | `deployments.record-corrupt` | 500 | no | The persisted transaction record is unreadable or self-contradictory; the transaction entered `SAFE_STATE`. |
 | `deployments.recovery-blocked` | 409 | no | A required safety primitive or recovery action cannot be performed; operator action is required. |
-| `deployments.staging-invalid` | 422 | no | **Reserved for WP-5.3.** The staging request, layout, bound, or manifest is invalid. |
-| `deployments.hash-mismatch` | 409 | no | **Reserved for WP-5.3.** Upload, staged, or applied digest differs. |
-| `deployments.application-unsupported` | 409 | no | **Reserved for WP-5.3.** No safe application strategy exists for the observed target. |
-| `deployments.data-folder-protected` | 409 | no | **Reserved for WP-5.3.** The target is in a host-declared plugin data folder or migration was implicit. |
+| `deployments.staging-invalid` | 422 | no | The staging request, layout, bound, or manifest is invalid. |
+| `deployments.hash-mismatch` | 409 | no | Upload, staged, or applied digest differs. |
+| `deployments.application-unsupported` | 409 | no | No safe application strategy exists for the observed target. |
+| `deployments.data-folder-protected` | 409 | no | The target is in a host-declared plugin data folder or migration was implicit. |
 
-The staging codes are defined by [staging and application strategy](../deployment/staging.md). They
-must not be returned until the WP-5.3 implementation produces them.
+The staging codes are defined by [staging and application strategy](../deployment/staging.md). The
+server-free Java 8 `core.staging` boundary produces them through `DeploymentException`; no REST
+route or running server is claimed.
 
 #### JAR validation finding codes (WP-5.1)
 
