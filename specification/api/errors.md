@@ -243,15 +243,18 @@ The full normative behavior, pointers, positions, and limits are defined in
 | `deployments.rollback-failed` | 500 | no | Rollback could not complete; the instance entered `SAFE_STATE`. |
 | `deployments.restart-unsupported` | 409 | no | The configured restart mode cannot perform the requested restart. |
 | `deployments.artifact-invalid` | 422 | no | The uploaded artifact is not a valid plugin archive. |
+| `deployments.record-corrupt` | 500 | no | The persisted transaction record is unreadable or self-contradictory; the transaction entered `SAFE_STATE`. |
+| `deployments.recovery-blocked` | 409 | no | A required safety primitive or recovery action cannot be performed; operator action is required. |
 
-#### JAR validation finding codes (reserved for WP-5.1)
+#### JAR validation finding codes (WP-5.1)
 
 `jar.*` codes appear only in `errors[]` and in `JarFinding.code`, never as the top-level Problem
 `code`. Archive or descriptor structure maps to `deployments.artifact-invalid`; platform, API,
 dependency, hash, or signature policy maps to `deployments.validation-failed`; and a section 3
 bound maps to `validation.limit-exceeded`. The full normative behavior is in
-[JAR validation](../deployment/jar-validation.md). These codes are reserved until the Java
-validator exists and must not be returned by an implementation that lacks WP-5.1.
+[JAR validation](../deployment/jar-validation.md). The Java 8 validator exists, but no deployment
+path consumes it yet; these codes are stable and must not be returned by an implementation that
+has not run the validator.
 
 | Code | Severity | Meaning |
 |---|---|---|
