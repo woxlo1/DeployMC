@@ -28,14 +28,32 @@ Translation status
 | 領域 | 状態 |
 |---|---|
 | リポジトリ、ガバナンス、開発文書 | 進行中（フェーズ 0） |
-| Java、Web、CLI、Python SDK のビルド骨組み | ビルド可能。製品機能はなし |
+| Java、Web、CLI、Python SDK のビルド骨組み | ビルド可能。設定ローダーと組み込みトランスポートに実装済みの一部があります |
 | アーキテクチャの基準文書と ADR | 起草済み（フェーズ 0） |
 | CI ワークフローとブランチ保護 | `main` で稼働中 |
-| 仕様（REST、WebSocket、設定、監査、配備） | 骨組みを作成し CI で検証済み（フェーズ 0） |
-| プラグインランタイム、API、Web UI、CLI、SDK | 未着手（フェーズ 1 以降） |
+| 仕様（REST、WebSocket、設定、監査、配備） | 規範的なドラフト。実装済みの一部は `specification/README.md` に記載 |
+| プラグインランタイム、API、Web UI、CLI、SDK | 固定版 Paper のスモークでプラグイン有効化、認証済み `/api/v1/server`、ライブラリ分離、正常停止を確認。サポートティアや製品機能全体を示すものではありません |
+| 認証済み Web E2E とドキュメント用プレビュー | 必須の Ubuntu `compat` ジョブが実 Paper に対して Playwright を実行し、10 件が成功、未実装 4 件を明示的にスキップ。CI 生成の英語・日本語スクリーンショットと GIF を下記に掲載。サポートティアは示しません |
 
 常に最新の詳細な状態は
 [`docs/development/implementation-status.md`](../development/implementation-status.md) で管理します。
+
+## ドキュメント用プレビュー
+
+これらの画像は、WP-4.9 の Playwright E2E が CI 上の実 Paper サーバーで認証済み UI から生成した
+ものです。形式、寸法、サイズ、SHA-256 は確認済みですが、目視確認と OCR は未実施です。サポート
+ティアやリリースを示すものではありません。生成元とハッシュは
+[アセット一覧](../../assets/README.md) に記載しています。
+
+| プレビュー | 英語 | 日本語 |
+|---|---|---|
+| デモ | [GIF](../../assets/demo/en-demo.gif) | [GIF](../../assets/demo/ja-demo.gif) |
+| ダッシュボード | [PNG](../../assets/screenshots/en/dashboard.png) | [PNG](../../assets/screenshots/ja/dashboard.png) |
+| ファイル | [PNG](../../assets/screenshots/en/files.png) | [PNG](../../assets/screenshots/ja/files.png) |
+| Doctor | [PNG](../../assets/screenshots/en/doctor.png) | [PNG](../../assets/screenshots/ja/doctor.png) |
+| アイデンティティ | [PNG](../../assets/screenshots/en/identity.png) | [PNG](../../assets/screenshots/ja/identity.png) |
+| スナップショット | [PNG](../../assets/screenshots/en/snapshots.png) | [PNG](../../assets/screenshots/ja/snapshots.png) |
+| 概要 | [PNG](../../assets/screenshots/en/about.png) | [PNG](../../assets/screenshots/ja/about.png) |
 
 ## DeployMC を選ぶ理由
 
@@ -96,9 +114,9 @@ CI の `Spec` ジョブが [`tools/spec/`](../../tools/spec/) で検証します
 
 ## 互換性
 
-Minecraft のバージョン、サーバープラットフォーム、Java ランタイムの組み合わせは、まだ何も検証
-していません。DeployMC は、実際の互換性ハーネスが生成した証拠だけに基づいてサポートティアを
-割り当てる方針です。
+サポートティアを付与する組み合わせはまだありません。CI では Paper 26.3 のスモークと認証済み
+Web E2E を実行していますが、サポートティアや広範な互換性を示すものではありません。DeployMC は、
+実際の互換性ハーネスが生成した証拠だけに基づいてサポートティアを割り当てる方針です。
 
 | ティア | 意味 | 現在の登録 |
 |---|---|---|

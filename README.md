@@ -26,9 +26,27 @@ English · [日本語](docs/i18n/README.ja.md)
 | Authenticated file and validation REST API | Sandboxed list/read/write/move/delete/upload/validate routes with Problem Details, ETag/`If-Match`, ranges, and cursor pagination; server-free adapter tests pass, but no running-server smoke test or UI consumes them yet |
 | Authenticated snapshot REST API | History listing, metadata, exact content with ranges, bounded diff, reversible restore, and retention prune; server-free adapter tests pass, but no running-server smoke test or UI consumes them yet |
 | Plugin runtime, API, Web UI, CLI, SDKs | A pinned Paper smoke run observes plugin enable, authenticated `/api/v1/server`, library isolation, and clean shutdown; no support tier or product feature set is claimed yet |
+| Authenticated Web E2E and documentation previews | The required Ubuntu `compat` job runs Playwright against a real Paper server: 10 tests pass and 4 unimplemented scenarios are explicit skips; CI-generated English/Japanese screenshots and GIFs are linked below. No support tier is claimed |
 
 A more detailed, always current status is maintained in
 [`docs/development/implementation-status.md`](docs/development/implementation-status.md).
+
+## Documentation previews
+
+These files were captured from the authenticated UI by the WP-4.9 Playwright E2E run in CI. Their
+format, dimensions, sizes, and SHA-256 digests were inspected; visual review and OCR were not
+performed. They are documentation examples, not a support tier or a release claim. See the
+[asset manifest](assets/README.md) for provenance and hashes.
+
+| Preview | English | Japanese |
+|---|---|---|
+| Demo | [GIF](assets/demo/en-demo.gif) | [GIF](assets/demo/ja-demo.gif) |
+| Dashboard | [PNG](assets/screenshots/en/dashboard.png) | [PNG](assets/screenshots/ja/dashboard.png) |
+| Files | [PNG](assets/screenshots/en/files.png) | [PNG](assets/screenshots/ja/files.png) |
+| Doctor | [PNG](assets/screenshots/en/doctor.png) | [PNG](assets/screenshots/ja/doctor.png) |
+| Identity | [PNG](assets/screenshots/en/identity.png) | [PNG](assets/screenshots/ja/identity.png) |
+| Snapshots | [PNG](assets/screenshots/en/snapshots.png) | [PNG](assets/screenshots/ja/snapshots.png) |
+| About | [PNG](assets/screenshots/en/about.png) | [PNG](assets/screenshots/ja/about.png) |
 
 > **Token permissions:** tokens are evaluated through their configured `owner` and stored scopes.
 > Unknown or absent owners use `default-role: none`; scopes only narrow the owner's permissions and
@@ -93,8 +111,9 @@ The complete development specification lives in
 
 ## Compatibility
 
-No Minecraft version, server platform, or Java runtime combination has been tested yet. DeployMC
-intends to assign support tiers only from evidence produced by a real compatibility harness:
+No support tier has been granted yet. CI runs a pinned Paper smoke suite and the authenticated Web
+E2E suite, but those runs do not grant a tier or establish broad compatibility. DeployMC assigns
+support tiers only from evidence produced by a real compatibility harness:
 
 | Tier | Meaning | Current entries |
 |---|---|---|
