@@ -27,6 +27,12 @@ public final class DeploymentException extends IOException {
     ARTIFACT_INVALID("deployments.artifact-invalid", "deployments.error.artifactInvalid"),
     RECORD_CORRUPT("deployments.record-corrupt", "deployments.error.recordCorrupt"),
     RECOVERY_BLOCKED("deployments.recovery-blocked", "deployments.error.recoveryBlocked"),
+    STAGING_INVALID("deployments.staging-invalid", "deployments.error.stagingInvalid"),
+    HASH_MISMATCH("deployments.hash-mismatch", "deployments.error.hashMismatch"),
+    APPLICATION_UNSUPPORTED(
+        "deployments.application-unsupported", "deployments.error.applicationUnsupported"),
+    DATA_FOLDER_PROTECTED(
+        "deployments.data-folder-protected", "deployments.error.dataFolderProtected"),
     INVALID_REQUEST("request.invalid", "deployments.error.invalidRequest");
 
     private final String code;
