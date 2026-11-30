@@ -1,10 +1,11 @@
 # Deployment State Machine
 
-> **Status: design narrative (2026-11-17).** This is the intended behavior of a
+> **Status: design narrative (2026-11-30).** This is the intended behavior of a
 > deployment transaction. No deployment engine exists yet, and nothing here has been
-> executed against a real server. The formal, machine-checkable version will live in
-> `specification/deployment/state-machine.md` during WP-0.5; if the two disagree, the
-> specification wins and this document is corrected.
+> executed against a real server. The normative, machine-checkable contract now lives in
+> `specification/deployment/state-machine.md` as the WP-5.2 contract, including the atomic
+> record, idempotency, concurrency, cancellation, and recovery rules; if the two disagree,
+> the specification wins and this document is corrected.
 
 ## Why a state machine
 
