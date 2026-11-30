@@ -1,6 +1,6 @@
 # Error Code Catalog
 
-> **Status: updated 2026-11-27.** This catalog defines the structure and the stable
+> **Status: updated 2026-11-30.** This catalog defines the structure and the stable
 > codes referenced by the API specification. Authentication and file-operation codes have
 > implementations and are mapped to REST Problem Details by the WP-2.6 file/validation adapters;
 > snapshot codes are produced by the WP-2.3 store and mapped by the WP-2.6 snapshot adapters, diff
@@ -82,6 +82,7 @@ Rules:
 | `validation.` | Content validation | Invalid content, exhausted limit, or validator failure |
 | `diff.` | Diff engine | Input exceeds a bound or cannot be decoded |
 | `deployments.` | Deployment engine | Invalid state, busy, validation/verification/rollback failure |
+| `jar.` | JAR validation | Finding codes nested under deployment Problems; not standalone top-level codes |
 | `console.` | Console | Capture unavailable, buffer gap, command rejected |
 | `webhooks.` | Event delivery | Invalid target, delivery rejected by SSRF policy |
 | `audit.` | Audit log | Unavailable log, failed commit, or exceeded export bound |
@@ -242,6 +243,63 @@ The full normative behavior, pointers, positions, and limits are defined in
 | `deployments.rollback-failed` | 500 | no | Rollback could not complete; the instance entered `SAFE_STATE`. |
 | `deployments.restart-unsupported` | 409 | no | The configured restart mode cannot perform the requested restart. |
 | `deployments.artifact-invalid` | 422 | no | The uploaded artifact is not a valid plugin archive. |
+
+#### JAR validation finding codes (reserved for WP-5.1)
+
+`jar.*` codes appear only in `errors[]` and in `JarFinding.code`, never as the top-level Problem
+`code`. Archive or descriptor structure maps to `deployments.artifact-invalid`; platform, API,
+dependency, hash, or signature policy maps to `deployments.validation-failed`; and a section 3
+bound maps to `validation.limit-exceeded`. The full normative behavior is in
+[JAR validation](../deployment/jar-validation.md). These codes are reserved until the Java
+validator exists and must not be returned by an implementation that lacks WP-5.1.
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `jar.invalid-input` | ERROR | Not a supported ZIP archive or the central directory is unusable |
+| `jar.zip64-unsupported` | ERROR | ZIP64 marker or locator was found |
+| `jar.zip-slip` | ERROR | Entry name escapes the intended root |
+| `jar.duplicate-entry` | ERROR | Entry name occurs more than once |
+| `jar.symlink-entry` | ERROR | Entry carries a symlink mode |
+| `jar.encrypted-entry` | ERROR | Entry carries an encryption flag |
+| `jar.unsupported-compression` | ERROR | Compression method is neither stored nor deflate |
+| `jar.crc-mismatch` | ERROR | Descriptor body CRC does not match the central directory |
+| `jar.descriptor-invalid` | ERROR | Descriptor syntax or required field is invalid |
+| `jar.descriptor-duplicate` | ERROR | The same descriptor name occurs more than once |
+| `jar.descriptor-name-mismatch` | ERROR | Multiple descriptors declare different names |
+| `jar.descriptor-missing` | ERROR or INFO | No descriptor; ERROR only when `requireDescriptor` is true |
+| `jar.platform-mismatch` | ERROR | No parsed descriptor matches the host platform |
+| `jar.api-version-newer` | ERROR | Descriptor API major is newer than the server |
+| `jar.dependency-missing` | ERROR | A required dependency is not known to the host |
+| `jar.hash-policy-invalid` | ERROR | A host hash-policy file is unreadable or malformed |
+| `jar.hash-denied` | ERROR | Candidate digest is on the denylist |
+| `jar.hash-not-allowed` | ERROR | Allowlist is non-empty and does not contain the candidate digest |
+| `jar.signature-unavailable` | ERROR | Signature required but no verifier is registered |
+| `jar.signature-invalid` | ERROR | Injected verifier rejected the candidate |
+| `jar.byte-limit` | ERROR | `maxBytes` exceeded |
+| `jar.entry-limit` | ERROR | `maxEntries` exceeded |
+| `jar.uncompressed-limit` | ERROR | `maxUncompressedBytes` exceeded |
+| `jar.compression-ratio` | ERROR | `maxCompressionRatio` exceeded |
+| `jar.name-limit` | ERROR | `maxEntryNameBytes` exceeded |
+| `jar.descriptor-limit` | ERROR | A descriptor byte bound exceeded |
+| `jar.dependency-limit` | ERROR | `maxDependencies` exceeded |
+| `jar.platform-unknown` | WARNING | Host platform is `UNKNOWN` |
+| `jar.api-version-minor-newer` | WARNING | Descriptor minor is newer within the same major |
+| `jar.version-older` | WARNING | Candidate version is older than the installed version |
+| `jar.name-differs-from-installed` | WARNING | Declared name differs from the installed plugin name |
+| `jar.dependencies-unchecked` | WARNING | Host did not supply an installed-plugin set |
+| `jar.soft-dependency-missing` | WARNING | A soft dependency is not known to the host |
+| `jar.other-platform-descriptor` | INFO | A parsed descriptor targets a different platform |
+| `jar.api-version-missing` | INFO | Descriptor has no API version |
+| `jar.api-version-unknown` | INFO | API version is not in a recognized numeric form |
+| `jar.installed-unknown` | INFO | Host did not supply an installed summary |
+| `jar.version-newer` | INFO | Candidate version is newer than the installed version |
+| `jar.version-same` | INFO | Candidate version equals the installed version |
+| `jar.version-unknown` | INFO | A version is not in a recognized comparable form |
+| `jar.descriptor-bom` | INFO | A descriptor began with a UTF-8 BOM |
+| `jar.hash-checked` | INFO | Hash policy was evaluated without a denial |
+| `jar.signature-not-required` | INFO | Signature policy is disabled |
+| `jar.signature-verified` | INFO | Injected verifier accepted the candidate |
+| `jar.findings-truncated` | INFO | `maxFindings` was reached and further findings were omitted |
 
 ### Console
 
