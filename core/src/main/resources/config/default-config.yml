@@ -115,6 +115,8 @@ deploy:
     require-descriptor: true   # hot-reloadable
     hash-allowlist-file: ""    # hot-reloadable; host-local path
     hash-denylist-file: ""     # hot-reloadable; host-local path
+    require-signature: false   # restart only; no built-in verifier
+    signature-verifier-id: ""  # restart only; host-registered verifier id
 
 console:
   # Disabling console capture removes console capabilities from the API.
