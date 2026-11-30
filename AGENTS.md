@@ -376,7 +376,7 @@ WP-5.1 JAR inspection and validation merged its normative contract in
 [PR #266](https://github.com/woxlo1/DeployMC/pull/266) at `a5472ef` with two Conventional Commits
 and its Java 8 `core.jar` implementation in
 [PR #267](https://github.com/woxlo1/DeployMC/pull/267) at `1f8a564` with seven Conventional Commits
-preserved by rebase merge; issue #72 closes with this final evidence PR. The validator reads ZIP
+preserved by rebase merge; issue #72 is closed. The validator reads ZIP
 central-directory metadata without extraction, checks `plugin.yml`, `paper-plugin.yml`, `bungee.yml`,
 and `velocity-plugin.json`, returns bounded deterministic `jar.*` findings, and requires a
 host-supplied verifier for signature checks. All six PART 35 hostile archive fixtures pass through
@@ -388,6 +388,24 @@ server, Bukkit mock, browser, E2E run, full integration suite, or in-game comman
 validator. Full configuration-bound wiring, hash-policy file parsing, and verifier budget remain
 open, and no malware detection is claimed. D-001 and D-002 are unchanged; Phase 5 targets `v0.6.0`,
 but no tag or GitHub Release is claimed while gates #127-#130 remain open.
+
+WP-5.2 deployment model and persistence merged its normative contract in
+[PR #269](https://github.com/woxlo1/DeployMC/pull/269) at `dda88f2` with two Conventional Commits
+and its Java 8 implementation in [PR #270](https://github.com/woxlo1/DeployMC/pull/270) at
+`63b9301` with five Conventional Commits preserved by rebase merge (`cf93ce8`, `9ec01f6`,
+`ae5507c`, `ea52908`, `63b9301`); issue #73 closes with this final evidence PR. `core.deploy` adds
+19 closed states and 29 transitions, immutable canonical JSON records with bounded fields and
+resolver-checked manifest paths, atomic record commits with fault injection, hashed idempotency
+storage, a single-active deployment lock, a pure startup recovery planner, and a host-controlled
+coordinator for idempotent begin, busy rejection, cancellation, approval, bounded rollback attempts,
+and persisted recovery-plan history. The PART 33.5 contract test now checks the product model
+against the normative data. Eight toolchains report `PASS`, Java XML reports 732 tests with
+0 failures, 0 errors, and 1 skipped, and all required PR checks and post-merge CI/CodeQL/Scorecard
+passed. Evidence is server-free: no staging, target writes, restart orchestration, plugin
+verification, rollback execution, REST/Web consumer, platform host, running server, Bukkit mock,
+browser, E2E run, full integration suite, or in-game command exercised the model. D-001 and D-002
+are unchanged; Phase 5 targets `v0.6.0`, but no tag or GitHub Release is claimed while gates
+#127-#130 remain open.
 
 PART 40.3 early risk-reduction spikes were merged in PR #210 at `a998f7e` under `docs/research/spikes/`,
 with a reproducible Windows replacement probe. The records distinguish observed output, source verification,
