@@ -3,8 +3,13 @@ package io.github.woxlo1.deploymc.core.contract;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.woxlo1.deploymc.core.deploy.DeploymentState;
+import io.github.woxlo1.deploymc.core.deploy.RecoveryPlan;
+import io.github.woxlo1.deploymc.core.deploy.Transition;
+import io.github.woxlo1.deploymc.core.deploy.TransitionTable;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -25,14 +30,11 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * PART 33.5 specification contract for the deployment state machine and startup recovery. No
- * deployment engine exists in this repository. These tests parse the normative transition data and
- * check the documented invariants; they claim neither implemented behavior nor platform support.
+ * PART 33.5 specification contract plus WP-5.2 product-model conformance. The normative data
+ * remains the authority; these tests do not claim staging, file replacement, restart execution,
+ * verification, rollback execution, REST/Web consumers, or platform support.
  */
 class DeploymentRecoveryContractTest {
-
-  private static final String NO_PRODUCT_IMPLEMENTATION =
-      "No product deployment engine exists; this is a SPEC/FIXTURE CONTRACT test only";
 
   private static final List<String> EXPECTED_STATES =
       Arrays.asList(
@@ -323,35 +325,81 @@ class DeploymentRecoveryContractTest {
   }
 
   @Test
-  void noProductDeploymentEngineExists() throws Exception {
-    List<Path> sources = mainSources();
-    assertFalse(sources.isEmpty(), "No main Java sources found");
-    for (Path source : sources) {
-      String name = source.getFileName().toString().toLowerCase(Locale.ROOT);
-      assertFalse(name.contains("deploymentengine"), source + " would be a product engine");
-      assertFalse(name.contains("deploymentstatemachine"), source + " would be a product engine");
-      assertFalse(name.contains("deploymentrecovery"), source + " would be a product engine");
-      assertFalse(name.contains("statemachine"), source + " would be a product engine");
-      String text = new String(Files.readAllBytes(source), StandardCharsets.UTF_8);
-      for (String token :
-          Arrays.asList(
-              "SAFE_STATE",
-              "ROLLING_BACK",
-              "APPLYING",
-              "deployments.invalid-state",
-              "target-writes-occurred")) {
-        assertFalse(text.contains(token), source + " contains " + token);
+  void productModelMatchesNormativeTransitionData() throws Exception {
+    Data data = normativeData();
+    assertEquals(EXPECTED_STATES, productStateNames());
+
+    Set<String> terminal = new HashSet<String>();
+    Set<String> writers = new HashSet<String>();
+    for (Map.Entry<String, Map<String, String>> entry : data.states.entrySet()) {
+      DeploymentState product = DeploymentState.parse(entry.getKey());
+      assertNotNull(product, "Missing product state " + entry.getKey());
+      assertEquals(entry.getValue().get("class"), product.stateClass(), entry.getKey());
+      assertEquals(
+          Boolean.parseBoolean(entry.getValue().get("terminal")),
+          product.terminal(),
+          entry.getKey());
+      assertEquals(
+          entry.getValue().get("target-writes"),
+          product.targetWrites().name().toLowerCase(Locale.ROOT),
+          entry.getKey());
+      if (product.terminal()) {
+        terminal.add(product.name());
+      }
+      if (product.targetWrites() == DeploymentState.TargetWrites.YES) {
+        writers.add(product.name());
       }
     }
-    assertTrue(sources.size() < 1000, "Source scan must stay bounded");
-    String status = normalized("docs/development/implementation-status.md");
-    assertTrue(
-        status.contains("Normative transition data and checks; no engine"),
-        NO_PRODUCT_IMPLEMENTATION);
-    assertTrue(
-        status.contains(
-            "Deployment validation, staging, state persistence, restart orchestration, verification, and rollback."),
-        NO_PRODUCT_IMPLEMENTATION);
+    assertEquals(TERMINAL_STATES, terminal);
+    assertEquals(new HashSet<String>(Arrays.asList("APPLYING", "ROLLING_BACK")), writers);
+    assertEquals(
+        "unknown", DeploymentState.SAFE_STATE.targetWrites().name().toLowerCase(Locale.ROOT));
+
+    assertEquals(29, TransitionTable.all().size());
+    Set<String> triples = new HashSet<String>();
+    for (Map<String, String> normative : data.transitions) {
+      DeploymentState from = DeploymentState.parse(normative.get("from"));
+      assertNotNull(from, "Missing product source state " + normative.get("from"));
+      Transition product = TransitionTable.find(from, normative.get("trigger"));
+      assertNotNull(product, "Missing product transition " + triple(normative));
+      assertEquals(normative.get("to"), product.to().name(), triple(normative));
+      assertEquals(normative.get("actor"), product.actor().wire(), triple(normative));
+      assertEquals(normative.get("guard"), product.guard(), triple(normative));
+      assertEquals("deployment.state", product.emits(), triple(normative));
+      triples.add(triple(normative));
+    }
+    assertEquals(29, triples.size(), "Product transition triples must be unique");
+
+    Set<String> plans = new HashSet<String>();
+    for (RecoveryPlan plan : RecoveryPlan.values()) {
+      assertNotNull(RecoveryPlan.parse(plan.name()));
+      plans.add(plan.name());
+    }
+    assertEquals(
+        new HashSet<String>(
+            Arrays.asList(
+                "KEEP",
+                "REPORT",
+                "FAIL",
+                "VERIFY_SNAPSHOTS",
+                "VERIFY_OPERATIONS",
+                "RESUME_FORWARD",
+                "RESUME_COUNTDOWN",
+                "VERIFY",
+                "ROLLBACK",
+                "RESUME_ROLLBACK",
+                "SAFE")),
+        plans);
+    assertNull(RecoveryPlan.parse("EXECUTE"));
+    assertTrue(mainSources().size() < 1000, "Source scan must stay bounded");
+  }
+
+  private static List<String> productStateNames() {
+    List<String> names = new ArrayList<String>();
+    for (DeploymentState state : DeploymentState.values()) {
+      names.add(state.name());
+    }
+    return names;
   }
 
   private static void assertTransition(
@@ -501,10 +549,6 @@ class DeploymentRecoveryContractTest {
 
   private static String value(String line, String prefix) {
     return line.substring(prefix.length()).trim();
-  }
-
-  private static String normalized(String relative) throws IOException {
-    return rootFile(relative).replace('\n', ' ').replaceAll("\\s+", " ");
   }
 
   private static String section(String text, String start, String end) {
