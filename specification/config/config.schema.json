@@ -530,6 +530,19 @@
               "default": "",
               "description": "Host-local file with denied SHA-256 hashes, one per line. A denied hash always wins over an allowed one.",
               "x-deploymc-hot-reload": true
+            },
+            "require-signature": {
+              "type": "boolean",
+              "default": false,
+              "description": "Require a host-supplied signature verifier before a JAR can be accepted. The core ships no key or verifier.",
+              "x-deploymc-hot-reload": false
+            },
+            "signature-verifier-id": {
+              "type": "string",
+              "maxLength": 128,
+              "default": "",
+              "description": "Host-registered verifier id used when require-signature is true. Empty fails closed.",
+              "x-deploymc-hot-reload": false
             }
           }
         }

@@ -84,12 +84,14 @@ successful report lists changed dotted paths and any paths that require a server
 
 Hot-reloadable settings include `language`, token TTL values, sandbox protected paths, deny
 patterns and size limits, snapshot retention, most deployment verification, rollback, approval and
-JAR-policy values, console buffer and command policy, audit rotation and retention, the API rate
-limit, roles, users, `default-role`, webhook policy, and telemetry.
+JAR-policy values other than the two signature keys, console buffer and command policy, audit
+rotation and retention, the API rate limit, roles, users, `default-role`, webhook policy, and
+telemetry.
 
 Restart-only settings include `config-version`, all `bind` values, `auth.mode`, every Cloudflare
 setting (team domain, audience, clock skew and JWKS cache/staleness limits), `sandbox.root`,
 `sandbox.follow-symlinks`, snapshot and staging directories, `deploy.restart.mode`,
+`deploy.jar-policy.require-signature`, `deploy.jar-policy.signature-verifier-id`,
 `console.enabled`, `audit.directory`, `limits.max-websocket-connections`, and every `observability`
 setting. The metrics endpoint is disabled by default; enabling it exposes only aggregate,
 low-cardinality metrics behind the normal authentication gate.

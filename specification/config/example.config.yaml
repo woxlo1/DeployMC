@@ -99,6 +99,9 @@ deploy:
     require-descriptor: true
     hash-allowlist-file: ""
     hash-denylist-file: ""
+    # No built-in verifier exists. Enabling this without a host verifier fails closed.
+    require-signature: false
+    signature-verifier-id: ""
 
 console:
   enabled: true
