@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2026-11-29 (Phase 0 WP-0.6/WP-0.2, Phase 1 WP-1.1-WP-1.9, Phase 2 WP-2.1-WP-2.5,
+Last updated: 2026-11-30 (Phase 0 WP-0.6/WP-0.2, Phase 1 WP-1.1-WP-1.9, Phase 2 WP-2.1-WP-2.5,
 all merged WP-2.6 specification and adapter stages; issues #47-#55 closed. PR #168 merged the
 file/validation contract at `8970728`, PR #169 merged its adapters at `08fe424`, PR #170 merged the
 snapshot-route contract at `bf82e26`, PR #171 merged its evidence at `88a6541`, and PR #172 merged
@@ -72,7 +72,12 @@ added accessibility and quality in [PR #258](https://github.com/woxlo1/DeployMC/
 rebase-merged at `272989e` with eight Conventional Commits preserved on `main`; its final evidence PR
 closed issue #69. WP-4.8 added deterministic Web embedding and size budgets in
 [PR #260](https://github.com/woxlo1/DeployMC/pull/260), rebase-merged at `aa906a2` with seven
-Conventional Commits preserved on `main`; this final evidence PR closes issue #70.
+Conventional Commits preserved on `main`; this final evidence PR closes issue #70. WP-4.9 merged its
+automation contract in [PR #262](https://github.com/woxlo1/DeployMC/pull/262) at `3ef916d`, its
+harness and Playwright suite in [PR #263](https://github.com/woxlo1/DeployMC/pull/263) at `c3ecaf9`,
+and its CI wiring and asset generator in
+[PR #264](https://github.com/woxlo1/DeployMC/pull/264) at `9e1e8e9`; this final evidence PR closes
+issue #71.
 
 This page states what exists in the repository and what does not. It is deliberately blunt:
 no feature is listed as working unless it was built and exercised. The [roadmap](../../ROADMAP.md)
@@ -784,6 +789,46 @@ deterministic local artifacts, not performance, support-tier, compatibility, or 
 D-001 and D-002 are unchanged. The master specification targets `v0.5.0` for Phase 4, but no tag or
 GitHub Release is claimed and release gates #127-#130 remain open. This final evidence PR records the
 consolidated evidence and closes issue #70.
+
+## WP-4.9 real Paper Web E2E and documentation assets (issue #71)
+
+WP-4.9 runs the packaged Web UI against a real Paper server with Playwright inside the existing,
+required Ubuntu `compat` CI job. The harness provisions a short-lived token from the host filesystem,
+starts Paper with the plugin in `plugins/DeployMC.jar`, seeds a sample outside the protected
+`DeployMC/**` tree, waits for the authenticated API, runs the suite, generates documentation assets,
+and stops the server. The token is passed only through `DEPLOYMC_E2E_TOKEN` in the Playwright child
+process; it is never stored in the context file, result JSON, logs, screenshots, or GIFs. Traces stay
+disabled because they would record the `Authorization` header. Four product surfaces that do not
+exist yet are declared `NOT IMPLEMENTED` skips rather than false passes.
+
+| Command or evidence | Result |
+|---|---|
+| Contract PR | [#262](https://github.com/woxlo1/DeployMC/pull/262) merged at `3ef916d` on `2026-11-29T06:51:21Z` |
+| Harness and suite PR | [#263](https://github.com/woxlo1/DeployMC/pull/263) merged at `c3ecaf9` on `2026-11-29T07:03:09Z` |
+| CI and asset PR | [#264](https://github.com/woxlo1/DeployMC/pull/264) rebase-merged at `9e1e8e9` on `2026-11-30T07:25:38Z`; eleven Conventional Commits remain individually on `main`: `0b9e27e`, `f475b30`, `5cbd65b`, `6635f47`, `adff1ba`, `024a7ad`, `1995521`, `563a35c`, `b6ef981`, `d8958b5`, `9e1e8e9` |
+| Final evidence PR | This PR carries `Closes #71` and owns the status-page updates |
+| `git fetch origin main` | Success; implementation base `c3ecaf9`, final evidence base `9e1e8e9`; `main` had not advanced before the implementation merge |
+| `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Exit 0 for all implementation commits; no output |
+| `node tools/build/verify-all.cjs` | `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, `compat`, and `e2e`; exit 0 on repeated runs |
+| `.\\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | `BUILD SUCCESSFUL`, exit 0 |
+| `git diff --check` | Exit 0, no output |
+| Additional offline checks | `python -m unittest discover -s tests/compat-matrix -p 'test_*.py'`: 21 tests OK; `node tests/e2e/scripts/check-manifest.mjs`: `10 scenarios, 4 declared skips, 11 routes, 14 assets; browser not run` |
+| PR required checks | All reported checks passed at `2026-11-30T07:25Z`, including Ubuntu `compat` job `141271649401` (2m20s), Windows `compat`, CodeQL, and all build/lint/spec/i18n jobs. Five earlier CI attempts exposed the sample-path check, anonymous fetch, and shutdown-ordering defects; each fix was rechecked before the green run `46239105583` |
+| E2E result | [`e2e-v1.json`](https://github.com/woxlo1/DeployMC/actions/runs/46239105583): `status: pass`, all 13 checks `true`, `playwrightExitCode: 0`, `assetExitCode: 0`; Paper `26.3` build `256`, SHA-256 `c86baf83b1fb0eb0d572f39484c242210896c6adf9cc9342d5c16c4de70c9bdc`, Java `25.0.5.1` |
+| Playwright result | `10 passed`, `4 skipped`; the skips are edit/save lint error, deploy JAR, rollback, and console filter, all `NOT IMPLEMENTED` |
+| Documentation assets | [`wp49-docs-assets`](https://github.com/woxlo1/DeployMC/actions/runs/46239105583/artifacts/15300653660), 1,536,722 bytes; 12 PNGs and 2 GIFs were downloaded and checked for format, 1280x800 dimensions, size, SHA-256, and six 250 ms GIF frames. See [`assets/README.md`](../../assets/README.md) |
+| Japanese pre-merge verification | [PR #264 verification](https://github.com/woxlo1/DeployMC/pull/264#issuecomment-7271718989) |
+| Japanese post-merge evidence | [PR #264 post-merge evidence](https://github.com/woxlo1/DeployMC/pull/264#issuecomment-7271811990) |
+| Post-merge CI at `9e1e8e9` | [46373632185](https://github.com/woxlo1/DeployMC/actions/runs/46373632185), `success`; both `compat` jobs passed |
+| Post-merge CodeQL at `9e1e8e9` | [46373632146](https://github.com/woxlo1/DeployMC/actions/runs/46373632146), `success` |
+| Post-merge Scorecard at `9e1e8e9` | [46373632176](https://github.com/woxlo1/DeployMC/actions/runs/46373632176), `success` |
+
+Local real-Paper E2E and browser capture remain `NOT RUN`; successful E2E evidence comes only from
+CI. Image visual review and OCR were not performed, so asset claims are structural and cryptographic.
+The `_e2e` structural check in `verify-all.cjs` never claims that a browser ran. No support tier,
+release, full integration suite, in-game command, or real Cloudflare environment is claimed. The
+`?state=loading|empty|error` preview contract is preserved, Japanese strings in the UI remain an
+AI-assisted draft, D-001 and D-002 are unchanged, and release gates #127-#130 remain open.
 
 ## PART 40.3 early risk-reduction spikes (issue #118)
 
@@ -1647,7 +1692,7 @@ The following are documented as intended behavior. They are **not** code.
 | RBAC and threat model | [Threat model](../../specification/security/threat-model.md), [RBAC contract](../../specification/security/rbac.md) | RBAC is implemented with no implicit admin equivalence; the threat model is finalized for v1 with server-free evidence only |
 | Configuration | [JSON Schema](../../specification/config/config.schema.json), [example](../../specification/config/example.config.yaml), [loader guide](../configuration.md) | Schema, example, tested `core` loader, Bukkit startup wiring, fail-closed observability adapter, and `/deploymc` commands |
 | Deployment state machine | [Formal state machine](../../specification/deployment/state-machine.md) | Normative transition data and checks; no engine |
-| Support matrix | [Support matrix](../compatibility/support-matrix.md) | Tier matrix empty; v1 smoke harness built, including conflict and thread-dump checks |
+| Support matrix | [Support matrix](../compatibility/support-matrix.md) | Tier matrix empty; v1 smoke harness and authenticated Playwright E2E run in CI, with no tier granted |
 | ADRs 0001-0014 | [ADR index](../adr/README.md) | Decision records |
 
 ## Not started
@@ -1677,9 +1722,9 @@ The following are documented as intended behavior. They are **not** code.
   console, audit, and the remaining screens are still placeholders. WP-4.2 adds reusable
   REST/WebSocket client and state modules; WP-4.3 uses the REST boundary, identity-scoped
   invalidation, and conflict notice for file data, and WP-4.4 uses its content boundary with fake
-  presence events, but no product event publisher feeds the WebSocket client, no real upgrade
-  endpoint established an authenticated socket, and the packaged UI has not been rendered in a
-  browser.
+  presence events, but no product event publisher feeds the WebSocket client and no real upgrade
+  endpoint established an authenticated socket. WP-4.9 now renders the covered routes in CI Chromium
+  against real Paper; no local browser, manual visual review, or OCR was performed.
 - Running-server, tunnel, or Web UI consumption of the WP-3.6 protections. The embedded transport
   enforces them in server-free tests; no browser, tunnel terminator, or reverse proxy exercised them.
 - CLI commands beyond the skeleton; Python SDK client; TypeScript and Java SDKs.
@@ -1695,6 +1740,7 @@ The following are documented as intended behavior. They are **not** code.
 
 | Path | State |
 |---|---|
+| `assets/` | CI-generated English/Japanese documentation screenshots and demo GIFs with a provenance, size, and hash manifest; no visual or OCR review |
 | `.github/` | Issue forms, PR template, CODEOWNERS, Dependabot config, labels TSV, seven workflows including scheduled sandbox fuzzing |
 | `api/` | `DeployMCService`, `ServerInfo`, `PlatformInfo`, `CapabilityState` value objects |
 | `core/` | Version and capability value objects, capability catalog, SPI interfaces and value types, validated configuration loader and migration manager, host-provisioned token authentication, canonical sandbox resolver with localized rejection catalogs, sandboxed file operations service with revisions, atomic commits, and a host-wired validation gate, bounded content validators, and a byte-preserving YAML scalar editor; fake adapter in test sources |
@@ -1704,15 +1750,15 @@ The following are documented as intended behavior. They are **not** code.
 | `plugin/` | Shadow aggregator with mandatory relocations, final-JAR verifier, CI size report, descriptor, adapter classes, message catalog, relocated Netty/SnakeYAML, and `deploymc-web/` assets |
 | `buildSrc/` | Java implementations of `PluginJarVerifierTask`, `PluginJarSizeTask`, and `PluginJarFixturesTask` for configuration-cache compatibility and reproducible fixtures |
 | `docs/research/` | Naming, competitive, license, Bukkit descriptor, transport spike, and SnakeYAML 2.7 evidence; no hands-on server tests |
-| `web/` | Hash-routed React 18 shell with sidebar/header/content/status layout, light/dark/system design tokens, shortcuts, catalog-key toasts, redacted error boundary, and localized states for all 11 inventory screens; checked-in generated REST/AsyncAPI client modules, bounded REST client, identity-scoped cache, conflict notice, and reconnecting WebSocket client; sandbox-relative file explorer with virtualized lazy tree, bounded search, multi-select, confirmed mutations, ETag conflicts, and cancelable uploads; 121 jsdom tests in 20 files and gzip/Brotli precompression; doctor and file explorer screens are API-connected, no browser has rendered them |
+| `web/` | Hash-routed React 18 shell with sidebar/header/content/status layout, light/dark/system design tokens, shortcuts, catalog-key toasts, redacted error boundary, and localized states for all 11 inventory screens; checked-in generated REST/AsyncAPI client modules, bounded REST client, identity-scoped cache, conflict notice, and reconnecting WebSocket client; sandbox-relative file explorer with virtualized lazy tree, bounded search, multi-select, confirmed mutations, ETag conflicts, and cancelable uploads; 121 jsdom tests in 20 files and gzip/Brotli precompression; doctor and file explorer screens are API-connected; WP-4.9 rendered covered routes in CI Chromium, with no local browser or manual visual review |
 | `cli/` | Buildable Rust workspace; no HTTP client |
 | `sdk/python/` | Buildable package skeleton; no API client |
 | `sdk/typescript/`, `sdk/java/` | Not created |
-| `tools/build/` | One-command local verification for all seven toolchains; Windows path workarounds |
+| `tools/build/` | One-command local verification for all eight toolchains, including a browser-free E2E structural check; Windows path workarounds |
 | `tools/i18n/` | Working checker and tests |
 | `tools/spec/` | Working specification linter and checker tests |
 | `specification/` | REST, WebSocket, error, config, audit, deployment, content-validation, security, and observability contracts; finalized v1 threat model |
-| `tests/` | Standalone ADR-0003 transport spike build, v1 compatibility harness with 15 offline tests, conflicting-library and wrong-platform fixture plugins, deterministic sandbox corpus generator with 2,736 reject and 29 allow payloads plus a versioned per-OS manifest, deterministic JWT vector generator with a localhost mock JWKS server, manifest-pinned hostile archive, YAML, and log corpus generators, PART 35 coverage map, and source-built versioned healthy plugin emitting 1.0.0/1.1.0 JARs |
+| `tests/` | Standalone ADR-0003 transport spike build, v1 compatibility harness with 15 offline tests, conflicting-library and wrong-platform fixture plugins, deterministic sandbox corpus generator with 2,736 reject and 29 allow payloads plus a versioned per-OS manifest, deterministic JWT vector generator with a localhost mock JWKS server, manifest-pinned hostile archive, YAML, and log corpus generators, PART 35 coverage map, source-built versioned healthy plugin emitting 1.0.0/1.1.0 JARs, and the real-Paper Playwright E2E suite with its deterministic documentation-asset generator |
 
 ## How to verify this page
 
@@ -1726,6 +1772,13 @@ For PART 36, the final evidence branch ran `node tools/build/verify-all.cjs` wit
 `java`, `cli`, `python`, `spec`, `i18n`, and `compat`; current Gradle JUnit XML reports 473 tests,
 0 failures, 0 errors, and 1 skipped symlink test. `git diff --check` produced no output and exited 0.
 PRs #203-#207 each have passing post-merge CI, CodeQL, and Scorecard runs on `main`.
+
+For WP-4.9, the final evidence branch ran `node tools/build/verify-all.cjs` with `PASS` for all eight
+toolchains, including the browser-free `e2e` structural check; `git diff --check` exited 0. Real
+Paper E2E was run only by CI at `46239105583`, with 10 tests passed, 4 explicit skips, and a passing
+`e2e-v1.json`; the downloaded assets were inspected structurally before being committed under
+`assets/`. PRs #262-#264 and this final evidence PR have passing required checks and post-merge CI,
+CodeQL, and Scorecard runs on `main`.
 
 ## Related documents
 
