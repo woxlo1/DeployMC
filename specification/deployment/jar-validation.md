@@ -1,8 +1,9 @@
 # JAR validation contract
 
-> Status: specification only (2026-11-30). This document defines the normative WP-5.1
-> contract. No Java implementation exists yet; implementation evidence is required before
-> any row below may be marked implemented.
+> Status: implemented in the Java 8 `core.jar` boundary (2026-11-30). PR #266 merged this
+> normative contract at `a5472ef`; PR #267 merged the implementation at `1f8a564`. Final
+> consolidated evidence is recorded in `docs/development/implementation-status.md` and
+> `docs/development/project-status.md`. This document remains normative for later consumers.
 >
 > Source: `docs/development/DeployMC_Complete_Master_Development_Specification.md`, WP-5.1
 > and Part 7.2. Target release: `v0.6.0` (a target, not a release claim).
@@ -386,6 +387,7 @@ The implementation PR MUST record exact commands and results for:
 - `node tools/build/verify-all.cjs`, `.\gradlew.bat spotlessCheck --console=plain
   --no-configuration-cache`, and `git diff --check` from the repository root.
 
-Until that evidence exists, this document is normative design only. No support tier, release,
-deployment engine, REST route, Web UI, running-server result, or malware-detection claim is made
-by this specification.
+The section 10 evidence was recorded by PRs #266 and #267 and is consolidated in the development
+status pages. The Java 8 validator, its localized findings, and the PART 35 hostile-archive tests
+are implemented, but no deployment engine, REST route, Web UI, running-server result, malware
+detection, support tier, release, or `v0.6.0` tag is claimed by this specification.
