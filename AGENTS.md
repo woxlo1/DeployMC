@@ -356,6 +356,22 @@ dependency or user-facing string was added, so i18n catalogs are unchanged; the
 `?state=loading|empty|error` preview contract is preserved. D-001 and D-002 are unchanged; Phase 4
 targets `v0.5.0`, but no release is claimed while gates #127-#130 remain open.
 
+WP-4.9 real Paper Web E2E and documentation assets merged its contract in
+[PR #262](https://github.com/woxlo1/DeployMC/pull/262) at `3ef916d`, its harness and Playwright suite
+in [PR #263](https://github.com/woxlo1/DeployMC/pull/263) at `c3ecaf9`, and its CI wiring and asset
+generator in [PR #264](https://github.com/woxlo1/DeployMC/pull/264) at `9e1e8e9` with eleven
+Conventional Commits preserved by rebase merge, with issue #71 closed by this final evidence PR.
+The required Ubuntu `compat` job starts a real Paper `26.3` server, passes a short-lived token only
+into the Playwright child environment, runs 10 authenticated UI tests, and records 4 `NOT IMPLEMENTED`
+skips. `e2e-v1.json` is `pass` with all 13 checks true and both Playwright and asset exit codes 0.
+The CI artifact contains 12 English/Japanese screenshots and 2 demo GIFs; all 14 were inspected for
+format, dimensions, bytes, SHA-256, and GIF frame timing before being committed under `assets/` with
+a manifest and linked from both READMEs. All eight toolchains, all PR checks, and post-merge
+CI/CodeQL/Scorecard passed. Local real-Paper E2E, browser capture, asset visual review, and OCR remain
+`NOT RUN`; successful E2E evidence is CI-only. No support tier, release, full integration suite,
+in-game command, or real Cloudflare environment is claimed. D-001 and D-002 are unchanged; Phase 4
+targets `v0.5.0`, but no release is claimed while gates #127-#130 remain open.
+
 PART 40.3 early risk-reduction spikes were merged in PR #210 at `a998f7e` under `docs/research/spikes/`,
 with a reproducible Windows replacement probe. The records distinguish observed output, source verification,
 and `NOT RUN` work; no support tier is claimed. Issue #118 closed at `2026-11-23T11:04:06Z`. PART 41

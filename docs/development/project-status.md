@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-11-29 (Phase 1 WP-1.4, both WP-1.5 stages, WP-1.6-WP-1.9, Phase 2 WP-2.1-WP-2.5,
+Last updated: 2026-11-30 (Phase 1 WP-1.4, both WP-1.5 stages, WP-1.6-WP-1.9, Phase 2 WP-2.1-WP-2.5,
 all merged WP-2.6 specification and adapter stages, and the merged snapshot REST adapter
 implementation). GitHub merge evidence below was verified against `main` through `267d690` after
 PR #215. All PART 35 fixtures are merged with local and post-merge evidence; issue #115 is complete.
@@ -42,8 +42,10 @@ diff UI implementation in PR #254 at `08284b5` with three Conventional Commits; 
 closed issue #67. WP-4.6 merged its UI localization implementation in PR #256 at `8325797` with four
 Conventional Commits; its final evidence PR closed issue #68. WP-4.7 merged accessibility and quality
 in PR #258 at `272989e` with eight Conventional Commits; its final evidence PR closed issue #69. WP-4.8
-merged Web embedding and size budgets in PR #260 at `aa906a2` with seven Conventional Commits; this
-final evidence PR closes issue #70.
+merged Web embedding and size budgets in PR #260 at `aa906a2` with seven Conventional Commits; its
+final evidence PR closed issue #70. WP-4.9 merged its automation contract in PR #262 at `3ef916d`,
+its harness and Playwright suite in PR #263 at `c3ecaf9`, and its CI wiring and asset generator in
+PR #264 at `9e1e8e9`; this final evidence PR closes issue #71.
 
 This is the session-level status page. For per-component facts use
 [implementation status](implementation-status.md); for intended design use the
@@ -110,7 +112,10 @@ under Part 39.3.
    closed the issue without claiming a release. WP-4.7 (issue #69, milestone `0.5.0`) merged
    accessibility and quality in PR #258 at `272989e`; its final evidence closed the issue without
    claiming a release. WP-4.8 (issue #70, milestone `0.5.0`) merged Web embedding and size budgets in
-   PR #260 at `aa906a2`; this final evidence closes the issue without claiming a release.
+   PR #260 at `aa906a2`; its final evidence closed the issue without claiming a release. WP-4.9
+   (issue #71, milestone `0.5.0`) merged the contract in PR #262 at `3ef916d`, the harness and suite
+   in PR #263 at `c3ecaf9`, and the CI wiring and asset generator in PR #264 at `9e1e8e9`; this final
+   evidence closes the issue without claiming a release.
    Issue #115 (PART 35 fixtures) is complete: stage 1 merged the
   coverage map and a source-built versioned healthy plugin in PR #174 at `bdcd64a`; PRs #175-#178
   added documentation evidence, broken-enable, broken-descriptor, and slow-enable fixtures through
@@ -1526,6 +1531,40 @@ thresholds for deterministic local artifacts, not performance, support-tier, com
 claims. D-001 and D-002 are unchanged, and no `v0.5.0` tag or GitHub Release is claimed while gates
 #127-#130 remain open. This final evidence PR records the consolidated evidence and closes issue #70.
 
+## WP-4.9 real Paper Web E2E and documentation assets (issue #71)
+
+WP-4.9 is complete. PR #262 merged the normative automation contract at `3ef916d`, PR #263 merged the
+real-Paper harness and Playwright suite at `c3ecaf9`, and PR #264 was rebase-merged at `9e1e8e9` on
+`2026-11-30T07:25:38Z` with eleven Conventional Commits preserved on `main`: `0b9e27e`, `f475b30`,
+`5cbd65b`, `6635f47`, `adff1ba`, `024a7ad`, `1995521`, `563a35c`, `b6ef981`, `d8958b5`, and
+`9e1e8e9`. The required Ubuntu `compat` job now starts a real Paper server, provisions a
+short-lived token only in the Playwright child environment, renders the authenticated Web UI in
+Chromium, checks API-backed behavior, generates documentation assets, and verifies clean shutdown.
+
+| Evidence | Result |
+|---|---|
+| Final evidence PR | This PR carries `Closes #71` and owns the status-page updates |
+| Local `git fetch origin main` | Success; implementation base `c3ecaf9`, final evidence base `9e1e8e9` |
+| Local `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Exit 0 for all implementation commits, with no output |
+| Local `node tools/build/verify-all.cjs` | `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, `compat`, and `e2e`; exit 0 on repeated runs |
+| Local `.\\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | `BUILD SUCCESSFUL`, exit 0 |
+| Local `git diff --check` | Success, no output |
+| Additional offline checks | `python -m unittest discover -s tests/compat-matrix -p 'test_*.py'`: 21 tests OK; `node tests/e2e/scripts/check-manifest.mjs`: 10 scenarios, 4 declared skips, 11 routes, 14 assets, browser not run |
+| PR required checks | All reported checks passed at `2026-11-30T07:25Z`; final run [46239105583](https://github.com/woxlo1/DeployMC/actions/runs/46239105583), including Ubuntu `compat` job `141271649401` (2m20s) and Windows `compat` |
+| E2E result | `status: pass`, all 13 checks `true`, `playwrightExitCode: 0`, `assetExitCode: 0`; 10 Playwright tests passed and 4 `NOT IMPLEMENTED` scenarios skipped |
+| Documentation assets | Artifact `wp49-docs-assets` id `15300653660`, 1,536,722 bytes; 12 PNGs and 2 GIFs inspected structurally and recorded in [`assets/README.md`](../../assets/README.md); linked from both READMEs with no support-tier or release claim |
+| Japanese pre-merge verification | [PR #264 verification](https://github.com/woxlo1/DeployMC/pull/264#issuecomment-7271718989) |
+| Japanese post-merge evidence | [PR #264 post-merge evidence](https://github.com/woxlo1/DeployMC/pull/264#issuecomment-7271811990) |
+| Post-merge CI at `9e1e8e9` | [46373632185](https://github.com/woxlo1/DeployMC/actions/runs/46373632185), `success`; both `compat` jobs passed |
+| Post-merge CodeQL at `9e1e8e9` | [46373632146](https://github.com/woxlo1/DeployMC/actions/runs/46373632146), `success` |
+| Post-merge Scorecard at `9e1e8e9` | [46373632176](https://github.com/woxlo1/DeployMC/actions/runs/46373632176), `success` |
+
+Local real-Paper E2E and browser capture were `NOT RUN`; the passing E2E evidence is CI-only. Image
+visual review and OCR were not performed, so asset claims are structural and cryptographic. The
+four skipped scenarios remain unimplemented product surfaces. No support tier, release, full
+integration suite, in-game command, or real Cloudflare environment is claimed. D-001 and D-002 are
+unchanged, and release gates #127-#130 remain open.
+
 ## PART 40.3 early risk-reduction spikes (issue #118)
 
 PR #210 recorded the seven spiked areas from PART 40.3: transport, Windows JAR replacement,
@@ -1845,8 +1884,11 @@ three Conventional Commits, and its final evidence PR closed the issue. WP-4.6 (
 of the UI, is complete; PR #256 rebase-merged localization at `8325797` with four Conventional Commits.
 WP-4.7 (issue #69), Accessibility and quality, is complete; PR #258 rebase-merged the work at
 `272989e` with eight Conventional Commits, and manual screen-reader rows remain `NOT RUN`. WP-4.8
-(issue #70), Embedding and size budget, is complete with this final evidence PR; PR #260 rebase-merged
-the work at `aa906a2` with seven Conventional Commits, and budgets are regression thresholds only.
+(issue #70), Embedding and size budget, is complete; PR #260 rebase-merged the work at `aa906a2` with
+seven Conventional Commits, and budgets are regression thresholds only. WP-4.9 (issue #71), real
+Paper Web E2E and documentation assets, is complete with this final evidence PR; PR #264 rebase-merged
+eleven Conventional Commits at `9e1e8e9`, CI ran 10 passing Playwright tests with 4 explicit skips,
+and the inspected assets are linked from both READMEs. No support tier or release is claimed.
 Owner decision D-002 remains open, so no real Cloudflare Access verification or plan-specific guide
 claim is made until the owner decides.
 Work on later items may be

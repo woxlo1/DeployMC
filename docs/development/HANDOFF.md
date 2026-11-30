@@ -1,11 +1,30 @@
 # Handoff
 
-Last updated: 2026-11-29. Read [AGENTS.md](../../AGENTS.md) first, then this file and
+Last updated: 2026-11-30. Read [AGENTS.md](../../AGENTS.md) first, then this file and
 [project status](project-status.md).
 
 ## What was just done
 
-- Issue #70 WP-4.8 Embedding and size budget is complete with this final evidence PR. PR #260
+- Issue #71 WP-4.9 real Paper Web E2E and documentation assets is complete with this final evidence
+  PR. PR #262 merged the contract at `3ef916d`, PR #263 merged the harness and Playwright suite at
+  `c3ecaf9`, and PR #264 rebase-merged at `9e1e8e9` on `2026-11-30T07:25:38Z`, preserving eleven
+  Conventional Commits (`0b9e27e`, `f475b30`, `5cbd65b`, `6635f47`, `adff1ba`, `024a7ad`, `1995521`,
+  `563a35c`, `b6ef981`, `d8958b5`, `9e1e8e9`). The required Ubuntu `compat` CI job starts Paper
+  `26.3` build `256`, passes a short-lived token only through `DEPLOYMC_E2E_TOKEN` to Chromium, runs
+  10 passing authenticated UI tests, and records 4 `NOT IMPLEMENTED` skips. `e2e-v1.json` is `pass`
+  with all 13 checks true, `playwrightExitCode: 0`, and `assetExitCode: 0`. The CI artifact
+  `wp49-docs-assets` contains 12 PNGs and 2 GIFs; all 14 were checked for format, 1280x800 size,
+  bytes, SHA-256, and six 250 ms GIF frames, then committed under `assets/` with a manifest. Both
+  READMEs link them with explicit structural-inspection and no-tier wording. Local checks passed:
+  `git fetch origin main`, commitlint exit 0, `node tools/build/verify-all.cjs` with all eight
+  toolchains `PASS`, `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache`
+  BUILD SUCCESSFUL, `git diff --check` exit 0, 21 compatibility-harness tests OK, and the E2E
+  structural check. All PR checks and post-merge CI `46373632185`, CodeQL `46373632146`, and
+  Scorecard `46373632176` passed. Local real-Paper E2E and browser capture remain `NOT RUN`; visual
+  review and OCR of the assets were not performed. No support tier, release, full integration suite,
+  in-game command, or real Cloudflare environment is claimed. D-001 and D-002 are unchanged, and no
+  `v0.5.0` tag or release is claimed while gates #127-#130 remain open.
+- Issue #70 WP-4.8 Embedding and size budget is complete with its final evidence PR. PR #260
   rebase-merged seven Conventional Commits at `aa906a2` on `2026-11-29T06:07:40Z`, preserving
   `4207183`, `d968c94`, `6cef3db`, `12f6748`, `f036f1c`, `4c69c94`, and `aa906a2` on `main`. Root Gradle
   installs pinned pnpm dependencies, builds and verifies `web/dist`, and embeds it in a reproducible
