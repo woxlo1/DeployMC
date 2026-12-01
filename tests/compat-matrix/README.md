@@ -77,6 +77,33 @@ Add `--skip-assets` to run only the functional Playwright suite without document
 generation. The suite and generator must both exit zero and the server must shut down cleanly for
 the harness to report `pass`.
 
+## Staging command
+
+`staging` exercises the real `core.staging` boundary while a real Paper server holds a versioned
+fixture JAR. A server-free probe calls `StagingManager` from the installed probe distribution; it
+never writes the active target. The probe first confirms that a loaded target with only direct
+replace advertised is refused with `deployments.application-unsupported`, then stages the 1.1.0
+replacement using the declared update-folder capability. The harness places the staged bytes in
+`plugins/update/`, shuts the server down cleanly, restarts it, and verifies that the fixture logs
+`version=1.1.0` and that the active JAR digest equals the staged upload. `.part` leftovers are
+checked after both phases.
+
+```powershell
+.\gradlew.bat :tests:fixtures:plugins:deploymc-test-a:build `
+  :tests:staging-probe:installDist --console=plain
+python tests/compat-matrix/harness.py staging `
+  --entry paper-26.3 `
+  --java 'path\to\jdk-25\bin\java.exe' `
+  --probe-home tests/staging-probe/build/install/deploymc-staging-probe `
+  --result tests/compat-matrix/results/staging-v1-local.json
+```
+
+The result uses `deploymc-staging-probe-v1` for the probe section and `staging-v1` for the suite.
+`inPlaceWriteOpen` records whether the OS allowed a write-only open of the loaded JAR; it is an
+observation, not a success criterion. The harness does not implement a DeployMC restart command:
+the update-folder copy and restart are performed by the harness itself, so `restart-observed` is
+harness evidence only.
+
 Render a generated evidence section from one or more result files:
 
 ```powershell
@@ -91,10 +118,11 @@ fails without writing when the section is stale.
 ## CI
 
 The `Compatibility (ubuntu-latest)` and `Compatibility (windows-latest)` jobs in
-`.github/workflows/ci.yml` build both plugin JARs, run the offline unit tests, and run the pinned
-Paper smoke entry. Paper downloads are cached by a key derived from the entry and runner OS; the
-harness also re-hashes cached files. Logs and JSON results are uploaded as artifacts even when the
-run fails.
+`.github/workflows/ci.yml` build the plugin JARs, the versioned fixture JARs, and the staging probe
+distribution; run the offline unit tests; run the pinned Paper smoke entry; and run the loaded-JAR
+staging check on both operating systems. Paper downloads are cached by a key derived from the entry
+and runner OS; the harness also re-hashes cached files. Logs and JSON results are uploaded as
+artifacts even when the run fails.
 
 ## Scope and limits
 

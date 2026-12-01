@@ -111,6 +111,51 @@ DEFAULT_CONFLICT_JAR = (
     / "deploymc-test-conflicting-libs-1.0.0.jar"
 )
 DEFAULT_E2E_DIR = REPO_ROOT / "tests" / "e2e"
+DEFAULT_STAGING_FIXTURE = (
+    REPO_ROOT
+    / "tests"
+    / "fixtures"
+    / "plugins"
+    / "deploymc-test-a"
+    / "build"
+    / "libs"
+    / "deploymc-test-a-1.0.0.jar"
+)
+DEFAULT_STAGING_REPLACEMENT = (
+    REPO_ROOT
+    / "tests"
+    / "fixtures"
+    / "plugins"
+    / "deploymc-test-a"
+    / "build"
+    / "libs"
+    / "deploymc-test-a-1.1.0.jar"
+)
+STAGING_SCHEMA = "deploymc-staging-probe-v1"
+STAGING_TARGET = "plugins/deploymc-test-a.jar"
+STAGING_DATA_FOLDER = "plugins/DeployMCTestA"
+STAGING_DEPLOYMENT_ID = "wp53-runtime"
+STAGING_UPDATE_JAR = "deploymc-test-a.jar"
+STAGING_PROBE_MAIN = "io.github.woxlo1.deploymc.tests.staging.StagingProbe"
+STAGING_ACTIVE_VERSION = "1.0.0"
+STAGING_REPLACEMENT_VERSION = "1.1.0"
+REQUIRED_STAGING_CHECKS = (
+    "checksumVerified",
+    "serverDownloadedFromOfficialApi",
+    "initialVersionObserved",
+    "probePassed",
+    "directReplaceRefused",
+    "updateFolderStrategySelected",
+    "activeUnchangedBeforeApply",
+    "stagedDigestMatchesUpload",
+    "noPartFilesAfterProbe",
+    "cleanShutdownBeforeRestart",
+    "updateFolderCopyPlaced",
+    "replacementVersionObserved",
+    "appliedDigestMatchesStaged",
+    "noPartFilesAfterRestart",
+    "cleanShutdownAfterApply",
+)
 
 UrlOpen = Callable[..., Any]
 
@@ -412,6 +457,145 @@ def prepare_sandbox(
         "threadDumpBefore": logs / "thread-dump-before-disable.txt",
         "threadDumpAfter": logs / "thread-dump-after-disable.txt",
     }
+
+
+def prepare_staging_sandbox(
+    work_dir: Path, server_jar: Path, fixture_jar: Path, minecraft_port: int
+) -> Dict[str, Any]:
+    """Create an isolated real-server sandbox that loads one versioned fixture JAR."""
+    if not fixture_jar.is_file():
+        raise HarnessError("staging fixture JAR is missing: " + str(fixture_jar))
+    work_dir.mkdir(parents=True, exist_ok=True)
+    root = Path(tempfile.mkdtemp(prefix="staging-", dir=str(work_dir)))
+    plugins = root / "plugins"
+    update_dir = plugins / "update"
+    logs = root / "logs"
+    for directory in (plugins, update_dir, logs):
+        directory.mkdir(parents=True, exist_ok=True)
+
+    shutil.copyfile(str(server_jar), str(root / "server.jar"))
+    target = plugins / STAGING_UPDATE_JAR
+    shutil.copyfile(str(fixture_jar), str(target))
+    write_server_properties(root / "server.properties", minecraft_port)
+    (root / "eula.txt").write_text(
+        "# CI test sandbox only; this is not a production recommendation.\neula=true\n",
+        encoding="utf-8",
+    )
+    return {
+        "root": root,
+        "plugins": plugins,
+        "updateDir": update_dir,
+        "target": target,
+        "stagingRoot": plugins / ".deploymc" / "staging",
+        "logs": logs,
+        "minecraftPort": minecraft_port,
+        "serverLog": logs / "server.log",
+        "probeStdout": logs / "staging-probe.out",
+        "probeStderr": logs / "staging-probe.err",
+        "probeResult": logs / "staging-probe.json",
+    }
+
+
+def version_observed_pattern(version: str) -> str:
+    return re.escape("deploymc-test-a enabled; version=" + version)
+
+
+def staging_probe_arguments(
+    sandbox_root: Path,
+    staging_root: Path,
+    upload: Path,
+    declared_sha256: str,
+    result: Path,
+    target: str = STAGING_TARGET,
+    data_folder: str = STAGING_DATA_FOLDER,
+    deployment_id: str = STAGING_DEPLOYMENT_ID,
+) -> List[str]:
+    """Build the probe argument vector without any shell interpolation."""
+    if not HEX64.fullmatch(declared_sha256):
+        raise HarnessError("declared staging digest must be a lowercase SHA-256")
+    return [
+        "--sandbox-root",
+        str(sandbox_root),
+        "--staging-root",
+        str(staging_root),
+        "--target",
+        target,
+        "--data-folder",
+        data_folder,
+        "--upload",
+        str(upload),
+        "--declared-sha256",
+        declared_sha256,
+        "--deployment-id",
+        deployment_id,
+        "--result",
+        str(result),
+    ]
+
+
+def staging_probe_command(
+    java: str, probe_home: Path, arguments: List[str]
+) -> List[str]:
+    """Build a cross-platform probe command that runs from the installed distribution."""
+    if not (probe_home / "lib").is_dir():
+        raise HarnessError("staging probe distribution is missing: " + str(probe_home))
+    return [java, "-cp", "lib/*", STAGING_PROBE_MAIN] + list(arguments)
+
+
+def find_part_files(root: Path) -> List[str]:
+    """Return sandbox-relative `.part` leftovers under a staging root, sorted."""
+    if not root.is_dir():
+        return []
+    return sorted(
+        path.relative_to(root).as_posix()
+        for path in root.rglob("*")
+        if path.is_file() and path.name.endswith(".part")
+    )
+
+
+def load_staging_probe_result(path: Path) -> Dict[str, Any]:
+    if not path.is_file():
+        raise HarnessError("staging probe did not write a result file: " + str(path))
+    try:
+        result = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise HarnessError("staging probe result is unreadable: " + str(error))
+    if not isinstance(result, dict) or result.get("schema") != STAGING_SCHEMA:
+        raise HarnessError("staging probe result does not use schema " + STAGING_SCHEMA)
+    if not isinstance(result.get("passed"), bool):
+        raise HarnessError("staging probe result has no boolean passed field")
+    return result
+
+
+def run_staging_probe(
+    java: str,
+    probe_home: Path,
+    arguments: List[str],
+    stdout_path: Path,
+    stderr_path: Path,
+    timeout_seconds: int = 180,
+) -> None:
+    command = staging_probe_command(java, probe_home, arguments)
+    try:
+        completed = subprocess.run(
+            command,
+            cwd=str(probe_home),
+            capture_output=True,
+            text=True,
+            timeout=timeout_seconds,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        raise HarnessError("could not run the staging probe: " + str(error))
+    stdout_path.write_text(completed.stdout, encoding="utf-8")
+    stderr_path.write_text(completed.stderr, encoding="utf-8")
+    if completed.returncode != 0:
+        tail = (completed.stderr or completed.stdout).strip().splitlines()[-5:]
+        raise HarnessError(
+            "staging probe exited with code {}: {}".format(
+                completed.returncode, " | ".join(tail)
+            )
+        )
 
 
 def find_free_port(exclude: Tuple[int, ...] = ()) -> int:
@@ -955,6 +1139,181 @@ def run_e2e(args: argparse.Namespace) -> int:
     return 0 if result["status"] == "pass" else 1
 
 
+def run_staging(args: argparse.Namespace) -> int:
+    """Prove the real staging boundary against a loaded JAR, then apply through Paper's update folder."""
+    entry = get_entry(args.entry, args.entries)
+    build = resolve_build(entry)
+    server_jar, cached = download_server(build, args.cache_dir)
+    for label, path in (
+        ("staging fixture", args.fixture_jar),
+        ("staging replacement", args.replacement_jar),
+    ):
+        if not path.is_file():
+            raise HarnessError("{} JAR is missing: {}".format(label, path))
+    minecraft_port = find_free_port()
+    sandbox = prepare_staging_sandbox(
+        args.work_dir, server_jar, args.fixture_jar, minecraft_port
+    )
+    upload_sha256 = sha256_file(args.replacement_jar)
+    java_info = java_runtime(args.java)
+    checks: Dict[str, Any] = {name: False for name in REQUIRED_STAGING_CHECKS}
+    checks["checksumVerified"] = True
+    checks["serverDownloadedFromOfficialApi"] = True
+    result: Dict[str, Any] = {
+        "suite": "staging-v1",
+        "entry": args.entry,
+        "status": "fail",
+        "platform": platform.system().lower(),
+        "server": {
+            "project": entry["project"],
+            "minecraftVersion": entry["minecraftVersion"],
+            "build": build["id"],
+            "channel": build["channel"],
+            "sha256": build["sha256"],
+            "url": build["url"],
+            "cacheUsed": cached,
+        },
+        "fixture": {
+            "target": STAGING_TARGET,
+            "loadedVersion": STAGING_ACTIVE_VERSION,
+            "replacementVersion": STAGING_REPLACEMENT_VERSION,
+            "implementation": "fixture plugin JAR loaded by a real Paper server",
+        },
+        "runtime": {
+            "javaVendor": java_info["vendor"],
+            "javaVersion": java_info["version"],
+            "os": platform.platform(),
+            "pythonVersion": platform.python_version(),
+            "deployMcCommit": os.environ.get("GITHUB_SHA", "local"),
+            "runUrl": run_url(),
+        },
+        "checks": checks,
+        "artifacts": {
+            "serverLog": str(sandbox["serverLog"]),
+            "probeStdout": str(sandbox["probeStdout"]),
+            "probeStderr": str(sandbox["probeStderr"]),
+            "probeResult": str(sandbox["probeResult"]),
+            "sandbox": str(sandbox["root"]),
+        },
+        "startedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    process = None
+    stdin = None
+    restarted = False
+    try:
+        process, stdin = start_server(args.java, sandbox)
+        wait_for_done(sandbox["serverLog"], process, args.timeout)
+        wait_for_log(
+            sandbox["serverLog"],
+            process,
+            version_observed_pattern(STAGING_ACTIVE_VERSION),
+            args.timeout,
+        )
+        checks["initialVersionObserved"] = True
+
+        arguments = staging_probe_arguments(
+            sandbox["root"],
+            sandbox["stagingRoot"],
+            args.replacement_jar,
+            upload_sha256,
+            sandbox["probeResult"],
+        )
+        run_staging_probe(
+            args.java,
+            args.probe_home,
+            arguments,
+            sandbox["probeStdout"],
+            sandbox["probeStderr"],
+        )
+        probe = load_staging_probe_result(sandbox["probeResult"])
+        result["probe"] = probe
+        result["inPlaceWriteOpen"] = probe.get("inPlaceWriteOpen")
+        checks["probePassed"] = probe.get("passed") is True
+        checks["directReplaceRefused"] = probe.get("directReplaceRefused") is True
+        checks["updateFolderStrategySelected"] = probe.get("strategy") == "UPDATE_FOLDER"
+        checks["activeUnchangedBeforeApply"] = probe.get("activeUnchanged") is True
+        checks["stagedDigestMatchesUpload"] = (
+            probe.get("uploadSha256") == upload_sha256
+            and probe.get("stagedSha256") == upload_sha256
+        )
+        checks["noPartFilesAfterProbe"] = not find_part_files(sandbox["stagingRoot"])
+
+        staged_relative = probe.get("stagedRelative")
+        if (
+            not isinstance(staged_relative, str)
+            or not staged_relative.startswith("deployments/")
+            or ".." in staged_relative.split("/")
+        ):
+            raise HarnessError("staging probe reported an unsafe artifact path")
+        staged_path = sandbox["stagingRoot"] / Path(staged_relative)
+        if not staged_path.is_file() or sha256_file(staged_path) != upload_sha256:
+            raise HarnessError("staged artifact is missing or does not match the upload")
+        update_target = sandbox["updateDir"] / STAGING_UPDATE_JAR
+        shutil.copyfile(str(staged_path), str(update_target))
+        checks["updateFolderCopyPlaced"] = (
+            update_target.is_file() and sha256_file(update_target) == upload_sha256
+        )
+
+        checks["cleanShutdownBeforeRestart"] = stop_server(
+            process, stdin, args.shutdown_timeout
+        )
+        process = None
+        stdin = None
+        if not checks["cleanShutdownBeforeRestart"]:
+            raise HarnessError("the loaded server did not shut down cleanly before restart")
+
+        process, stdin = start_server(args.java, sandbox)
+        restarted = True
+        wait_for_done(sandbox["serverLog"], process, args.restart_timeout)
+        wait_for_log(
+            sandbox["serverLog"],
+            process,
+            version_observed_pattern(STAGING_REPLACEMENT_VERSION),
+            args.restart_timeout,
+        )
+        checks["replacementVersionObserved"] = True
+        active_sha256 = sha256_file(sandbox["target"])
+        result["activeSha256AfterRestart"] = active_sha256
+        checks["appliedDigestMatchesStaged"] = active_sha256 == upload_sha256
+        checks["noPartFilesAfterRestart"] = not find_part_files(sandbox["stagingRoot"])
+        result["updateFolderAfterRestart"] = sorted(
+            path.name for path in sandbox["updateDir"].glob("*") if path.is_file()
+        )
+
+        result["status"] = (
+            "pass"
+            if all(
+                checks.get(name) is True
+                for name in REQUIRED_STAGING_CHECKS
+                if name != "cleanShutdownAfterApply"
+            )
+            else "fail"
+        )
+    except Exception as error:  # noqa: BLE001 - every failure is recorded and fails the run
+        result["error"] = str(error)
+    finally:
+        if process is not None:
+            checks["cleanShutdownAfterApply"] = restarted and stop_server(
+                process, stdin, args.shutdown_timeout
+            )
+        result["status"] = (
+            "pass"
+            if result.get("status") == "pass"
+            and checks.get("cleanShutdownAfterApply") is True
+            else "fail"
+        )
+        result["finishedAt"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        args.result.parent.mkdir(parents=True, exist_ok=True)
+        args.result.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+
+    print(
+        "staging suite {}: {} (result {})".format(
+            result["platform"], result["status"], args.result
+        )
+    )
+    return 0 if result["status"] == "pass" else 1
+
+
 def run_entry(args: argparse.Namespace) -> int:
     entry = get_entry(args.entry, args.entries)
     build = resolve_build(entry)
@@ -1211,6 +1570,24 @@ def build_parser() -> argparse.ArgumentParser:
     e2e.add_argument("--suite-timeout", type=int, default=900)
     e2e.add_argument("--skip-assets", action="store_true")
 
+    staging = commands.add_parser(
+        "staging", help="run the real loaded-JAR staging probe and update-folder apply check"
+    )
+    staging.add_argument("--entry", default="paper-26.3")
+    staging.add_argument("--entries", type=Path, default=DEFAULT_ENTRIES)
+    staging.add_argument("--probe-home", type=Path, required=True)
+    staging.add_argument("--fixture-jar", type=Path, default=DEFAULT_STAGING_FIXTURE)
+    staging.add_argument("--replacement-jar", type=Path, default=DEFAULT_STAGING_REPLACEMENT)
+    staging.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
+    staging.add_argument("--work-dir", type=Path, default=DEFAULT_WORK)
+    staging.add_argument(
+        "--result", type=Path, default=HERE / "results" / "staging-v1.json"
+    )
+    staging.add_argument("--java", default="java")
+    staging.add_argument("--timeout", type=int, default=300)
+    staging.add_argument("--restart-timeout", type=int, default=300)
+    staging.add_argument("--shutdown-timeout", type=int, default=30)
+
     render = commands.add_parser("render", help="render the generated smoke matrix section")
     render.add_argument("results", type=Path, nargs="+")
     render.add_argument("--matrix", type=Path, default=REPO_ROOT / "docs" / "compatibility" / "support-matrix.md")
@@ -1229,6 +1606,8 @@ def main(argv: Optional[list] = None) -> int:
             return run_entry(args)
         if args.command == "e2e":
             return run_e2e(args)
+        if args.command == "staging":
+            return run_staging(args)
         if args.command == "render":
             return render_matrix(args)
     except HarnessError as error:
