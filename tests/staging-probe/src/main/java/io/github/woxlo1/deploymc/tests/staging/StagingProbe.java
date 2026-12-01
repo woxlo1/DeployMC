@@ -21,6 +21,7 @@ import java.io.PrintStream;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.Instant;
@@ -75,11 +76,13 @@ public final class StagingProbe {
     boolean passed = Boolean.TRUE.equals(resultImpl.get("passed"));
     out.println("staging probe: " + (passed ? "pass" : "fail") + " (" + options.result() + ")");
     if (!passed) {
+      String message = (String) resultImpl.get("probeErrorMessage");
       err.println(
           "staging probe: "
               + String.valueOf(resultImpl.get("probeErrorCode"))
               + " "
-              + String.valueOf(resultImpl.get("probeErrorClass")));
+              + String.valueOf(resultImpl.get("probeErrorClass"))
+              + (message == null ? "" : " " + message));
     }
     return passed ? 0 : 1;
   }
@@ -96,6 +99,7 @@ public final class StagingProbe {
 
     boolean passed = true;
     try {
+      resultImpl.put("uploadExists", Boolean.valueOf(Files.isRegularFile(options.upload())));
       byte[] upload = Files.readAllBytes(options.upload());
       String uploadSha256 = DeploymentHash.sha256Hex(upload);
       resultImpl.put("uploadSha256", uploadSha256);
@@ -111,6 +115,7 @@ public final class StagingProbe {
       }
 
       Path targetPath = target.absolutePath();
+      resultImpl.put("targetExists", Boolean.valueOf(Files.isRegularFile(targetPath)));
       String activeBefore = sha256(targetPath);
       resultImpl.put("activeBeforeSha256", activeBefore);
 
@@ -209,6 +214,10 @@ public final class StagingProbe {
     } catch (IOException failure) {
       resultImpl.put("probeErrorClass", failure.getClass().getName());
       resultImpl.put("probeErrorCode", "io");
+      resultImpl.put("probeErrorMessage", failure.getMessage());
+      if (failure instanceof NoSuchFileException) {
+        resultImpl.put("probeErrorFile", ((NoSuchFileException) failure).getFile());
+      }
       passed = false;
     } catch (SandboxRejectionException failure) {
       resultImpl.put("probeErrorClass", failure.getClass().getName());
