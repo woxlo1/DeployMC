@@ -103,10 +103,23 @@ test("a changed bound is rejected", () => {
   assert.ok(checkStaging(data).some((error) => error.includes("limits.maxArtifactBytes")));
 });
 
-test("a runtime platform claim is rejected", () => {
+test("an unrecorded runtime platform claim is rejected", () => {
   const data = clone(fixture());
   data.platforms[0]["runtime-evidence"] = "PASS";
-  assert.ok(checkStaging(data).some((error) => error.includes("runtime-evidence must be NOT_RUN")));
+  assert.ok(
+    checkStaging(data).some((error) => error.includes("recorded CI evidence object")),
+  );
+});
+
+test("partial runtime evidence is rejected", () => {
+  const data = clone(fixture());
+  data.platforms[0]["runtime-evidence"] = { status: "PASS" };
+  const errors = checkStaging(data);
+  assert.ok(errors.some((error) => error.includes("runtime-evidence.ci-run")));
+  assert.ok(errors.some((error) => error.includes("runtime-evidence.merged-commit")));
+  assert.ok(errors.some((error) => error.includes("runtime-evidence.operating-systems")));
+  assert.ok(errors.some((error) => error.includes("runtime-evidence.server-build")));
+  assert.ok(errors.some((error) => error.includes("runtime-evidence.observed-at")));
 });
 
 test("a platform that permits direct replacement while loaded is rejected", () => {

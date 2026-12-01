@@ -162,7 +162,15 @@ platforms:
   - id: PAPER
     update-folder: SOURCE_DOCUMENTED
     direct-replace-loaded: FORBIDDEN
-    runtime-evidence: NOT_RUN
+    runtime-evidence:
+      status: PASS
+      ci-run: "46593641442"
+      merged-commit: "124e37273e1b4f18f8ba05c38abc648fed0f66c7"
+      operating-systems:
+        - ubuntu-latest
+        - windows-latest
+      server-build: "paper-26.3-256"
+      observed-at: "2026-12-01T06:48:14Z"
   - id: FOLIA
     update-folder: UNVERIFIED
     direct-replace-loaded: FORBIDDEN
