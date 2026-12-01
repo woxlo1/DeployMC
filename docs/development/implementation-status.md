@@ -916,6 +916,52 @@ consumer, platform host, running server, Bukkit mock, browser, E2E run, full int
 in-game command exercised the model. No support tier, release, or `v0.6.0` tag is claimed, and
 D-001 and D-002 are unchanged.
 
+## WP-5.3 staging and application strategy (issue #74)
+
+WP-5.3 adds the Java 8 `core.staging` boundary and records real loaded-JAR runtime evidence on
+Paper. Staging resolves a host-supplied request through `SandboxResolver`, verifies the full upload
+digest before writing a bounded artifact into a private staging root, atomically commits a canonical
+manifest, revalidates the created `.part` before use, and never writes the active target. Application
+is a closed four-strategy decision table: `UPDATE_FOLDER`, `RESTART_TIME_SWAP`, `DIRECT_UNLOADED`
+only for an authoritatively unloaded target, and `REFUSE`. Data folders are resolved separately and
+never touched implicitly.
+
+| Command or evidence | Result |
+|---|---|
+| Contract PR | [#272](https://github.com/woxlo1/DeployMC/pull/272) rebase-merged at `602d2b2` on `2026-11-30T11:10:11Z`; two Conventional Commits remain on `main` |
+| Implementation PR | [#273](https://github.com/woxlo1/DeployMC/pull/273) rebase-merged at `efd6ab9` on `2026-11-30T22:13:37Z`; five Conventional Commits remain individually on `main` |
+| Runtime-harness PR | [#280](https://github.com/woxlo1/DeployMC/pull/280) rebase-merged at `124e372` on `2026-12-01T06:50:56Z`; five Conventional Commits remain individually on `main` (`5d64814`, `2292311`, `33ff6d1`, `7b290be`, `124e372`) |
+| Final evidence PR | This PR carries `Closes #74` and owns the status-page updates |
+| `git fetch origin main` | Success; each implementation branch was current at push, and the final evidence branch was created from `124e372` |
+| `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Exit 0; commit bodies were wrapped to the 120-character limit before push |
+| `node tools/build/verify-all.cjs` | Exit 0; `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, `compat`, and `e2e` |
+| `.\\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | `BUILD SUCCESSFUL` |
+| `git diff --check` | Exit 0, no output |
+| Java test totals | 758 tests, 0 failures, 0 errors across the Java modules; 21 `core.staging` tests and 5 staging-probe tests pass |
+| Offline harness tests | `python -m unittest discover -s tests/compat-matrix -p 'test_*.py'` - 27 tests, `OK` |
+| Initial CI failure and fix | Both OS runs first failed with `NoSuchFileException`; the probe ran from its installed distribution while the upload path was relative to the repository. The harness now canonicalizes every probe path and the probe records missing input paths and `IOException` details. No check was weakened; the rerun passed on both OS |
+| Real loaded-JAR evidence | [CI 46593641442](https://github.com/woxlo1/DeployMC/actions/runs/46593641442) at `124e372`, `ubuntu-latest` and `windows-latest`, Paper 26.3 build 256, `2026-12-01T06:48:14Z`; both `staging-v1` results were `status=pass` with all 15 checks `true` |
+| Contract PR checks | 18/18 required and 21/21 listed checks passed; no failed or pending required check |
+| Implementation PR checks | 18/18 required and 21/21 listed checks passed; no failed or pending required check |
+| Runtime-harness PR checks | 20/20 listed checks passed after the path fix; no failed or pending required check |
+| Japanese pre-merge verification | [PR #272](https://github.com/woxlo1/DeployMC/pull/272#issuecomment-7276630441); [PR #273](https://github.com/woxlo1/DeployMC/pull/273#issuecomment-7293541307); [PR #280](https://github.com/woxlo1/DeployMC/pull/280#issuecomment-7303258618) |
+| Japanese post-merge evidence | [PR #272](https://github.com/woxlo1/DeployMC/pull/272#issuecomment-7276757234); [PR #273](https://github.com/woxlo1/DeployMC/pull/273#issuecomment-7293822391); [PR #280](https://github.com/woxlo1/DeployMC/pull/280#issuecomment-7303449576) |
+| Post-merge CI at `602d2b2` / `efd6ab9` / `124e372` | [46406777764](https://github.com/woxlo1/DeployMC/actions/runs/46406777764) / [46524923000](https://github.com/woxlo1/DeployMC/actions/runs/46524923000) / [46593641442](https://github.com/woxlo1/DeployMC/actions/runs/46593641442), all `success` |
+| Post-merge CodeQL at `602d2b2` / `efd6ab9` / `124e372` | [46406777569](https://github.com/woxlo1/DeployMC/actions/runs/46406777569) / [46524922774](https://github.com/woxlo1/DeployMC/actions/runs/46524922774) / [46593641479](https://github.com/woxlo1/DeployMC/actions/runs/46593641479), all `success` |
+| Post-merge Scorecard at `602d2b2` / `efd6ab9` / `124e372` | [46406777791](https://github.com/woxlo1/DeployMC/actions/runs/46406777791) / [46524922859](https://github.com/woxlo1/DeployMC/actions/runs/46524922859) / [46593641603](https://github.com/woxlo1/DeployMC/actions/runs/46593641603), all `success` |
+
+The loaded plugin logged `version=1.0.0` before staging. The real `core.staging` boundary refused a
+loaded target advertised as direct-replace-only with `deployments.application-unsupported`, selected
+`UPDATE_FOLDER` when the harness declared that capability, and preserved the active digest
+`sha256:bd4f60e69505505b1a18916623285d491d3e2048027ec5c89b93cf1a3823eb17`. The harness, not a
+DeployMC product path, copied the staged 1.1.0 bytes into `plugins/update/`, cleanly restarted Paper,
+observed `version=1.1.0`, confirmed the active digest matched the staged upload, and found no `.part`
+leftovers before or after the restart. `inPlaceWriteOpen=allowed` on both OS is a sharing
+observation, not a direct-replace claim. No product host apply path, restart command, REST route,
+Web UI, CLI command, or in-game command consumed the staging boundary. Folia and all other platform
+rows remain `NOT RUN`. No support tier, release, or `v0.6.0` tag is claimed, and D-001 and D-002 are
+unchanged.
+
 ## PART 40.3 early risk-reduction spikes (issue #118)
 
 The seven spikes required by PART 40.3 are recorded in
@@ -1779,6 +1825,7 @@ The following are documented as intended behavior. They are **not** code.
 | Configuration | [JSON Schema](../../specification/config/config.schema.json), [example](../../specification/config/example.config.yaml), [loader guide](../configuration.md) | Schema, example, tested `core` loader, Bukkit startup wiring, fail-closed observability adapter, and `/deploymc` commands |
 | Deployment state machine | [Formal state machine](../../specification/deployment/state-machine.md) | Normative transition data and checks; no engine |
 | JAR validation | [JAR validation contract](../../specification/deployment/jar-validation.md) | Java 8 `core.jar` validator, safe ZIP reader, four descriptor profiles, bounded localized findings, and host-supplied signature verification; no deployment, REST, Web, or running-server consumer |
+| Staging and application | [Staging contract](../../specification/deployment/staging.md), [JAR replacement matrix](../compatibility/jar-replacement.md) | Java 8 `core.staging` boundary and Paper loaded-JAR CI harness evidence; no product host apply path, restart command, REST/Web consumer, or other-platform runtime evidence |
 | Support matrix | [Support matrix](../compatibility/support-matrix.md) | Tier matrix empty; v1 smoke harness and authenticated Playwright E2E run in CI, with no tier granted |
 | ADRs 0001-0014 | [ADR index](../adr/README.md) | Decision records |
 
@@ -1797,11 +1844,11 @@ The following are documented as intended behavior. They are **not** code.
   no UI or command consumes them.
 - Running-server use of the REST validation endpoint and `ValidationGate`; the registry, gate, and
   HTTP route exist, but no running server uses them.
-- Deployment staging, restart orchestration, plugin verification, rollback execution, and
-  REST/Web/running-server consumption of validation results. The WP-5.1 `core.jar` validator is
-  implemented, and WP-5.2 now supplies canonical record persistence, hashed idempotency, a
-  single-active lock, cancellation, approval, and a pure recovery planner, but no product path
-  executes a deployment engine.
+- Restart orchestration, plugin verification, rollback execution, and REST/Web/running-server
+  consumption of validation results. The WP-5.1 `core.jar` validator is implemented, WP-5.2 supplies
+  canonical record persistence, hashed idempotency, a single-active lock, cancellation, approval,
+  and a pure recovery planner, and WP-5.3 supplies the `core.staging` boundary with Paper CI
+  evidence, but no product path executes a deployment engine or applies a staged artifact.
 - Console capture, ring buffer, filtering, and command dispatch through an adapter.
 - Real-server execution of in-game `/deploymc` commands; the WP-1.8 smoke uses the HTTP API and a fixture disable command, not the product command surface.
 - Native review of the Japanese command and authentication catalogs.
@@ -1833,7 +1880,7 @@ The following are documented as intended behavior. They are **not** code.
 | `assets/` | CI-generated English/Japanese documentation screenshots and demo GIFs with a provenance, size, and hash manifest; no visual or OCR review |
 | `.github/` | Issue forms, PR template, CODEOWNERS, Dependabot config, labels TSV, seven workflows including scheduled sandbox fuzzing |
 | `api/` | `DeployMCService`, `ServerInfo`, `PlatformInfo`, `CapabilityState` value objects |
-| `core/` | Version and capability value objects, capability catalog, SPI interfaces and value types, validated configuration loader and migration manager, host-provisioned token authentication, canonical sandbox resolver with localized rejection catalogs, sandboxed file operations service with revisions, atomic commits, and a host-wired validation gate, bounded content validators, a byte-preserving YAML scalar editor, and the bounded JAR descriptor validator with host-supplied signature verification; fake adapter in test sources |
+| `core/` | Version and capability value objects, capability catalog, SPI interfaces and value types, validated configuration loader and migration manager, host-provisioned token authentication, canonical sandbox resolver with localized rejection catalogs, sandboxed file operations service with revisions, atomic commits, and a host-wired validation gate, bounded content validators, a byte-preserving YAML scalar editor, the bounded JAR descriptor validator with host-supplied signature verification, the canonical deployment record model and coordinator, and the bounded `core.staging` boundary; fake adapter in test sources |
 | `transport/` | `HttpBindConfig`, internal transport interfaces, limits/config, policy, logging, Netty HTTP/WebSocket server with 11 integration tests, classpath-only static asset handler with 12 tests, authentication/health gate with 4 tests, bounded effective-peer/Origin/rate/lockout web protections, and localized 401 responses |
 | `platform/bukkit/` | Compile-only Bukkit adapter, generated descriptor, catalog-backed startup, token-aware startup and console token creation, and server-free tests |
 | `platform/standalone/` | Build placeholder with configuration value object |
@@ -1848,7 +1895,7 @@ The following are documented as intended behavior. They are **not** code.
 | `tools/i18n/` | Working checker and tests |
 | `tools/spec/` | Working specification linter and checker tests |
 | `specification/` | REST, WebSocket, error, config, audit, deployment, JAR validation, content-validation, security, and observability contracts; finalized v1 threat model |
-| `tests/` | Standalone ADR-0003 transport spike build, v1 compatibility harness with 15 offline tests, conflicting-library and wrong-platform fixture plugins, deterministic sandbox corpus generator with 2,736 reject and 29 allow payloads plus a versioned per-OS manifest, deterministic JWT vector generator with a localhost mock JWKS server, manifest-pinned hostile archive, YAML, and log corpus generators, PART 35 coverage map, source-built versioned healthy plugin emitting 1.0.0/1.1.0 JARs, and the real-Paper Playwright E2E suite with its deterministic documentation-asset generator |
+| `tests/` | Standalone ADR-0003 transport spike build, v1 compatibility harness with 27 offline tests and a real loaded-JAR staging subcommand, the installed Java 8 staging probe, conflicting-library and wrong-platform fixture plugins, deterministic sandbox corpus generator with 2,736 reject and 29 allow payloads plus a versioned per-OS manifest, deterministic JWT vector generator with a localhost mock JWKS server, manifest-pinned hostile archive, YAML, and log corpus generators, PART 35 coverage map, source-built versioned healthy plugin emitting 1.0.0/1.1.0 JARs, and the real-Paper Playwright E2E suite with its deterministic documentation-asset generator |
 
 ## How to verify this page
 

@@ -1,9 +1,10 @@
 # Project Status
 
-Last updated: 2026-11-30 (Phase 1 WP-1.4, both WP-1.5 stages, WP-1.6-WP-1.9, Phase 2 WP-2.1-WP-2.5,
-all merged WP-2.6 specification and adapter stages, and the merged snapshot REST adapter
-implementation). GitHub merge evidence below was verified against `main` through `267d690` after
-PR #215. All PART 35 fixtures are merged with local and post-merge evidence; issue #115 is complete.
+Last updated: 2026-12-01 (Phase 1 WP-1.4, both WP-1.5 stages, WP-1.6-WP-1.9, Phase 2 WP-2.1-WP-2.5,
+all merged WP-2.6 specification and adapter stages, the merged snapshot REST adapter implementation,
+and WP-5.3 staging with real Paper runtime evidence). GitHub merge evidence below was verified
+against `main` through `124e372`; PR #215 remains recorded below. All PART 35 fixtures are merged
+with local and post-merge evidence; issue #115 is complete.
 All PART 33 algorithm regression suites are merged; issue #116 is complete. All PART 36 observability
 baseline stages are merged with local and post-merge evidence; issue #117 closed at `83b9107`.
 PART 40.3 early risk-reduction spikes merged in PR #210 at `a998f7e`; issue #118 closed at
@@ -48,7 +49,10 @@ its harness and Playwright suite in PR #263 at `c3ecaf9`, and its CI wiring and 
 PR #264 at `9e1e8e9`; its final evidence PR closed issue #71. WP-5.1 merged its JAR validation
 contract in PR #266 at `a5472ef` and its Java 8 core in PR #267 at `1f8a564`; its final evidence PR
 closed issue #72. WP-5.2 merged its deployment contract in PR #269 at `dda88f2` and its Java 8
-`core.deploy` implementation in PR #270 at `63b9301`; this final evidence PR closes issue #73.
+`core.deploy` implementation in PR #270 at `63b9301`; its final evidence closed issue #73. WP-5.3
+(issue #74, milestone `0.6.0`) merged the contract in PR #272 at `602d2b2`, the Java 8 staging
+boundary in PR #273 at `efd6ab9`, and the Paper loaded-JAR runtime harness in PR #280 at
+`124e372`; this final evidence PR closes issue #74 without claiming a release.
 
 This is the session-level status page. For per-component facts use
 [implementation status](implementation-status.md); for intended design use the
@@ -122,7 +126,10 @@ under Part 39.3.
    merged the contract in PR #266 at `a5472ef` and the Java 8 validator in PR #267 at `1f8a564`;
    its final evidence closed the issue without claiming a release. WP-5.2 (issue #73, milestone
    `0.6.0`) merged the contract in PR #269 at `dda88f2` and the Java 8 deployment model in PR #270
-   at `63b9301`; this final evidence closes the issue without claiming a release.
+   at `63b9301`; its final evidence closed the issue without claiming a release. WP-5.3 (issue #74,
+   milestone `0.6.0`) merged the contract in PR #272 at `602d2b2`, the `core.staging` boundary in PR
+   #273 at `efd6ab9`, and the loaded-JAR runtime harness in PR #280 at `124e372`; this final evidence
+   closes the issue without claiming a release.
    Issue #115 (PART 35 fixtures) is complete: stage 1 merged the
   coverage map and a source-built versioned healthy plugin in PR #174 at `bdcd64a`; PRs #175-#178
   added documentation evidence, broken-enable, broken-descriptor, and slow-enable fixtures through
@@ -1637,6 +1644,47 @@ both the targeted rerun and the full verification passed. No staging, target wri
 orchestration, plugin verification, rollback execution, REST/Web consumer, platform host, running
 server, Bukkit mock, browser, E2E run, full integration suite, or in-game command exercised the
 model. Support tier, release, and a `v0.6.0` tag are not claimed; D-001 and D-002 are unchanged.
+
+## WP-5.3 staging and application strategy (issue #74)
+
+WP-5.3 is complete as a bounded Java 8 staging core with a real loaded-JAR runtime check on Paper.
+PR #272 merged the normative contract at `602d2b2` on `2026-11-30T11:10:11Z` with two Conventional
+Commits. PR #273 rebase-merged the `core.staging` implementation at `efd6ab9` on
+`2026-11-30T22:13:37Z` with five Conventional Commits. PR #280 rebase-merged the runtime harness at
+`124e372` on `2026-12-01T06:50:56Z` with five Conventional Commits (`5d64814`, `2292311`,
+`33ff6d1`, `7b290be`, `124e372`).
+
+| Evidence | Result |
+|---|---|
+| Final evidence PR | This PR carries `Closes #74` and owns the status-page updates |
+| Local `git fetch origin main` | Success; the final evidence branch was created from `124e372`, and each earlier branch was current at push |
+| Local `npx --yes @commitlint/cli --config commitlint.config.cjs --from origin/main --to HEAD` | Exit 0 after over-long commit bodies were wrapped |
+| Local `node tools/build/verify-all.cjs` | Exit 0; `PASS` for `web`, `java`, `cli`, `python`, `spec`, `i18n`, `compat`, and `e2e` |
+| Local `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` | `BUILD SUCCESSFUL` |
+| Local `git diff --check` | Success, no output |
+| Java tests | 758 tests, 0 failures, 0 errors across the Java modules; 21 staging tests and 5 staging-probe tests pass |
+| Offline harness tests | 27 tests, `OK` |
+| Contract, implementation, and harness PR checks | 18/18 required and 21/21 listed for #272 and #273; 20/20 listed for #280 after the path fix; no failed or pending required check at merge |
+| Japanese pre-merge verification | [PR #272](https://github.com/woxlo1/DeployMC/pull/272#issuecomment-7276630441); [PR #273](https://github.com/woxlo1/DeployMC/pull/273#issuecomment-7293541307); [PR #280](https://github.com/woxlo1/DeployMC/pull/280#issuecomment-7303258618) |
+| Japanese post-merge evidence | [PR #272](https://github.com/woxlo1/DeployMC/pull/272#issuecomment-7276757234); [PR #273](https://github.com/woxlo1/DeployMC/pull/273#issuecomment-7293822391); [PR #280](https://github.com/woxlo1/DeployMC/pull/280#issuecomment-7303449576) |
+| Post-merge CI at `602d2b2` / `efd6ab9` / `124e372` | [46406777764](https://github.com/woxlo1/DeployMC/actions/runs/46406777764) / [46524923000](https://github.com/woxlo1/DeployMC/actions/runs/46524923000) / [46593641442](https://github.com/woxlo1/DeployMC/actions/runs/46593641442), all `success` |
+| Post-merge CodeQL at `602d2b2` / `efd6ab9` / `124e372` | [46406777569](https://github.com/woxlo1/DeployMC/actions/runs/46406777569) / [46524922774](https://github.com/woxlo1/DeployMC/actions/runs/46524922774) / [46593641479](https://github.com/woxlo1/DeployMC/actions/runs/46593641479), all `success` |
+| Post-merge Scorecard at `602d2b2` / `efd6ab9` / `124e372` | [46406777791](https://github.com/woxlo1/DeployMC/actions/runs/46406777791) / [46524922859](https://github.com/woxlo1/DeployMC/actions/runs/46524922859) / [46593641603](https://github.com/woxlo1/DeployMC/actions/runs/46593641603), all `success` |
+| Loaded-JAR runtime evidence | [CI 46593641442](https://github.com/woxlo1/DeployMC/actions/runs/46593641442) at `124e372`, Ubuntu and Windows, Paper 26.3 build 256, `2026-12-01T06:48:14Z`; both `staging-v1` results `pass` with 15/15 checks `true` |
+
+The first harness CI run failed on both runners because the installed probe resolved a repository-
+relative upload path against its own working directory. The harness now canonicalizes all probe
+paths, and the probe records missing input paths and `IOException` details. The rerun passed on both
+operating systems without weakening any check. The loaded fixture logged `version=1.0.0`, the real
+`core.staging` boundary refused direct replacement for a loaded target with
+`deployments.application-unsupported` and selected `UPDATE_FOLDER` with the declared capability,
+and the active digest stayed
+`sha256:bd4f60e69505505b1a18916623285d491d3e2048027ec5c89b93cf1a3823eb17`. The harness copied the
+staged 1.1.0 bytes into `plugins/update/`, restarted Paper, observed `version=1.1.0`, confirmed the
+digest match, and found no `.part` leftovers. The copy and restart are harness evidence only; no
+product host apply path, restart command, REST/Web consumer, CLI, or in-game command consumed them.
+Folia and all other platform rows remain `NOT RUN`. Support tier, release, and a `v0.6.0` tag are not
+claimed; D-001 and D-002 are unchanged.
 
 ## PART 40.3 early risk-reduction spikes (issue #118)
 
