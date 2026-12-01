@@ -1,8 +1,9 @@
 # JAR replacement behavior matrix
 
-> **Status (2026-11-30): normative evidence matrix; all runtime rows are `NOT RUN`.** This document
-> records what may be claimed about replacing a loaded plugin JAR. It is not a support tier and does
-> not change the empty matrix in [`support-matrix.md`](support-matrix.md). The normative contract is
+> **Status (2026-12-01): normative evidence matrix; Paper has real loaded-JAR CI evidence on Ubuntu
+> and Windows, and all other runtime rows remain `NOT RUN`.** This document records what may be
+> claimed about replacing a loaded plugin JAR. It is not a support tier and does not change the empty
+> matrix in [`support-matrix.md`](support-matrix.md). The normative contract is
 > [`specification/deployment/staging.md`](../../specification/deployment/staging.md).
 
 ## Design constraints
@@ -32,7 +33,7 @@ Local file-sharing evidence is in
 
 | Platform | Update folder | Direct replace while loaded | Runtime evidence | Allowed v1 strategy |
 |---|---|---|---|---|
-| Paper | `SOURCE_DOCUMENTED` | `FORBIDDEN` | `NOT RUN` | `UPDATE_FOLDER` only after host capability confirmation; otherwise `RESTART_TIME_SWAP` or `REFUSE` |
+| Paper | `SOURCE_DOCUMENTED` | `FORBIDDEN` | `PASS` — [CI 46593641442](https://github.com/woxlo1/DeployMC/actions/runs/46593641442) at `124e372`, Ubuntu + Windows, Paper 26.3 build 256, `2026-12-01` | `UPDATE_FOLDER` only after host capability confirmation; otherwise `RESTART_TIME_SWAP` or `REFUSE` |
 | Folia | `UNVERIFIED` | `FORBIDDEN` | `NOT RUN` | `RESTART_TIME_SWAP` or `REFUSE` until runtime evidence exists |
 | Spigot | `UNVERIFIED` | `FORBIDDEN` | `NOT RUN` | `RESTART_TIME_SWAP` or `REFUSE` until runtime evidence exists |
 | CraftBukkit | `UNVERIFIED` | `FORBIDDEN` | `NOT RUN` | `RESTART_TIME_SWAP` or `REFUSE` until runtime evidence exists |
@@ -40,6 +41,25 @@ Local file-sharing evidence is in
 | Waterfall | `UNVERIFIED` | `FORBIDDEN` | `NOT RUN` | `RESTART_TIME_SWAP` or `REFUSE` until runtime evidence exists |
 | Velocity | `UNVERIFIED` | `FORBIDDEN` | `NOT RUN` | `RESTART_TIME_SWAP` or `REFUSE` until runtime evidence exists |
 | Standalone | `HOST_CONTROLLED` | `FORBIDDEN` | `NOT RUN` | Host-controlled restart-time swap or `REFUSE` |
+
+### Paper runtime evidence
+
+The runtime harness ran at merged commit `124e37273e1b4f18f8ba05c38abc648fed0f66c7` in
+[CI run 46593641442](https://github.com/woxlo1/DeployMC/actions/runs/46593641442) on
+`ubuntu-latest` and `windows-latest` at `2026-12-01T06:48:14Z`, using Paper 26.3 build 256. Both
+`staging-v1` results were `status=pass` with all 15 checks `true`. The loaded fixture plugin logged
+`version=1.0.0`; the real `core.staging` boundary refused the direct-replace-only observation with
+`deployments.application-unsupported`, selected `UPDATE_FOLDER` when the update-folder capability was
+declared, and left the active JAR digest unchanged at
+`sha256:bd4f60e69505505b1a18916623285d491d3e2048027ec5c89b93cf1a3823eb17`. The harness placed the
+staged 1.1.0 bytes in `plugins/update/`, shut Paper down cleanly, restarted it, observed
+`version=1.1.0`, confirmed the active digest matched the staged upload, and found no `.part`
+leftovers before or after the restart. `inPlaceWriteOpen=allowed` on both operating systems is an
+OS sharing observation only; it does not make direct replacement a supported strategy.
+
+The update-folder copy and restart were performed by the harness. They are not a DeployMC restart
+command, host apply path, REST route, Web action, CLI command, or in-game command. Folia and all
+other platform rows remain `NOT RUN`.
 
 ## Required CI evidence
 
