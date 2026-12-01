@@ -17,7 +17,7 @@ repositories {
 
 dependencies {
     compileOnly(libs.spigot.api)
-    implementation("io.netty:netty-all:4.1.100.Final")
+    implementation("io.netty:netty-all:4.2.21.Final")
 }
 
 val generatedResources = layout.buildDirectory.dir("generated-resources/conflicting-plugin")
