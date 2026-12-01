@@ -505,6 +505,10 @@ class StagingHarnessTest(unittest.TestCase):
         self.assertIn("--data-folder", arguments)
         self.assertIn(harness.STAGING_DATA_FOLDER, arguments)
         self.assertEqual(arguments[arguments.index("--declared-sha256") + 1], digest)
+        values = {arguments[index]: arguments[index + 1] for index in range(0, len(arguments), 2)}
+        for flag in ("--sandbox-root", "--staging-root", "--upload", "--result"):
+            self.assertTrue(Path(values[flag]).is_absolute(), flag)
+        self.assertEqual(Path(values["--upload"]), Path("upload.jar").resolve())
         with self.assertRaises(harness.HarnessError):
             harness.staging_probe_arguments(
                 Path("server"), Path("staging"), Path("upload.jar"), "BAD", Path("result.json")
