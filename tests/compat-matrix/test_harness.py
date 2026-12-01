@@ -471,5 +471,111 @@ class HarnessTest(unittest.TestCase):
         self.assertIn(harness.END_MARKER, section)
 
 
+class StagingHarnessTest(unittest.TestCase):
+    def test_prepare_staging_sandbox_loads_one_fixture_jar(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            server_jar = root / "server.jar"
+            fixture_jar = root / "deploymc-test-a-1.0.0.jar"
+            server_jar.write_bytes(b"server")
+            fixture_jar.write_bytes(b"fixture-1.0.0")
+
+            sandbox = harness.prepare_staging_sandbox(
+                root / "work", server_jar, fixture_jar, 40123
+            )
+
+            self.assertEqual((sandbox["root"] / "server.jar").read_bytes(), b"server")
+            self.assertEqual(sandbox["target"].read_bytes(), b"fixture-1.0.0")
+            self.assertTrue(sandbox["updateDir"].is_dir())
+            self.assertFalse(sandbox["stagingRoot"].exists())
+            self.assertIn("server-port=40123", (sandbox["root"] / "server.properties").read_text(encoding="utf-8"))
+            self.assertIn("eula=true", (sandbox["root"] / "eula.txt").read_text(encoding="utf-8"))
+            with self.assertRaises(harness.HarnessError):
+                harness.prepare_staging_sandbox(
+                    root / "work", server_jar, root / "missing.jar", 40124
+                )
+
+    def test_staging_probe_arguments_and_command_are_closed(self) -> None:
+        digest = "a" * 64
+        arguments = harness.staging_probe_arguments(
+            Path("server"), Path("staging"), Path("upload.jar"), digest, Path("result.json")
+        )
+
+        self.assertEqual(arguments[0], "--sandbox-root")
+        self.assertIn("--data-folder", arguments)
+        self.assertIn(harness.STAGING_DATA_FOLDER, arguments)
+        self.assertEqual(arguments[arguments.index("--declared-sha256") + 1], digest)
+        with self.assertRaises(harness.HarnessError):
+            harness.staging_probe_arguments(
+                Path("server"), Path("staging"), Path("upload.jar"), "BAD", Path("result.json")
+            )
+
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            (home / "lib").mkdir()
+            command = harness.staging_probe_command("java", home, arguments)
+
+            self.assertEqual(command[:4], ["java", "-cp", "lib/*", harness.STAGING_PROBE_MAIN])
+            self.assertEqual(command[4:], arguments)
+        with self.assertRaises(harness.HarnessError):
+            harness.staging_probe_command("java", Path(directory), arguments)
+
+    def test_find_part_files_only_reports_staging_parts(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "deployments" / "wp53-runtime").mkdir(parents=True)
+            (root / "deployments" / "wp53-runtime" / "leftover.part").write_bytes(b"x")
+            (root / "deployments" / "wp53-runtime" / "artifact.jar").write_bytes(b"y")
+
+            self.assertEqual(
+                harness.find_part_files(root),
+                ["deployments/wp53-runtime/leftover.part"],
+            )
+            self.assertEqual(harness.find_part_files(root / "absent"), [])
+
+    def test_load_staging_probe_result_validates_schema(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "probe.json"
+            path.write_text(json.dumps({"schema": harness.STAGING_SCHEMA, "passed": True}), encoding="utf-8")
+            self.assertTrue(harness.load_staging_probe_result(path)["passed"])
+
+            path.write_text(json.dumps({"schema": "other", "passed": True}), encoding="utf-8")
+            with self.assertRaises(harness.HarnessError):
+                harness.load_staging_probe_result(path)
+            path.unlink()
+            with self.assertRaises(harness.HarnessError):
+                harness.load_staging_probe_result(path)
+
+    def test_version_observed_pattern_matches_only_the_fixture_signal(self) -> None:
+        pattern = re.compile(harness.version_observed_pattern("1.1.0"))
+
+        self.assertIsNotNone(
+            pattern.search("[DeployMCTestA] deploymc-test-a enabled; version=1.1.0; config=x")
+        )
+        self.assertIsNone(pattern.search("deploymc-test-a enabled; version=1.0.0"))
+
+    def test_staging_parser_requires_a_probe_distribution(self) -> None:
+        parser = harness.build_parser()
+
+        args = parser.parse_args(
+            [
+                "staging",
+                "--probe-home",
+                "probe",
+                "--fixture-jar",
+                "one.jar",
+                "--replacement-jar",
+                "two.jar",
+            ]
+        )
+
+        self.assertEqual(args.command, "staging")
+        self.assertEqual(args.probe_home, Path("probe"))
+        self.assertEqual(args.fixture_jar, Path("one.jar"))
+        self.assertEqual(args.result.name, "staging-v1.json")
+        with self.assertRaises(SystemExit):
+            parser.parse_args(["staging"])
+
+
 if __name__ == "__main__":
     unittest.main()
