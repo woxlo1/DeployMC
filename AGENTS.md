@@ -407,6 +407,28 @@ browser, E2E run, full integration suite, or in-game command exercised the model
 are unchanged; Phase 5 targets `v0.6.0`, but no tag or GitHub Release is claimed while gates
 #127-#130 remain open.
 
+WP-5.3 staging and application strategy merged its normative contract in
+[PR #272](https://github.com/woxlo1/DeployMC/pull/272) at `602d2b2` with two Conventional Commits,
+its Java 8 `core.staging` implementation in
+[PR #273](https://github.com/woxlo1/DeployMC/pull/273) at `efd6ab9` with five Conventional Commits,
+and its real loaded-JAR runtime harness in
+[PR #280](https://github.com/woxlo1/DeployMC/pull/280) at `124e372` with five Conventional Commits
+preserved by rebase merge (`5d64814`, `2292311`, `33ff6d1`, `7b290be`, `124e372`); issue #74
+closes with this final evidence PR. `core.staging` verifies the upload digest before bounded atomic
+staging, revalidates created parts, preserves active bytes, and exposes a closed four-strategy
+application table with separate data-folder resolution. CI run
+[46593641442](https://github.com/woxlo1/DeployMC/actions/runs/46593641442) recorded `staging-v1`
+`pass` on both Ubuntu and Windows at commit `124e372` with Paper 26.3 build 256: the loaded fixture
+logged 1.0.0, the real boundary refused direct replacement and selected `UPDATE_FOLDER`, the active
+digest stayed unchanged, and the harness-driven `plugins/update/` copy plus restart produced 1.1.0
+with matching digest and no `.part` leftovers. Eight toolchains report `PASS`, Java XML reports
+758 tests with 0 failures and 0 errors, 27 harness tests and 5 probe tests pass, and required PR
+checks plus post-merge CI/CodeQL/Scorecard passed. The update-folder copy and restart are harness
+evidence only, not a DeployMC restart command or host apply path. Paper is the only platform row
+with runtime evidence; all other rows remain `NOT RUN`. No REST/Web consumer, CLI, in-game command,
+browser, E2E run, full integration suite, support tier, release, or `v0.6.0` tag is claimed. D-001
+and D-002 are unchanged.
+
 PART 40.3 early risk-reduction spikes were merged in PR #210 at `a998f7e` under `docs/research/spikes/`,
 with a reproducible Windows replacement probe. The records distinguish observed output, source verification,
 and `NOT RUN` work; no support tier is claimed. Issue #118 closed at `2026-11-23T11:04:06Z`. PART 41

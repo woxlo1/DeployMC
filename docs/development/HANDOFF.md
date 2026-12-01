@@ -1,10 +1,28 @@
 # Handoff
 
-Last updated: 2026-11-30. Read [AGENTS.md](../../AGENTS.md) first, then this file and
+Last updated: 2026-12-01. Read [AGENTS.md](../../AGENTS.md) first, then this file and
 [project status](project-status.md).
 
 ## What was just done
 
+- Issue #74 WP-5.3 staging and application strategy is complete with this final evidence PR. PR #272
+  merged the normative contract at `602d2b2` on `2026-11-30T11:10:11Z` with two Conventional Commits,
+  PR #273 rebase-merged the Java 8 `core.staging` implementation at `efd6ab9` on
+  `2026-11-30T22:13:37Z` with five Conventional Commits, and PR #280 rebase-merged the real
+  loaded-JAR runtime harness at `124e372` on `2026-12-01T06:50:56Z` with five Conventional Commits
+  (`5d64814`, `2292311`, `33ff6d1`, `7b290be`, `124e372`). Local checks passed: `git fetch origin
+  main`, commitlint, `node tools/build/verify-all.cjs` with all eight toolchains `PASS`,
+  `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache` BUILD SUCCESSFUL, and
+  `git diff --check` with no output. Java XML reports 758 tests, 0 failures, and 0 errors; 27 harness
+  tests and 5 probe tests pass. All required PR checks and post-merge CI/CodeQL/Scorecard passed.
+  CI run [46593641442](https://github.com/woxlo1/DeployMC/actions/runs/46593641442) recorded
+  `staging-v1` as `pass` on both Ubuntu and Windows with 15/15 checks true: the loaded fixture logged
+  1.0.0, the real `core.staging` boundary refused direct replacement and selected `UPDATE_FOLDER`,
+  the active digest stayed unchanged during staging, and the harness-driven `plugins/update/` copy
+  plus restart produced 1.1.0 with matching digest and no `.part` leftovers. No product host apply
+  path, restart command, REST/Web consumer, CLI, or in-game command consumed the boundary. Paper is
+  the only platform row with runtime evidence; all others remain `NOT RUN`. Support tier, release,
+  and a `v0.6.0` tag are not claimed while gates #127-#130 remain open; D-001 and D-002 are unchanged.
 - Issue #73 WP-5.2 deployment model and persistence is complete with this final evidence PR. PR #269
   merged the normative contract at `dda88f2` on `2026-11-30T09:48:20Z` with two Conventional Commits
   (`b7fd964`, `dda88f2`), and PR #270 rebase-merged the Java 8 `core.deploy` implementation at
@@ -774,30 +792,31 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
   comments.
 - 17 open Dependabot PRs (#23-#39) have been triaged individually; no PR was merged, closed, rebased,
   or approved. Do not merge them in bulk. Owner decision D-009 records the pending dispositions.
-- Open issues: 49 immediately before this final evidence PR merges on 2026-11-30; issue #73 closes on
-  merge, leaving 48. Milestones `0.1.0` through `0.10.0` exist.
+- Open issues: 47 immediately before this final evidence PR merges on 2026-12-01; issue #74 closes on
+  merge, leaving 46. Milestones `0.1.0` through `0.10.0` exist.
 
 ## Blocked
 
-- Nothing blocks local implementation of WP-5.3 staging and application strategy (issue #74),
+- WP-5.3 is complete, and the next implementation item is WP-5.4 multi-file deployments (issue #75),
   subject to the owner-directed issue order. WP-3.2 through WP-3.7, WP-4.1 through WP-4.9, WP-5.1,
-  and WP-5.2 are complete;
-  D-002 must still be resolved before real Cloudflare Access verification or plan-specific guide
-  claims, and release gates #127-#130 block any truthful release tag or GitHub Release. Stored token
-  scopes are enforced as a narrowing filter by WP-3.4 RBAC, WP-3.5 records privileged mutations and
-  denials without an off-host anchor, WP-3.6 enforces transport protections without a running-server
-  consumer, WP-3.7 documents deployment checks that have not been run, WP-4.1 renders a shell that
-  no browser has locally exercised, WP-4.2 provides client/state modules that no product event
-  publisher consumes, WP-4.3 exercises the file explorer only with jsdom/fetch mocks, WP-4.4
-  exercises the editor only with jsdom, fetch mocks, and fake sockets/workers, WP-4.5 exercises the
-  history and diff UI only with jsdom and fetch mocks, WP-4.6 exercises localization only with
-  jsdom/fetch mocks and test-only pseudo/RTL catalogs, WP-4.7 exercises accessibility only with
-  jsdom, axe-core, and deterministic token checks with every manual row `NOT RUN`, WP-4.8 verifies
-  embedding and budgets only from local deterministic artifacts, WP-4.9 E2E evidence is CI-only,
-  and WP-5.1 exercises JAR validation only from server-free tests and regenerated fixtures with no
-  deployment, REST, Web, or running-server consumer. WP-5.2 exercises the deployment model only
-  from server-free tests; it has no execution engine, REST/Web consumer, platform host, or running-
-  server consumer.
+  WP-5.2, and WP-5.3 are complete. D-002 must still be resolved before real Cloudflare Access
+  verification or plan-specific guide claims, and release gates #127-#130 block any truthful release
+  tag or GitHub Release. Stored token scopes are enforced as a narrowing filter by WP-3.4 RBAC,
+  WP-3.5 records privileged mutations and denials without an off-host anchor, WP-3.6 enforces
+  transport protections without a running-server consumer, WP-3.7 documents deployment checks that
+  have not been run, WP-4.1 renders a shell that no browser has locally exercised, WP-4.2 provides
+  client/state modules that no product event publisher consumes, WP-4.3 exercises the file explorer
+  only with jsdom/fetch mocks, WP-4.4 exercises the editor only with jsdom, fetch mocks, and fake
+  sockets/workers, WP-4.5 exercises the history and diff UI only with jsdom and fetch mocks, WP-4.6
+  exercises localization only with jsdom/fetch mocks and test-only pseudo/RTL catalogs, WP-4.7
+  exercises accessibility only with jsdom, axe-core, and deterministic token checks with every
+  manual row `NOT RUN`, WP-4.8 verifies embedding and budgets only from local deterministic
+  artifacts, WP-4.9 E2E evidence is CI-only, and WP-5.1 exercises JAR validation only from
+  server-free tests and regenerated fixtures with no deployment, REST, Web, or running-server
+  consumer. WP-5.2 exercises the deployment model only from server-free tests; it has no execution
+  engine, REST/Web consumer, platform host, or running-server consumer. WP-5.3 has real Paper CI
+  evidence for the staging boundary, but no product host apply path, restart command, REST/Web
+  consumer, CLI, or in-game command, and non-Paper rows remain `NOT RUN`.
 - Owner decisions D-001 through D-007 in [decisions pending](decisions-pending.md) affect later
   compatibility, Cloudflare, distribution, and community work. D-009 preserves the Dependabot PR
   branches #23-#39.
@@ -805,8 +824,8 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
 ## Exact next steps
 
 1. Merge this final evidence PR, wait for the required post-merge workflows, post the Japanese
-   post-merge evidence comment, and confirm issue #73 is closed as completed.
-2. Start WP-5.3 staging and application strategy work only in the owner-directed order. Do not claim real
+   post-merge evidence comment, and confirm issue #74 is closed as completed.
+2. Start WP-5.4 multi-file deployments (issue #75) only in the owner-directed order. Do not claim real
    Cloudflare compatibility until D-002 is resolved, and do not tag or publish a release until gates
    #127-#130 are satisfied. Later work may be prepared in parallel but must not merge ahead of an
    earlier open issue without owner approval.
