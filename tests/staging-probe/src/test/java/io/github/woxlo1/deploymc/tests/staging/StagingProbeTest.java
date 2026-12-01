@@ -80,6 +80,27 @@ class StagingProbeTest {
   }
 
   @Test
+  void recordsTheMissingPathWhenTheUploadCannotBeRead(@TempDir Path root) throws Exception {
+    Fixture fixture = Fixture.create(root);
+    String[] arguments = fixture.arguments(fixture.result, fixture.uploadSha256(), true);
+    Path missing = fixture.upload.resolveSibling("missing-upload.jar");
+    for (int index = 0; index < arguments.length - 1; index++) {
+      if ("--upload".equals(arguments[index])) {
+        arguments[index + 1] = missing.toString();
+      }
+    }
+
+    Map<String, Object> result = StagingProbe.execute(ProbeOptions.parse(arguments));
+
+    assertEquals(Boolean.FALSE, result.get("passed"));
+    assertEquals("java.nio.file.NoSuchFileException", result.get("probeErrorClass"));
+    assertEquals("io", result.get("probeErrorCode"));
+    assertEquals(missing.toString(), result.get("probeErrorFile"));
+    assertTrue(result.get("probeErrorMessage") != null);
+    assertEquals(Boolean.FALSE, result.get("uploadExists"));
+  }
+
+  @Test
   void parsesRequiredOptionsAndRejectsUnknownOnes() {
     String[] base = {
       "--sandbox-root", "root",
