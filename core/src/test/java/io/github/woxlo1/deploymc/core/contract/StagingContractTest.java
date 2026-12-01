@@ -36,8 +36,24 @@ class StagingContractTest {
       assertTrue(spec.contains("- id: " + strategy.wire()), strategy.wire());
     }
     assertEquals(4, ApplicationStrategy.values().length);
-    assertTrue(spec.contains("runtime-evidence: NOT_RUN"));
-    assertFalse(spec.contains("runtime-evidence: PASS"));
+    int notRun = 0;
+    for (String line : spec.split("\\R")) {
+      if ("runtime-evidence: NOT_RUN".equals(line.trim())) {
+        notRun++;
+      }
+    }
+    assertEquals(7, notRun);
+    int paperStart = spec.indexOf("- id: PAPER");
+    int foliaStart = spec.indexOf("- id: FOLIA");
+    assertTrue(paperStart >= 0 && foliaStart > paperStart);
+    String paper = spec.substring(paperStart, foliaStart);
+    assertTrue(paper.contains("runtime-evidence:"));
+    assertTrue(paper.contains("status: PASS"));
+    assertTrue(paper.contains("ci-run: \"46593641442\""));
+    assertTrue(paper.contains("merged-commit: \"124e37273e1b4f18f8ba05c38abc648fed0f66c7\""));
+    assertTrue(paper.contains("- ubuntu-latest"));
+    assertTrue(paper.contains("- windows-latest"));
+    assertFalse(paper.contains("NOT_RUN"));
   }
 
   @Test

@@ -5,8 +5,8 @@
  * Validate the normative staging data in `specification/deployment/staging.md`.
  *
  * This checks the specification's own consistency: the application decision table must be
- * closed, must never directly replace a loaded target, and must leave every platform row
- * without a runtime support claim until CI evidence is recorded.
+ * closed, must never directly replace a loaded target, and must allow a runtime claim only with
+ * complete CI evidence on both required operating systems.
  */
 
 const fs = require("node:fs");
@@ -226,8 +226,45 @@ function checkStaging(data) {
     if (platform["direct-replace-loaded"] !== "FORBIDDEN") {
       push(`platforms.${id}: direct-replace-loaded must be FORBIDDEN`);
     }
-    if (platform["runtime-evidence"] !== "NOT_RUN") {
-      push(`platforms.${id}: runtime-evidence must be NOT_RUN until a CI result is recorded`);
+    const evidence = platform["runtime-evidence"];
+    if (evidence === "NOT_RUN") {
+      continue;
+    }
+    if (!evidence || typeof evidence !== "object" || Array.isArray(evidence)) {
+      push(`platforms.${id}: runtime-evidence must be NOT_RUN or a recorded CI evidence object`);
+      continue;
+    }
+    if (id !== "PAPER") {
+      push(`platforms.${id}: recorded runtime evidence is only allowed for PAPER in v1`);
+    }
+    if (evidence.status !== "PASS") {
+      push(`platforms.${id}: runtime-evidence.status must be PASS`);
+    }
+    if (typeof evidence["ci-run"] !== "string" || !/^\d+$/.test(evidence["ci-run"])) {
+      push(`platforms.${id}: runtime-evidence.ci-run must be a numeric CI run id`);
+    }
+    if (
+      typeof evidence["merged-commit"] !== "string"
+      || !/^[0-9a-f]{40}$/.test(evidence["merged-commit"])
+    ) {
+      push(`platforms.${id}: runtime-evidence.merged-commit must be a full sha1`);
+    }
+    const systems = evidence["operating-systems"];
+    if (
+      !Array.isArray(systems)
+      || !systems.includes("ubuntu-latest")
+      || !systems.includes("windows-latest")
+    ) {
+      push(`platforms.${id}: runtime-evidence.operating-systems must include Ubuntu and Windows`);
+    }
+    if (typeof evidence["server-build"] !== "string" || evidence["server-build"].length === 0) {
+      push(`platforms.${id}: runtime-evidence.server-build is required`);
+    }
+    if (
+      typeof evidence["observed-at"] !== "string"
+      || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(evidence["observed-at"])
+    ) {
+      push(`platforms.${id}: runtime-evidence.observed-at must be an ISO UTC timestamp`);
     }
   }
   for (const id of PLATFORMS) {
