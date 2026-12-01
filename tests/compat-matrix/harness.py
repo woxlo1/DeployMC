@@ -510,26 +510,30 @@ def staging_probe_arguments(
     data_folder: str = STAGING_DATA_FOLDER,
     deployment_id: str = STAGING_DEPLOYMENT_ID,
 ) -> List[str]:
-    """Build the probe argument vector without any shell interpolation."""
+    """Build the probe argument vector without any shell interpolation.
+
+    The probe runs with the installed distribution as its working directory, so every path passed
+    to it must be absolute. Relative paths are CLI arguments from the repository root.
+    """
     if not HEX64.fullmatch(declared_sha256):
         raise HarnessError("declared staging digest must be a lowercase SHA-256")
     return [
         "--sandbox-root",
-        str(sandbox_root),
+        str(sandbox_root.resolve()),
         "--staging-root",
-        str(staging_root),
+        str(staging_root.resolve()),
         "--target",
         target,
         "--data-folder",
         data_folder,
         "--upload",
-        str(upload),
+        str(upload.resolve()),
         "--declared-sha256",
         declared_sha256,
         "--deployment-id",
         deployment_id,
         "--result",
-        str(result),
+        str(result.resolve()),
     ]
 
 
