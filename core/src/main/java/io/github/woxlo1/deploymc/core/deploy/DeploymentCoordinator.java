@@ -141,6 +141,24 @@ public final class DeploymentCoordinator implements AutoCloseable {
     return next;
   }
 
+  public DeploymentRecord withVerification(
+      String id, long timeoutSeconds, List<Map<String, Object>> checks) throws DeploymentException {
+    ensureOpen();
+    DeploymentRecord next = read(id).withVerification(timeoutSeconds, checks, clock.instant());
+    records.save(next);
+    return next;
+  }
+
+  public DeploymentRecord withRollback(
+      String id, List<String> snapshotIds, long attempts, String result)
+      throws DeploymentException {
+    ensureOpen();
+    requireAttempts(attempts);
+    DeploymentRecord next = read(id).withRollback(snapshotIds, attempts, result, clock.instant());
+    records.save(next);
+    return next;
+  }
+
   public DeploymentRecord markTargetWrite(String id) throws DeploymentException {
     ensureOpen();
     DeploymentRecord next = read(id).markTargetWrites(clock.instant());

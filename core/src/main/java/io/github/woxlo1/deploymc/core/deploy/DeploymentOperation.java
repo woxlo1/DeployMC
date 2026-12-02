@@ -69,7 +69,7 @@ public final class DeploymentOperation {
     if (values.size() != 5) {
       throw new IllegalArgumentException("invalid manifest operation keys");
     }
-    String path = requireString(values, "path", 1, 1024);
+    String path = requireString(values, "path", 1, 4096);
     requireRelativePath(path);
     String kind = requireString(values, "kind", 1, 64);
     requireKind(kind);
@@ -133,7 +133,10 @@ public final class DeploymentOperation {
   }
 
   static void requireRelativePath(String path) {
-    requireBounded(path, 1, 1024, "path");
+    requireBounded(path, 1, 4096, "path");
+    if (path.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 4096) {
+      throw new IllegalArgumentException("invalid sandbox-relative path");
+    }
     if (path.charAt(0) == '/'
         || path.indexOf('\\') >= 0
         || !Normalizer.isNormalized(path, Normalizer.Form.NFC)) {
