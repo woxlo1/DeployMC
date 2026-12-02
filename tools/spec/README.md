@@ -13,7 +13,7 @@ npm run lint
 npm test
 ```
 
-`npm run lint` runs five independent checks:
+`npm run lint` runs six independent checks:
 
 | Check | Tool | Target |
 |---|---|---|
@@ -22,12 +22,17 @@ npm test
 | `lint:config` | local script using `ajv` and `yaml` | `specification/config/example.config.yaml` against `config.schema.json` |
 | `lint:state-machine` | local script using `yaml` | the normative YAML block in `specification/deployment/state-machine.md` |
 | `lint:staging` | local script using `yaml` | the normative YAML block in `specification/deployment/staging.md` |
+| `lint:bundle` | local script using `yaml` | the normative YAML block in `specification/deployment/bundle.md` |
 
 `npm test` runs `node:test` cases for the local checkers and both Web generators, including
 negative cases such as an invalid or empty AsyncAPI document, an undefined role reference, an
-illegal deployment transition, an unsafe staging decision, and stale generated output. The staging
-checks reject any decision table that is not closed, selects a direct write for a loaded target,
-changes a normative bound, or records platform runtime evidence as anything other than `NOT_RUN`.
+illegal deployment transition, an unsafe staging decision, a non-atomic bundle, and stale
+generated output. The staging checks reject any decision table that is not closed, selects a
+direct write for a loaded target, changes a normative bound, or records platform runtime evidence
+without complete CI fields. The bundle checks reject a manifest vocabulary that is not closed, an
+operation without a snapshot or with a data-folder target, a non-all-or-nothing execution claim,
+a partial or unordered rollback, an unauthenticated upload, or an implementation status other than
+`NOT_IMPLEMENTED`.
 
 ## Web client generation
 
