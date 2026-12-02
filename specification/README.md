@@ -1,6 +1,6 @@
 # Specification skeletons
 
-> **Status: 2026-11-30.** These documents define normative contracts. Only the features
+> **Status: 2026-12-01.** These documents define normative contracts. Only the features
 > explicitly marked as implemented below have running code. A skeleton is normative for
 > design work, not evidence that a feature works.
 
@@ -18,6 +18,7 @@
 | [audit/audit-log-format.md](audit/audit-log-format.md) | JSON Lines audit record, hash chain, rotation, verification, fail-closed write policy, and query contract | Java 8 writer, verifier, REST routes, and Bukkit host wiring implemented; no off-host anchor |
 | [deployment/state-machine.md](deployment/state-machine.md) | WP-5.2 formal transitions, atomic transaction record, idempotency, concurrency, cancellation, and startup recovery contract | Java 8 `core.deploy` implementation; no engine or product consumer |
 | [deployment/staging.md](deployment/staging.md) | WP-5.3 staging layout, upload/staged/applied hash chain, closed application decision table, platform behavior data, and data-folder protection | Normative contract, server-free `core.staging` implementation, and Paper loaded-JAR CI evidence at `124e372`; no host apply, restart command, REST route, or other-platform runtime evidence |
+| [deployment/bundle.md](deployment/bundle.md) | WP-5.4 `deploymc-bundle.json` manifest, all-or-nothing phases, per-operation snapshots, unified rollback, and reserved CLI/Action upload path | Normative contract only; every implementation row is `NOT_IMPLEMENTED` |
 | [deployment/jar-validation.md](deployment/jar-validation.md) | WP-5.1 safe ZIP bounds, descriptor profiles, platform/version comparison, hash and signature policy, validation report, and finding codes | Java 8 `core.jar` implementation with server-free and hostile-fixture evidence; no deployment consumer |
 | [security/threat-model.md](security/threat-model.md) | Finalized v1 threat model: assets, actors, boundaries, attack paths, evidence, and residual risks | Finalized documentation; server-free evidence only, with D-001/D-002 limits |
 | [security/token-records.md](security/token-records.md) | Host-provisioned token record format and creation | WP-3.3 lifecycle and WP-3.4 owner/scope narrowing implemented |
@@ -29,8 +30,8 @@
 
 [`tools/spec/`](../tools/spec/) lints the OpenAPI and AsyncAPI documents, validates the
 example configuration against the JSON Schema plus cross-reference and path rules, and
-checks the deployment transition graph. CI runs `npm ci && npm run lint && npm test` in
-that directory as the `Spec` job.
+checks the deployment transition, staging, and bundle data blocks. CI runs
+`npm ci && npm run lint && npm test` in that directory as the `Spec` job.
 
 The checks prove that the specifications are internally consistent. They do not prove
 that an implementation conforms; contract tests against a running server are a later work
