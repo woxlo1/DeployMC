@@ -6,8 +6,8 @@
  *
  * This checks the specification's own consistency: the manifest vocabulary must be closed and
  * canonical, every operation must be snapshotted with a data-folder target ban, application must
- * be all-or-nothing, rollback must be bundle-scoped, and no implementation status may be claimed
- * before product code exists.
+ * be all-or-nothing, rollback must be bundle-scoped, and implementation status uses only closed
+ * values; `IMPLEMENTED` may be claimed only for the server-free `core.bundle` boundary.
  */
 
 const fs = require("node:fs");
@@ -215,9 +215,19 @@ function checkBundle(data) {
   }
 
   const implementation = data.implementation || {};
+  const NOT_IMPLEMENTED_ONLY = new Set([
+    "health-checks",
+    "rest-route",
+    "cli",
+    "github-action",
+  ]);
   for (const key of IMPLEMENTATION_KEYS) {
-    if (implementation[key] !== "NOT_IMPLEMENTED") {
-      push(`implementation.${key}: must be NOT_IMPLEMENTED until product code exists`);
+    const value = implementation[key];
+    const allowed = NOT_IMPLEMENTED_ONLY.has(key)
+      ? value === "NOT_IMPLEMENTED"
+      : value === "NOT_IMPLEMENTED" || value === "IMPLEMENTED";
+    if (!allowed) {
+      push(`implementation.${key}: must be NOT_IMPLEMENTED or IMPLEMENTED, found ${JSON.stringify(value)}`);
     }
   }
 

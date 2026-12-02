@@ -1,10 +1,21 @@
 # Handoff
 
-Last updated: 2026-12-01. Read [AGENTS.md](../../AGENTS.md) first, then this file and
+Last updated: 2026-12-02. Read [AGENTS.md](../../AGENTS.md) first, then this file and
 [project status](project-status.md).
 
 ## What was just done
 
+- Issue #75 WP-5.4 multi-file deployment bundle is complete. PR #283 merged the normative contract at
+  `0d626a1`; PR #284 rebase-merged the Java 8 `core.bundle` `BundleDeployer` / `BundleResult`
+  implementation at `b0c1875`. `specification/deployment/bundle.md` marks `manifest`,
+  `atomic-apply`, `snapshot-link`, `rollback` `IMPLEMENTED`; `health-checks`, `rest-route`, `cli`,
+  `github-action` remain `NOT_IMPLEMENTED`. This final evidence PR updates status pages and closes
+  #75. Evidence: `git fetch origin main`, commitlint, `node tools/build/verify-all.cjs` 8/8 PASS,
+  `.\gradlew.bat spotlessCheck`, `git diff --check`, `node tools/spec/check-bundle.cjs`,
+  `npm --prefix tools/spec run lint:bundle`, PR #284 checks, post-merge `CI` `46873714921`, `CodeQL`
+  `46873714859`, `Scorecard` `46873714856`, and Japanese verification/post-merge comments. No
+  health-check execution, restart orchestration, REST/CLI/Action consumer, server-free-only beyond
+  tests, running server, full integration, E2E, or in-game command is claimed.
 - Issue #74 WP-5.3 staging and application strategy is complete with this final evidence PR. PR #272
   merged the normative contract at `602d2b2` on `2026-11-30T11:10:11Z` with two Conventional Commits,
   PR #273 rebase-merged the Java 8 `core.staging` implementation at `efd6ab9` on
