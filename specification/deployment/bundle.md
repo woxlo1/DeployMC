@@ -1,10 +1,12 @@
 # Multi-file deployment bundle contract
 
-> **Status: WP-5.4 normative contract (2026-12-02).** This document defines the
-> `deploymc-bundle.json` manifest, the all-or-nothing application phases, per-operation snapshot
-> linking, unified rollback, and the reserved bundle upload path. It is a design contract only:
-> no Java implementation, REST route, CLI command, GitHub Action, running server, or product
-> consumer exists yet. The deployment state machine is normative in
+> **Status: WP-5.4 normative contract (2026-12-02) with Java 8 `core.bundle` evidence.** This
+> document defines the `deploymc-bundle.json` manifest, the all-or-nothing application phases,
+> per-operation snapshot linking, unified rollback, and the reserved bundle upload path. A
+> server-free Java 8 `BundleDeployer` implements `manifest`, `atomic-apply`, `snapshot-link`, and
+> `rollback` for the non-restart boundary; `UPDATE_FOLDER_PLUGIN` returns `RESTART_PENDING`, no
+> health-check execution exists, and no REST route, CLI command, GitHub Action, running server, or
+> product consumer exists yet. The deployment state machine is normative in
 > [`state-machine.md`](state-machine.md), staging and application decisions are normative in
 > [`staging.md`](staging.md), and this document wins when the narrative architecture disagrees.
 > Source: master specification WP-5.4 and glossary section 31.4.
@@ -200,10 +202,10 @@ upload:
     - CLI
     - GITHUB_ACTION
 implementation:
-  manifest: NOT_IMPLEMENTED
-  atomic-apply: NOT_IMPLEMENTED
-  snapshot-link: NOT_IMPLEMENTED
-  rollback: NOT_IMPLEMENTED
+  manifest: IMPLEMENTED
+  atomic-apply: IMPLEMENTED
+  snapshot-link: IMPLEMENTED
+  rollback: IMPLEMENTED
   health-checks: NOT_IMPLEMENTED
   rest-route: NOT_IMPLEMENTED
   cli: NOT_IMPLEMENTED
@@ -213,9 +215,14 @@ implementation:
 
 ## 9. Contract status
 
-Every `implementation` value is `NOT_IMPLEMENTED`. This is a specification skeleton, not
-evidence of a product feature. A later implementation change must update those values with exact
-commands and test results, and the final evidence PR must close issue #74's successor, issue #75.
-No user-facing string is introduced here, so no i18n catalog change is required at this stage.
-The stable codes catalogued in [`api/errors.md`](../api/errors.md) are not produced by running
-code yet.
+`manifest`, `atomic-apply`, `snapshot-link`, and `rollback` are `IMPLEMENTED` by the server-free
+Java 8 `core.bundle.BundleManifest` / `BundleDeployer` boundary with `BundleDeployerTest` evidence.
+`health-checks`, `rest-route`, `cli`, and `github-action` remain `NOT_IMPLEMENTED`. Declared health
+checks are `NOT_RUN`; a non-restart bundle that declares one fails closed and rolls back. A
+`UPDATE_FOLDER_PLUGIN` operation records a staged observation and returns `RESTART_PENDING`, not an
+applied-success claim; restart orchestration and post-restart verification remain unimplemented.
+`manifest`, `atomic-apply`, `snapshot-link`, and `rollback` `IMPLEMENTED` values are evidenced by
+`node tools/build/verify-all.cjs`, `.\gradlew.bat spotlessCheck`, `node tools/spec/check-bundle.cjs`,
+and `npm --prefix tools/spec run lint:bundle`. No user-facing string is introduced here, so no i18n
+catalog change is required. The stable codes catalogued in [`api/errors.md`](../api/errors.md) are
+produced for bundle failures by `DeploymentException`, but no transport route is claimed.

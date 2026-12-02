@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2026-11-30 (Phase 0 WP-0.6/WP-0.2, Phase 1 WP-1.1-WP-1.9, Phase 2 WP-2.1-WP-2.5,
+Last updated: 2026-12-02 (Phase 0 WP-0.6/WP-0.2, Phase 1 WP-1.1-WP-1.9, Phase 2 WP-2.1-WP-2.5,
 all merged WP-2.6 specification and adapter stages; issues #47-#55 closed. PR #168 merged the
 file/validation contract at `8970728`, PR #169 merged its adapters at `08fe424`, PR #170 merged the
 snapshot-route contract at `bf82e26`, PR #171 merged its evidence at `88a6541`, and PR #172 merged
@@ -1936,6 +1936,23 @@ read after release and then passed in both the targeted and full verification ru
 - [Roadmap](../../ROADMAP.md)
 - [Project status](project-status.md)
 - [Handoff](HANDOFF.md)
+WP-5.4 merged its normative contract in PR #283 at `0d626a1`, rebase-merged its Java 8 `core.bundle`
+implementation in PR #284 at `b0c1875`, and closes issue #75 with this final evidence PR. `core.bundle`
+adds strict canonical `deploymc-bundle.json`, closed operation/health vocabulary, plan-before-begin,
+all-artifact staging, per-operation `SnapshotStore` links, `operation.<index>` + `NOT_RUN` verification,
+`DeploymentCoordinator` verification/rollback, `SnapshotStore.restoreForDeployment`, reverse-order
+verified rollback, `RESTART_PENDING` for `UPDATE_FOLDER_PLUGIN`, `SAFE_STATE` on incomplete rollback,
+and registration lifecycle; `BundleRequest` accepts null artifact collections and safe non-plugin
+staging defaults; `BundleDeployerTest` server-free Java 8 evidence passed. Local `git fetch origin main`,
+commitlint, `node tools/build/verify-all.cjs` 8/8 `PASS`, `spotlessCheck`, `git diff --check`, spec
+`lint:bundle`, `node tools/spec/check-bundle.cjs`, `npm --prefix tools/spec run lint:bundle`, and CI
+green passed; PR #284 `gh pr checks` all `pass`, `Devin Review` skipped, post-merge `CI` `46873714921`,
+`CodeQL` `46873714859`, `Scorecard` `46873714856` `completed/success`. `specification/deployment/bundle.md`
+marks `manifest`/`atomic-apply`/`snapshot-link`/`rollback` `IMPLEMENTED`; `health-checks`, `rest-route`,
+`cli`, `github-action` `NOT_IMPLEMENTED`. No health-check execution, restart orchestration, real Paper
+restart, REST route, CLI/Action, running server, full integration, E2E, or in-game command is claimed.
+D-001/D-002 unchanged.
+
 - [Research index](../research/README.md)
 - [CI and enforced checks](ci.md)
 - [Community configuration](community.md)

@@ -133,11 +133,13 @@ test("an unauthenticated upload or missing consumer is rejected", () => {
   assert.ok(errors.some((error) => error.includes("missing GITHUB_ACTION")));
 });
 
-test("an implementation status claim is rejected before code exists", () => {
+test("an unknown implementation status or an unimplemented claim is rejected", () => {
   const data = clone(fixture());
-  data.implementation.manifest = "IMPLEMENTED";
-  data.implementation.cli = "PARTIAL";
+  data.implementation.manifest = "PARTIAL";
+  data.implementation.cli = "IMPLEMENTED";
+  data.implementation["health-checks"] = "IMPLEMENTED";
   const errors = checkBundle(data);
   assert.ok(errors.some((error) => error.includes("implementation.manifest")));
   assert.ok(errors.some((error) => error.includes("implementation.cli")));
+  assert.ok(errors.some((error) => error.includes("implementation.health-checks")));
 });
