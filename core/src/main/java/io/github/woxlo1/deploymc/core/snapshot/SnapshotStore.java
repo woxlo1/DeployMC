@@ -228,7 +228,33 @@ public final class SnapshotStore implements SnapshotHook, AutoCloseable {
     if (actor == null || actor.isEmpty()) {
       throw unavailable(SnapshotStoreDetail.RESTORE_ACTOR_EMPTY);
     }
-    return locked(() -> restoreLocked(snapshotId, targetPath, expectedRevision, actor));
+    return locked(() -> restoreLocked(null, snapshotId, targetPath, expectedRevision, actor));
+  }
+
+  /**
+   * Restores one snapshot owned by an active bundle deployment.
+   *
+   * <p>The store requires the named deployment to be registered and the snapshot metadata to carry
+   * the same deployment id. This is the only path that may restore while an active deployment is
+   * registered; the ordinary {@link #restore} entry point still refuses every active deployment.
+   */
+  public RestoreResult restoreForDeployment(
+      String deploymentId,
+      String snapshotId,
+      String targetPath,
+      String expectedRevision,
+      String actor)
+      throws SnapshotStoreException {
+    Objects.requireNonNull(deploymentId, "deploymentId");
+    Objects.requireNonNull(targetPath, "targetPath");
+    if (deploymentId.isEmpty()) {
+      throw unavailable(SnapshotStoreDetail.DEPLOYMENT_ID_EMPTY);
+    }
+    if (actor == null || actor.isEmpty()) {
+      throw unavailable(SnapshotStoreDetail.RESTORE_ACTOR_EMPTY);
+    }
+    return locked(
+        () -> restoreLocked(deploymentId, snapshotId, targetPath, expectedRevision, actor));
   }
 
   public RetentionReport retain() throws SnapshotStoreException {
@@ -481,7 +507,11 @@ public final class SnapshotStore implements SnapshotHook, AutoCloseable {
   }
 
   private RestoreResult restoreLocked(
-      String snapshotId, String targetPath, String expectedRevision, String actor)
+      String ownerDeploymentId,
+      String snapshotId,
+      String targetPath,
+      String expectedRevision,
+      String actor)
       throws SnapshotStoreException {
     requireFormat();
     if (snapshotId == null || !SnapshotJson.SNAPSHOT_ID.matcher(snapshotId).matches()) {
@@ -492,8 +522,17 @@ public final class SnapshotStore implements SnapshotHook, AutoCloseable {
     if (!record.path().equals(target.relativePath())) {
       throw conflict(target.relativePath());
     }
-    if (!activeDeployments.isEmpty()) {
-      throw unavailable(SnapshotStoreDetail.ACTIVE_DEPLOYMENT);
+    if (ownerDeploymentId == null) {
+      if (!activeDeployments.isEmpty()) {
+        throw unavailable(SnapshotStoreDetail.ACTIVE_DEPLOYMENT);
+      }
+    } else {
+      if (!activeDeployments.contains(ownerDeploymentId)) {
+        throw unavailable(SnapshotStoreDetail.ACTIVE_DEPLOYMENT);
+      }
+      if (record.deploymentId() == null || !ownerDeploymentId.equals(record.deploymentId())) {
+        throw conflict(target.relativePath());
+      }
     }
     String operation = newId("op");
     activeOperations.add(operation);

@@ -214,6 +214,33 @@ public final class DeploymentRecord {
     return validated(next);
   }
 
+  /** Records bounded operation observations and declared health-check results. */
+  public DeploymentRecord withVerification(
+      long timeoutSeconds, List<Map<String, Object>> checks, Instant at)
+      throws DeploymentException {
+    Map<String, Object> verification = new LinkedHashMap<String, Object>();
+    verification.put("timeoutSeconds", Long.valueOf(timeoutSeconds));
+    verification.put("checks", checks);
+    Map<String, Object> next = copy(values);
+    next.put("verification", verification);
+    next.put("updatedAt", timestamp(at));
+    return validated(next);
+  }
+
+  /** Records the bundle rollback scope, attempts, and closed result. */
+  public DeploymentRecord withRollback(
+      List<String> snapshotIds, long attempts, String result, Instant at)
+      throws DeploymentException {
+    Map<String, Object> rollback = new LinkedHashMap<String, Object>();
+    rollback.put("snapshotIds", snapshotIds);
+    rollback.put("attempts", Long.valueOf(attempts));
+    rollback.put("result", result);
+    Map<String, Object> next = copy(values);
+    next.put("rollback", rollback);
+    next.put("updatedAt", timestamp(at));
+    return validated(next);
+  }
+
   /** Marks the first committed target-file write. Data-directory writes do not set this flag. */
   public DeploymentRecord markTargetWrites(Instant at) throws DeploymentException {
     if (targetWritesOccurred()) {

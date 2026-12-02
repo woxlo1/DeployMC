@@ -340,9 +340,10 @@ public final class DeploymentJson {
       return;
     }
     String id = requireText(raw, 1, 128, "snapshotId");
-    if (!DeploymentHash.isLowerHex64(id)) {
-      throw new IllegalArgumentException("invalid snapshot id");
+    if (id.matches("snap_[0-9a-z]{26}") || DeploymentHash.isLowerHex64(id)) {
+      return;
     }
+    throw new IllegalArgumentException("invalid snapshot id");
   }
 
   @SuppressWarnings("unchecked")

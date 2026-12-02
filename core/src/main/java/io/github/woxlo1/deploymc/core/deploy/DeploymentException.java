@@ -33,6 +33,10 @@ public final class DeploymentException extends IOException {
         "deployments.application-unsupported", "deployments.error.applicationUnsupported"),
     DATA_FOLDER_PROTECTED(
         "deployments.data-folder-protected", "deployments.error.dataFolderProtected"),
+    BUNDLE_INVALID("deployments.bundle-invalid", "deployments.error.bundleInvalid"),
+    BUNDLE_CONFLICT("deployments.bundle-conflict", "deployments.error.bundleConflict"),
+    BUNDLE_NOT_ATOMIC("deployments.bundle-not-atomic", "deployments.error.bundleNotAtomic"),
+    ROLLBACK_INCOMPLETE("deployments.rollback-incomplete", "deployments.error.rollbackIncomplete"),
     INVALID_REQUEST("request.invalid", "deployments.error.invalidRequest");
 
     private final String code;
