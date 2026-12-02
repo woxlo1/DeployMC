@@ -249,10 +249,16 @@ The full normative behavior, pointers, positions, and limits are defined in
 | `deployments.hash-mismatch` | 409 | no | Upload, staged, or applied digest differs. |
 | `deployments.application-unsupported` | 409 | no | No safe application strategy exists for the observed target. |
 | `deployments.data-folder-protected` | 409 | no | The target is in a host-declared plugin data folder or migration was implicit. |
+| `deployments.bundle-invalid` | 422 | no | The bundle manifest is non-canonical, malformed, over a bound, or uses an unclosed kind. |
+| `deployments.bundle-conflict` | 409 | no | A bundle target is duplicated, protected, in a data folder, or has a stale expected revision. |
+| `deployments.bundle-not-atomic` | 409 | no | Not all bundle operations could be prepared or applied; no partial success is claimed. |
+| `deployments.rollback-incomplete` | 500 | no | Unified rollback did not restore every operation snapshot; `SAFE_STATE` follows. |
 
 The staging codes are defined by [staging and application strategy](../deployment/staging.md). The
 server-free Java 8 `core.staging` boundary produces them through `DeploymentException`; no REST
-route or running server is claimed.
+route or running server is claimed. The bundle codes are defined by
+[multi-file deployment bundles](../deployment/bundle.md) and are reserved until a product
+implementation exists; no CLI, Action, REST route, or running server returns them yet.
 
 #### JAR validation finding codes (WP-5.1)
 
