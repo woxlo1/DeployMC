@@ -402,5 +402,20 @@
   "snapshots.error.network": "The request could not reach the server.",
   "snapshots.error.invalidResponse": "The server response could not be verified.",
   "snapshots.error.aborted": "The request was canceled.",
-  "snapshots.error.generic": "The snapshot operation failed."
+  "snapshots.error.generic": "The snapshot operation failed.",
+  "restart.reconnect.heading": "Restart reconnection",
+  "restart.reconnect.phase.waiting": "Waiting for the server to become ready…",
+  "restart.reconnect.phase.readyz": "Server is ready; waiting for persisted restart verification…",
+  "restart.reconnect.phase.verifying": "Checking persisted restart state…",
+  "restart.reconnect.phase.verified": "Persisted transaction is VERIFYING or SUCCEEDED.",
+  "restart.reconnect.phase.timedOut": "Reconnection timed out; no restart success is claimed.",
+  "restart.reconnect.phase.aborted": "Reconnection was canceled; no restart success is claimed.",
+  "restart.reconnect.attempt": "Attempt",
+  "restart.reconnect.elapsed": "Elapsed milliseconds",
+  "restart.reconnect.nextRetry": "Next retry milliseconds",
+  "restart.reconnect.serverReady": "Server ready",
+  "restart.reconnect.transactionState": "Persisted transaction state",
+  "restart.reconnect.yes": "Yes",
+  "restart.reconnect.no": "No",
+  "restart.reconnect.notVerified": "Not verified yet; waiting for VERIFYING or SUCCEEDED."
 }
