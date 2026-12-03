@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-02 (Phase 1 WP-1.4, both WP-1.5 stages, WP-1.6-WP-1.9, Phase 2 WP-2.1-WP-2.5,
+Last updated: 2026-12-03 (Phase 1 WP-1.4, both WP-1.5 stages, WP-1.6-WP-1.9, Phase 2 WP-2.1-WP-2.5,
 all merged WP-2.6 specification and adapter stages, the merged snapshot REST adapter implementation,
 and WP-5.3 staging with real Paper runtime evidence). GitHub merge evidence below was verified
 against `main` through `124e372`; PR #215 remains recorded below. All PART 35 fixtures are merged
@@ -2189,3 +2189,7 @@ awaiting the owner decision recorded as D-009 in [decisions-pending.md](decision
 No running server, browser, E2E run, full integration suite, or in-game command consumed the triage.
 
 WP-5.4 merged PR #283 at  d626a1, rebase-merged PR #284 at 0c1875, and closes issue #75 with this final evidence PR. core.bundle server-free Java 8 BundleDeployer + BundleResult implement deploymc-bundle.json, all-or-nothing, snapshot-linked, reverse-order verified rollback, RESTART_PENDING, NOT_RUN health checks, SAFE_STATE; health-checks/est-route/cli/github-action remain NOT_IMPLEMENTED. Local 4 checks + lint:bundle + check-bundle + erify-all 8/8 PASS; PR #284 all checks pass; post-merge CI 46873714921, CodeQL 46873714859, Scorecard 46873714856 success. No health-check execution, restart orchestration, REST/CLI/Action, server/E2E/in-game evidence; D-001/D-002 unchanged.
+
+## WP-5.5 Restart orchestration (issue #76)
+
+WP-5.5 contract PR #286 `d57f3420c4b0542425ae09b44da7abde772193a9`; implementation PR #287 `da12f0f68dd3d00737391ed7d734961d44cc0c3d` rebase-merged; final evidence closes #76. Java 8 core restart orchestration + Bukkit save-all/notification + Web `/readyz` reconnect; no restart command/REST/in-game/real supervisor/real Spigot/real Paper/WebSocket/WP-5.6/WP-5.7/release claim. Local 8/8 + Spotless + commitlint + diff + spec + 15 core tests + 196 Web; PR checks; PR #287 post-merge CI 47079538469 CodeQL 47079538501 Scorecard 47079538548; Japanese comments. D-001/D-002 unchanged.

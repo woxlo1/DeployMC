@@ -1,9 +1,14 @@
 # Restart orchestration contract
 
-> **Status: WP-5.5 normative contract (2026-12-03).** Design contract only. No restart command,
-> platform restart execution, player notification, `save-all`, supervisor integration, Web reconnect
-> progress, running server, or product consumer is implemented. The deployment state machine remains
-> [`state-machine.md`](state-machine.md).
+> **Status: WP-5.5 normative contract and core implementation (2026-12-03).** Contract PR #286 and
+> implementation PR #287 are merged. Java 8 `core.restart` provides closed modes, bounded real-time
+> countdown, localized notifications, restart events, confirmed `save-all` with timeout, pre-restart
+> checks, `RestartController`/`ServerController`, persisted `RESTART_PENDING` transitions, and
+> `RESTARTING -> VERIFYING` startup recovery. Bukkit provides platform-scheduled confirmed save-all
+> and localized legacy-compatible notifications. Web provides `/readyz` reconnect backoff/progress
+> with no bearer in URL. No restart command, REST restart route, real supervisor or Spigot restart
+> execution, real WebSocket wiring, running server, WP-5.6 verification execution, WP-5.7 rollback,
+> or release is claimed. The deployment state machine remains [`state-machine.md`](state-machine.md).
 
 ## 1. Restart modes
 

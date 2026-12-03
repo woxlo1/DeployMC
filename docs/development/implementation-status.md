@@ -1,6 +1,6 @@
-# Implementation Status
+﻿# Implementation Status
 
-Last updated: 2026-12-02 (Phase 0 WP-0.6/WP-0.2, Phase 1 WP-1.1-WP-1.9, Phase 2 WP-2.1-WP-2.5,
+Last updated: 2026-12-03 (Phase 0 WP-0.6/WP-0.2, Phase 1 WP-1.1-WP-1.9, Phase 2 WP-2.1-WP-2.5,
 all merged WP-2.6 specification and adapter stages; issues #47-#55 closed. PR #168 merged the
 file/validation contract at `8970728`, PR #169 merged its adapters at `08fe424`, PR #170 merged the
 snapshot-route contract at `bf82e26`, PR #171 merged its evidence at `88a6541`, and PR #172 merged
@@ -1958,3 +1958,17 @@ D-001/D-002 unchanged.
 - [Community configuration](community.md)
 - [Pending decisions](decisions-pending.md)
 - [Master development specification](DeployMC_Complete_Master_Development_Specification.md)
+
+## WP-5.5 Restart orchestration (issue #76)
+
+WP-5.5 is implemented through contract PR #286 (`d57f3420c4b0542425ae09b44da7abde772193a9`, contract `f876d40` rebased) and implementation PR #287 (`da12f0f68dd3d00737391ed7d734961d44cc0c3d`, commits `cbff782`, `a3d3ea5`, `f6f5922`). This final evidence PR closes issue #76.
+
+Java 8 `core.restart` adds closed `shutdown-only`, `spigot-restart-script`, `none`; bounded `RestartRequest`; real scheduled countdown `0..3600` default `30`; `no-critical-tasks` and `minimum-interval` default `300`; no unknown checks; `save-all` success before shutdown with `1..600` timeout; no shutdown on save-all timeout/failure; `RestartController`, `SaveAll`, `RestartNotifier`, `RestartEventSink`, `RestartMessages`, `ServerControllerRestartAdapter`, `ServerControllerSaveAll`; `RESTART_PENDING -> RESTARTING` `shutdown-accepted`; `RESTART_PENDING -> FAILED` `restart-rejected`; `RESTARTING -> VERIFYING` `startup-recovery`; `mode=none` no restart transition. `core.spi.ServerController` remains source-compatible and gains fail-closed `saveAllWithConfirmation`, `shutdownAccepted`, `invokeSpigotRestartScript`.
+
+Bukkit schedules world/player save-all on the global platform thread, returns confirmation only after completion, and fails closed on unknown/error. `BukkitRestartNotifier` sends localized legacy-compatible EN/JA messages per sender locale. `spigot-restart-script` remains a host-configured boundary; Bukkit `restartSupported=false`, no real script, and no supervisor restart is claimed. `shutdown-only` never claims an external supervisor will restart.
+
+Web `RestartReconnect` / `RestartReconnectPanel` poll unauthenticated `/readyz`, bounded exponential backoff, max elapsed, readyz timeout, progress, no token/bearer in URL; `verified` only with persisted `VERIFYING` or `SUCCEEDED`. EN/JA 412 keys; `docs/i18n/STATUS.md`.
+
+Evidence: implementation PR #287 `gh pr checks` all pass; local `git fetch origin main`, rebase, commitlint, `node tools/build/verify-all.cjs` 8/8 PASS, `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache`, `git diff --check`, `npm --prefix tools/spec run lint`; targeted `core.restart` 15 tests; Web 37/196; PR #287 post-merge CI `47079538469`, CodeQL `47079538501`, Scorecard `47079538548`. Contract PR #286 checks + post-merge CI `47066744104`, CodeQL `47066744101`, Scorecard `47066744151`. Japanese pre-merge/post-merge comments.
+
+Boundaries: no restart command, REST restart route, in-game command, real Paper restart, real Spigot restart script, real supervisor, running server, Bukkit mock runtime, real browser, actual WebSocket product wiring, WP-5.6 verification execution, WP-5.7 rollback/safe-state, release, support tier. `RestartEventSink` is a seam. `listfiles.txt` untouched. D-001/D-002 unchanged.
