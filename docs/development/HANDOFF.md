@@ -1,9 +1,11 @@
 # Handoff
 
-Last updated: 2026-12-02. Read [AGENTS.md](../../AGENTS.md) first, then this file and
+Last updated: 2026-12-03. Read [AGENTS.md](../../AGENTS.md) first, then this file and
 [project status](project-status.md).
 
 ## What was just done
+
+- Issue #76 WP-5.5 restart orchestration is complete. Contract PR #286 `d57f3420c4b0542425ae09b44da7abde772193a9`; implementation PR #287 `da12f0f68dd3d00737391ed7d734961d44cc0c3d` rebase-merged. Java 8 `core.restart`; Bukkit confirmed save-all + localized notifier; Web `/readyz` bounded reconnect. `RESTART_PENDING -> RESTARTING shutdown-accepted`, `restart-rejected`, `RESTARTING -> VERIFYING startup-recovery`, `mode=none`. 8/8 local, Spotless, commitlint, diff, spec, 15 core + 196 Web; PR checks; post-merge CI `47079538469`, CodeQL `47079538501`, Scorecard `47079538548`; Japanese comments. No restart command/REST/in-game/real supervisor/real Spigot/real Paper/WebSocket/WP-5.6/WP-5.7/release. Final evidence closes #76. D-001/D-002 unchanged.
 
 - Issue #75 WP-5.4 multi-file deployment bundle is complete. PR #283 merged the normative contract at
   `0d626a1`; PR #284 rebase-merged the Java 8 `core.bundle` `BundleDeployer` / `BundleResult`
