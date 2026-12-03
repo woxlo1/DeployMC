@@ -316,12 +316,51 @@ public final class BukkitPlatformAdapter implements PlatformAdapter {
           new Runnable() {
             @Override
             public void run() {
-              for (World world : server.getWorlds()) {
-                world.save();
-              }
-              server.savePlayers();
+              saveAllNow();
             }
           });
+    }
+
+    @Override
+    public boolean saveAllWithConfirmation() {
+      ensureOpen();
+      final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+      final java.util.concurrent.atomic.AtomicBoolean saved =
+          new java.util.concurrent.atomic.AtomicBoolean(false);
+      try {
+        scheduler.runGlobal(
+            new Runnable() {
+              @Override
+              public void run() {
+                try {
+                  saved.set(saveAllNow());
+                } finally {
+                  latch.countDown();
+                }
+              }
+            });
+      } catch (RuntimeException failure) {
+        return false;
+      }
+      try {
+        latch.await();
+      } catch (InterruptedException interrupted) {
+        Thread.currentThread().interrupt();
+        return false;
+      }
+      return saved.get();
+    }
+
+    private boolean saveAllNow() {
+      try {
+        for (World world : server.getWorlds()) {
+          world.save();
+        }
+        server.savePlayers();
+        return true;
+      } catch (RuntimeException failure) {
+        return false;
+      }
     }
 
     @Override
