@@ -403,5 +403,20 @@
   "snapshots.error.network": "サーバーに接続できませんでした。",
   "snapshots.error.invalidResponse": "サーバーの応答を検証できませんでした。",
   "snapshots.error.aborted": "リクエストをキャンセルしました。",
-  "snapshots.error.generic": "スナップショット操作に失敗しました。"
+  "snapshots.error.generic": "スナップショット操作に失敗しました。",
+  "restart.reconnect.heading": "再起動後の再接続",
+  "restart.reconnect.phase.waiting": "サーバーの ready を待っています…",
+  "restart.reconnect.phase.readyz": "サーバーは ready です。永続化された再起動検証を待っています…",
+  "restart.reconnect.phase.verifying": "永続化された再起動状態を確認しています…",
+  "restart.reconnect.phase.verified": "永続化された transaction は VERIFYING または SUCCEEDED です。",
+  "restart.reconnect.phase.timedOut": "再接続がタイムアウトしました。再起動成功は主張しません。",
+  "restart.reconnect.phase.aborted": "再接続をキャンセルしました。再起動成功は主張しません。",
+  "restart.reconnect.attempt": "試行回数",
+  "restart.reconnect.elapsed": "経過ミリ秒",
+  "restart.reconnect.nextRetry": "次の再試行までのミリ秒",
+  "restart.reconnect.serverReady": "サーバー ready",
+  "restart.reconnect.transactionState": "永続化された transaction 状態",
+  "restart.reconnect.yes": "はい",
+  "restart.reconnect.no": "いいえ",
+  "restart.reconnect.notVerified": "まだ検証されていません。VERIFYING または SUCCEEDED を待っています。"
 }
