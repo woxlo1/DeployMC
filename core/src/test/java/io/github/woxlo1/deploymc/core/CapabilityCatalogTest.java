@@ -19,8 +19,12 @@ class CapabilityCatalogTest {
             Arrays.asList(
                 "log.capture",
                 "log.capture.structured",
+                "log.attribution",
+                "console.command",
                 "command.dispatch",
                 "command.output",
+                "local.http-probe",
+                "server.ready",
                 "server.save",
                 "server.shutdown",
                 "server.restart.script",
@@ -32,17 +36,21 @@ class CapabilityCatalogTest {
                 "players.locale",
                 "players.broadcast"));
 
-    assertEquals(14, CapabilityCatalog.all().size());
+    assertEquals(18, CapabilityCatalog.all().size());
     assertEquals(expected, new HashSet<String>(CapabilityCatalog.keys()));
-    assertEquals(14, new HashSet<String>(CapabilityCatalog.keys()).size());
+    assertEquals(18, new HashSet<String>(CapabilityCatalog.keys()).size());
   }
 
   @Test
   void keyConstantsMatchWireValues() {
     assertEquals("log.capture", CapabilityKeys.LOG_CAPTURE);
     assertEquals("log.capture.structured", CapabilityKeys.LOG_CAPTURE_STRUCTURED);
+    assertEquals("log.attribution", CapabilityKeys.LOG_ATTRIBUTION);
+    assertEquals("console.command", CapabilityKeys.CONSOLE_COMMAND);
     assertEquals("command.dispatch", CapabilityKeys.COMMAND_DISPATCH);
     assertEquals("command.output", CapabilityKeys.COMMAND_OUTPUT);
+    assertEquals("local.http-probe", CapabilityKeys.LOCAL_HTTP_PROBE);
+    assertEquals("server.ready", CapabilityKeys.SERVER_READY);
     assertEquals("server.save", CapabilityKeys.SERVER_SAVE);
     assertEquals("server.shutdown", CapabilityKeys.SERVER_SHUTDOWN);
     assertEquals("server.restart.script", CapabilityKeys.SERVER_RESTART_SCRIPT);
