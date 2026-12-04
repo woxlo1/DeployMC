@@ -33,6 +33,16 @@ public final class CapabilityCatalog {
         "Parse only the fields the platform provides; leave unknown fields unknown.");
     add(
         definitions,
+        CapabilityKeys.LOG_ATTRIBUTION,
+        "Provide evidence-backed plugin attribution for each log line.",
+        "Report attribution as unknown; unknown attribution cannot prove no attributed exception.");
+    add(
+        definitions,
+        CapabilityKeys.CONSOLE_COMMAND,
+        "Provide a host-configured console command boundary.",
+        "Report verification NOT_RUN; never construct commands from target files.");
+    add(
+        definitions,
         CapabilityKeys.COMMAND_DISPATCH,
         "Dispatch a console command on the platform's command thread.",
         "Reject command requests; never start a local process as a substitute.");
@@ -41,6 +51,16 @@ public final class CapabilityCatalog {
         CapabilityKeys.COMMAND_OUTPUT,
         "Capture the output produced by a dispatched command.",
         "Report only that the command was accepted, not what it printed.");
+    add(
+        definitions,
+        CapabilityKeys.LOCAL_HTTP_PROBE,
+        "Provide a bounded local loopback-only HTTP probe.",
+        "Report verification NOT_RUN; never follow redirects or add credentials.");
+    add(
+        definitions,
+        CapabilityKeys.SERVER_READY,
+        "Provide authoritative server readiness after startup.",
+        "Report readiness as unknown or verification NOT_RUN; never infer from platform name.");
     add(
         definitions,
         CapabilityKeys.SERVER_SAVE,
