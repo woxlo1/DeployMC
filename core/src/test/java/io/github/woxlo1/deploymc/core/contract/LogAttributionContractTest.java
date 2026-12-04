@@ -17,8 +17,7 @@ import java.util.Properties;
 import org.junit.jupiter.api.Test;
 
 /**
- * PART 33.7 spec and fixture contract only. No product log consumer exists, and no parity with one
- * is claimed.
+ * PART 33.7 spec and fixture contract only. No log-corpus consumer or parity with one is claimed.
  */
 class LogAttributionContractTest {
 
