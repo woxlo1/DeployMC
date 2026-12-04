@@ -1,9 +1,12 @@
 # Verification and health-check contract
 
-> **Status: WP-5.6 normative contract (2026-12-04).** Design contract only. No health-check
-> execution, deployment transition consumer, platform product wiring, or restart success claim is
-> implemented by this commit. The deployment state machine remains
-> [`state-machine.md`](state-machine.md). Rollback execution and safe-state recovery remain WP-5.7.
+> **Status: WP-5.6 normative contract and core implementation (2026-12-04).** Contract PR #289
+> and implementation PR #290 are merged. Java 8 `core.verification` implements `VerificationEngine`,
+> `VerificationService`, closed checks/results, bounded host probes, log attribution, local HTTP
+> probing, EN/JA localization, persisted results, and fail-closed `VERIFYING` transitions. No platform
+> product wiring, real server evidence, restart success claim, REST route, or in-game consumer is
+> added. The deployment state machine remains [`state-machine.md`](state-machine.md). Rollback
+> execution and safe-state recovery remain WP-5.7.
 
 ## 1. Scope
 
@@ -91,7 +94,7 @@ custom checks are not part of WP-5.4 bundle `healthChecks`.
 
 ## 7. Deployment persistence
 
-On entering `VERIFYING`, `VerificationDeploymentService` reads persisted `DeploymentRecord`, uses
+On entering `VERIFYING`, `VerificationService` reads persisted `DeploymentRecord`, uses
 remaining absolute timeout, writes verification results with `DeploymentCoordinator.withVerification`,
 then calls `VERIFYING -> SUCCEEDED checks-passed` only if every required check is `PASSED`, else
 `VERIFYING -> FAILED check-failed`. `DeploymentRecord.verification` contains closed result names,

@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-03 (Phase 1 WP-1.4, both WP-1.5 stages, WP-1.6-WP-1.9, Phase 2 WP-2.1-WP-2.5,
+Last updated: 2026-12-04 (Phase 1 WP-1.4, both WP-1.5 stages, WP-1.6-WP-1.9, Phase 2 WP-2.1-WP-2.5,
 all merged WP-2.6 specification and adapter stages, the merged snapshot REST adapter implementation,
 and WP-5.3 staging with real Paper runtime evidence). GitHub merge evidence below was verified
 against `main` through `124e372`; PR #215 remains recorded below. All PART 35 fixtures are merged
@@ -2193,3 +2193,7 @@ WP-5.4 merged PR #283 at  d626a1, rebase-merged PR #284 at 0c1875, and closes i
 ## WP-5.5 Restart orchestration (issue #76)
 
 WP-5.5 contract PR #286 `d57f3420c4b0542425ae09b44da7abde772193a9`; implementation PR #287 `da12f0f68dd3d00737391ed7d734961d44cc0c3d` rebase-merged; final evidence closes #76. Java 8 core restart orchestration + Bukkit save-all/notification + Web `/readyz` reconnect; no restart command/REST/in-game/real supervisor/real Spigot/real Paper/WebSocket/WP-5.6/WP-5.7/release claim. Local 8/8 + Spotless + commitlint + diff + spec + 15 core tests + 196 Web; PR checks; PR #287 post-merge CI 47079538469 CodeQL 47079538501 Scorecard 47079538548; Japanese comments. D-001/D-002 unchanged.
+
+## WP-5.6 Verification and health checks (issue #77)
+
+WP-5.6 contract PR #289 `acaf86188cd9329beae908a8d0ce60cdbea93eef`; implementation PR #290 `05648d232233fe88c2b6a154f87ee774aa0cc253` rebase-merged; final evidence closes #77. Java 8 `core.verification` `VerificationEngine`/`VerificationService`, seven closed checks, six closed statuses, only all-`PASSED` success, bounded probes, known complete logs, no `UNKNOWN`, `NOT_RUN`, `NOT_IMPLEMENTED`, `TIMEOUT`, `FAILED` success, `VERIFYING -> SUCCEEDED checks-passed`, `VERIFYING -> FAILED check-failed`, persisted `messageKey`/`code`, `CONSOLE_COMMAND`, `COMMAND_OUTPUT`, `CommandProbe`, `CommandOutput`, `LOCAL_HTTP_PROBE`, `HttpProbe`, `LocalHttpProbe`, loopback-only no-proxy no-redirect no-credential HTTP, `core.console`, EN/JA, WP-5.4 unchanged, no WP-5.7. `CapabilityCatalog`/Bukkit fail closed. Local commitlint + `node tools/build/verify-all.cjs` 8/8 + Spotless + diff + core test PASS; PR checks; PR #290 post-merge CI `47292574149`, CodeQL `47292573949`, Scorecard `47292574020`; PR #289 post-merge `47284057250`, `47284057350`, `47284057465`; Japanese comments. Server-free; no platform wiring/running server/full integration/browser/WebSocket/in-game/real evidence; `listfiles.txt` untouched; D-001/D-002 unchanged.
