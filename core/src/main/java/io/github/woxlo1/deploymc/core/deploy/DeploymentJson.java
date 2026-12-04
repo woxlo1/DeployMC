@@ -249,10 +249,29 @@ public final class DeploymentJson {
     if (checks.size() > 100) {
       throw new IllegalArgumentException("verification checks are too large");
     }
+    Set<String> allowedCheckKeys =
+        new HashSet<String>(Arrays.asList("name", "result", "messageKey", "code"));
     for (Object entry : checks) {
-      Map<String, Object> check = requireExactMap(entry, "check", "name", "result");
+      if (!(entry instanceof Map)) {
+        throw new IllegalArgumentException("invalid verification check");
+      }
+      Map<?, ?> check = (Map<?, ?>) entry;
+      if (!check.keySet().containsAll(Arrays.asList("name", "result"))) {
+        throw new IllegalArgumentException("invalid verification check keys");
+      }
+      for (Object key : check.keySet()) {
+        if (!(key instanceof String) || !allowedCheckKeys.contains(key)) {
+          throw new IllegalArgumentException("invalid verification check keys");
+        }
+      }
       requireText(check.get("name"), 1, 128, "check name");
       requireText(check.get("result"), 1, 64, "check result");
+      if (check.containsKey("messageKey")) {
+        requireText(check.get("messageKey"), 1, 128, "check message key");
+      }
+      if (check.containsKey("code")) {
+        requireText(check.get("code"), 1, 128, "check code");
+      }
     }
   }
 
