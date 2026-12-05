@@ -77,6 +77,63 @@ public final class RollbackService {
         Collections.emptyList());
   }
 
+  /**
+   * Full WP-5.7 rollback. `ROLLED_BACK` only after restoration + optional restart + every check
+   * PASSED.
+   */
+  public RollbackResult rollback(
+      RollbackPlan plan,
+      RollbackRestart restart,
+      io.github.woxlo1.deploymc.core.verification.VerificationEngine verificationEngine,
+      long verificationTimeoutSeconds)
+      throws Exception {
+    RollbackResult restored = restore(plan);
+    if (restored.status() != RollbackStatus.RESTORED) {
+      throw new IOException("restored verification failed");
+    }
+
+    int restartAttempt = plan.restartAttempt();
+    if (plan.restartRequired()) {
+      if (plan.originalRestartMode() == io.github.woxlo1.deploymc.core.restart.RestartMode.NONE) {
+        throw new IOException("unknown restart");
+      }
+      if (restartAttempt >= plan.maxRestartAttempts()) {
+        throw new IOException("restart attempt limit");
+      }
+      restartAttempt++;
+      RollbackRestartResult restarted =
+          restart.restart(
+              new RollbackRequest(
+                  plan.deploymentId(), plan.originalRestartMode(), true, restartAttempt));
+      if (restarted == null || restarted.status() == RollbackRestartResult.Status.NOT_IMPLEMENTED) {
+        throw new IOException("rollback restart not implemented");
+      }
+      if (restarted.status() == RollbackRestartResult.Status.UNKNOWN
+          || restarted.status() == RollbackRestartResult.Status.FAILED) {
+        throw new IOException("rollback restart failed");
+      }
+    }
+
+    io.github.woxlo1.deploymc.core.verification.VerificationSummary verification =
+        verificationEngine.verify(
+            io.github.woxlo1.deploymc.core.verification.VerificationRequest.of(
+                plan.verification(), verificationTimeoutSeconds));
+    if (!verification.checksPassed()) {
+      throw new IOException("rollback verification failed");
+    }
+
+    return RollbackResult.of(
+        plan.deploymentId(),
+        RollbackStatus.ROLLED_BACK,
+        "rollback.restored-verified",
+        "RESTORED_VERIFIED",
+        plan.attempt(),
+        restartAttempt,
+        plan.preDeploymentSnapshotIds(),
+        plan.failedStateSnapshotIds(),
+        verification.results());
+  }
+
   private void restoreOne(String deploymentId, RollbackOperation operation)
       throws SnapshotStoreException, SandboxRejectionException, IOException {
     SandboxPath target = resolver.resolve(operation.targetPath(), SandboxAccessMode.WRITE);
