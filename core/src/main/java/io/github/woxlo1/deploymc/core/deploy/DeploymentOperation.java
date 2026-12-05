@@ -93,7 +93,7 @@ public final class DeploymentOperation {
     return result;
   }
 
-  static List<DeploymentOperation> fromJsonObjects(Object raw) {
+  public static List<DeploymentOperation> fromJsonObjects(Object raw) {
     if (!(raw instanceof List)) {
       throw new IllegalArgumentException("manifest is not an array");
     }
