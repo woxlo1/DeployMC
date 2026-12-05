@@ -10,6 +10,7 @@ import { useShortcuts } from '../hooks/useShortcuts';
 import { isUserLocale, USER_LOCALES, type Locale, type Translator, type UserLocale } from '../i18n';
 import { AUTH_KEYS, EDITOR_KEYS, SHELL_KEYS } from '../i18n/keys';
 import { useToast } from '../toast/context';
+import { DeploymentPanel } from './DeploymentPanel';
 import { DoctorPanel } from './DoctorPanel';
 import { ErrorBoundary } from './ErrorBoundary';
 import { EventStatus } from './EventStatus';
@@ -279,6 +280,7 @@ export function AppShell({
                   {t(SHELL_KEYS.appPluginsCount, { count: 3 })}
                 </p>
               ) : undefined}
+              {location.route.id === 'deployments' ? <DeploymentPanel t={t} /> : undefined}
               {location.route.id === 'identity' ? <IdentityPanel t={t} /> : undefined}
               {location.route.id === 'files' ? (
                 <FileExplorer
