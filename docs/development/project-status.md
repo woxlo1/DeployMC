@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-04 (Phase 1 WP-1.4, both WP-1.5 stages, WP-1.6-WP-1.9, Phase 2 WP-2.1-WP-2.5,
+Last updated: 2026-12-05 (Phase 1 WP-1.4, both WP-1.5 stages, WP-1.6-WP-1.9, Phase 2 WP-2.1-WP-2.5,
 all merged WP-2.6 specification and adapter stages, the merged snapshot REST adapter implementation,
 and WP-5.3 staging with real Paper runtime evidence). GitHub merge evidence below was verified
 against `main` through `124e372`; PR #215 remains recorded below. All PART 35 fixtures are merged
@@ -2197,3 +2197,8 @@ WP-5.5 contract PR #286 `d57f3420c4b0542425ae09b44da7abde772193a9`; implementati
 ## WP-5.6 Verification and health checks (issue #77)
 
 WP-5.6 contract PR #289 `acaf86188cd9329beae908a8d0ce60cdbea93eef`; implementation PR #290 `05648d232233fe88c2b6a154f87ee774aa0cc253` rebase-merged; final evidence closes #77. Java 8 `core.verification` `VerificationEngine`/`VerificationService`, seven closed checks, six closed statuses, only all-`PASSED` success, bounded probes, known complete logs, no `UNKNOWN`, `NOT_RUN`, `NOT_IMPLEMENTED`, `TIMEOUT`, `FAILED` success, `VERIFYING -> SUCCEEDED checks-passed`, `VERIFYING -> FAILED check-failed`, persisted `messageKey`/`code`, `CONSOLE_COMMAND`, `COMMAND_OUTPUT`, `CommandProbe`, `CommandOutput`, `LOCAL_HTTP_PROBE`, `HttpProbe`, `LocalHttpProbe`, loopback-only no-proxy no-redirect no-credential HTTP, `core.console`, EN/JA, WP-5.4 unchanged, no WP-5.7. `CapabilityCatalog`/Bukkit fail closed. Local commitlint + `node tools/build/verify-all.cjs` 8/8 + Spotless + diff + core test PASS; PR checks; PR #290 post-merge CI `47292574149`, CodeQL `47292573949`, Scorecard `47292574020`; PR #289 post-merge `47284057250`, `47284057350`, `47284057465`; Japanese comments. Server-free; no platform wiring/running server/full integration/browser/WebSocket/in-game/real evidence; `listfiles.txt` untouched; D-001/D-002 unchanged.
+
+## WP-5.7 Automatic rollback, boot-loop protection, and safe state (issue #78)
+
+WP-5.7 contract PR #292 `17492ed`; implementation PR #293 `592ff9c`; this final evidence PR closes #78. Java 8 `core.rollback`; `AutomaticRollback`, exact restoration + verification `RollbackService`, `RollbackPolicy`, `RollbackPlan`, `RollbackOperation`, `RollbackProgress`, `RollbackRestart`, `RollbackResult`, `RollbackStatus`, persisted `BootLoopGuard`, `SAFE_STATE`, authorized human `SafeStateService.acknowledge`, `SafeStateAcknowledgment`; EN/JA; manual offline recovery. `ROLLBACK_FAILED`, `SAFE_STATE`, `UNKNOWN`, `NOT_RUN`, `NOT_IMPLEMENTED`, `TIMEOUT`, `FAILED`, `RESTARTING`, `RESTART_PENDING`, `RESTORED`, `VERIFYING` no success; no automatic restart/retry/resume/clear/ack; `SAFE_STATE` no target writes; no WP-5.4/WP-5.6 change; no platform wiring/running server/full integration/real restart/supervisor/real snapshot/release claim. Post-merge `47454903731`, `47454903778`, `47454903769`. D-001/D-002 unchanged; `listfiles.txt` untouched.
+
