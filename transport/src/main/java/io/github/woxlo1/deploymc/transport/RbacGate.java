@@ -28,6 +28,10 @@ public final class RbacGate {
   public static final String PERMISSION_SNAPSHOTS_READ = "snapshots.read";
   public static final String PERMISSION_SNAPSHOTS_RESTORE = "snapshots.restore";
   public static final String PERMISSION_SNAPSHOTS_PRUNE = "snapshots.prune";
+  public static final String PERMISSION_DEPLOYMENTS_READ = "deployments.read";
+  public static final String PERMISSION_DEPLOYMENTS_CREATE = "deployments.create";
+  public static final String PERMISSION_DEPLOYMENTS_CANCEL = "deployments.cancel";
+  public static final String PERMISSION_DEPLOYMENTS_ROLLBACK = "deployments.rollback";
   public static final String PERMISSION_CONSOLE_READ = "console.read";
   public static final String PERMISSION_AUDIT_READ = "audit.read";
   public static final String PERMISSION_AUDIT_EXPORT = "audit.export";
@@ -37,6 +41,7 @@ public final class RbacGate {
   /** Non-empty sentinel that no decoder can produce; the sandbox resolver always rejects it. */
   private static final String INVALID_PATH = "\u0000";
 
+  private static final String PREFIX_DEPLOYMENTS = "/api/v1/deployments";
   private static final String FILES_PREFIX = "/api/v1/files";
   private static final String AUDIT_PATH = "/api/v1/audit";
   private static final String AUDIT_EXPORT_PATH = AUDIT_PATH + "/export";
@@ -90,6 +95,8 @@ public final class RbacGate {
         return evaluator.authorize(context, PERMISSION_FILES_READ, null);
       case SNAPSHOTS:
         return authorizeSnapshots(request);
+      case DEPLOYMENTS:
+        return authorizeDeployments(request);
       case AUDIT:
         return authorizeAudit(request);
       case METRICS:
@@ -140,6 +147,25 @@ public final class RbacGate {
     }
     if ("GET".equals(method) || "HEAD".equals(method)) {
       return evaluator.authorize(request.context(), PERMISSION_SNAPSHOTS_READ, null);
+    }
+    return unknown(request.context());
+  }
+
+  private AuthorizationDecision authorizeDeployments(HttpRequest request) {
+    String method = request.method().toUpperCase(Locale.ROOT);
+    String path = request.path();
+    if ("GET".equals(method) || "HEAD".equals(method)) {
+      return evaluator.authorize(request.context(), PERMISSION_DEPLOYMENTS_READ, null);
+    }
+    if ("POST".equals(method)
+        && (path.equals(PREFIX_DEPLOYMENTS) || path.equals(PREFIX_DEPLOYMENTS + "/"))) {
+      return evaluator.authorize(request.context(), PERMISSION_DEPLOYMENTS_CREATE, null);
+    }
+    if ("POST".equals(method) && path.endsWith("/cancel")) {
+      return evaluator.authorize(request.context(), PERMISSION_DEPLOYMENTS_CANCEL, null);
+    }
+    if ("POST".equals(method) && path.endsWith("/rollback")) {
+      return evaluator.authorize(request.context(), PERMISSION_DEPLOYMENTS_ROLLBACK, null);
     }
     return unknown(request.context());
   }
