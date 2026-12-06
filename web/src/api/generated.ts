@@ -4,9 +4,9 @@
  * Regenerate with: npm run generate:web-client --prefix tools/spec
  */
 export const API_SPEC_VERSION = "0.1.0" as const;
-export const API_SPEC_SHA256 = "c8dd943ee5ed2a19df38c299aa5c24cd506e1535e8418c8056a9ed17c95940ab" as const;
-export const API_OPERATION_IDS: readonly ApiOperationId[] = ["createFileEntry", "deleteFileEntry", "diffSnapshots", "exportAudit", "getCurrentIdentity", "getDoctorReport", "getHealth", "getMetrics", "getReadiness", "getServer", "getSnapshot", "getSnapshotContent", "listFiles", "listSnapshots", "moveFileEntry", "pruneSnapshots", "queryAudit", "readFileContent", "restoreSnapshot", "uploadFileContent", "validateFileContent", "verifyAudit", "writeFileContent"];
-export type ApiOperationId = "createFileEntry" | "deleteFileEntry" | "diffSnapshots" | "exportAudit" | "getCurrentIdentity" | "getDoctorReport" | "getHealth" | "getMetrics" | "getReadiness" | "getServer" | "getSnapshot" | "getSnapshotContent" | "listFiles" | "listSnapshots" | "moveFileEntry" | "pruneSnapshots" | "queryAudit" | "readFileContent" | "restoreSnapshot" | "uploadFileContent" | "validateFileContent" | "verifyAudit" | "writeFileContent";
+export const API_SPEC_SHA256 = "8dab6f0e3f290ba0314508bcbfac2fdaeb3f7ada9b17f45003eb77aa252f80da" as const;
+export const API_OPERATION_IDS: readonly ApiOperationId[] = ["acknowledgeSafeState", "cancelDeployment", "createDeployment", "createFileEntry", "deleteFileEntry", "diffSnapshots", "exportAudit", "getCurrentIdentity", "getDoctorReport", "getHealth", "getMetrics", "getReadiness", "getServer", "getSnapshot", "getSnapshotContent", "listDeployments", "listFiles", "listSnapshots", "moveFileEntry", "pruneSnapshots", "queryAudit", "readDeployment", "readFileContent", "restoreSnapshot", "rollbackDeployment", "uploadFileContent", "validateFileContent", "verifyAudit", "writeFileContent"];
+export type ApiOperationId = "acknowledgeSafeState" | "cancelDeployment" | "createDeployment" | "createFileEntry" | "deleteFileEntry" | "diffSnapshots" | "exportAudit" | "getCurrentIdentity" | "getDoctorReport" | "getHealth" | "getMetrics" | "getReadiness" | "getServer" | "getSnapshot" | "getSnapshotContent" | "listDeployments" | "listFiles" | "listSnapshots" | "moveFileEntry" | "pruneSnapshots" | "queryAudit" | "readDeployment" | "readFileContent" | "restoreSnapshot" | "rollbackDeployment" | "uploadFileContent" | "validateFileContent" | "verifyAudit" | "writeFileContent";
 
 export interface ApiParameterDescriptor {
   readonly name: string;
@@ -28,6 +28,42 @@ export interface ApiOperationDescriptor {
 }
 
 export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescriptor>> = {
+  acknowledgeSafeState: {
+    operationId: "acknowledgeSafeState",
+    method: "POST",
+    path: "/api/v1/deployments/{id}/safe-state/acknowledge",
+    tag: "Deployments",
+    parameters: [{ name: "id", in: "path", required: true }],
+    hasRequestBody: true,
+    successStatuses: [200],
+    successSchema: null,
+    errorStatuses: [400, 401, 403, 409, 501],
+    authenticated: true,
+  },
+  cancelDeployment: {
+    operationId: "cancelDeployment",
+    method: "POST",
+    path: "/api/v1/deployments/{id}/cancel",
+    tag: "Deployments",
+    parameters: [{ name: "id", in: "path", required: true }],
+    hasRequestBody: false,
+    successStatuses: [200],
+    successSchema: null,
+    errorStatuses: [401, 403, 409],
+    authenticated: true,
+  },
+  createDeployment: {
+    operationId: "createDeployment",
+    method: "POST",
+    path: "/api/v1/deployments",
+    tag: "Deployments",
+    parameters: [],
+    hasRequestBody: true,
+    successStatuses: [200, 201],
+    successSchema: null,
+    errorStatuses: [400, 401, 403, 409],
+    authenticated: true,
+  },
   createFileEntry: {
     operationId: "createFileEntry",
     method: "POST",
@@ -172,6 +208,18 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     errorStatuses: [401, 403, 404, 409, 416, 429, 500, 503],
     authenticated: true,
   },
+  listDeployments: {
+    operationId: "listDeployments",
+    method: "GET",
+    path: "/api/v1/deployments",
+    tag: "Deployments",
+    parameters: [],
+    hasRequestBody: false,
+    successStatuses: [200],
+    successSchema: null,
+    errorStatuses: [401, 403],
+    authenticated: true,
+  },
   listFiles: {
     operationId: "listFiles",
     method: "GET",
@@ -232,6 +280,18 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     errorStatuses: [400, 401, 403, 429, 500, 503],
     authenticated: true,
   },
+  readDeployment: {
+    operationId: "readDeployment",
+    method: "GET",
+    path: "/api/v1/deployments/{id}",
+    tag: "Deployments",
+    parameters: [{ name: "id", in: "path", required: true }],
+    hasRequestBody: false,
+    successStatuses: [200],
+    successSchema: null,
+    errorStatuses: [401, 403, 404],
+    authenticated: true,
+  },
   readFileContent: {
     operationId: "readFileContent",
     method: "GET",
@@ -254,6 +314,18 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     successStatuses: [200],
     successSchema: "RestoreResult",
     errorStatuses: [401, 403, 404, 409, 412, 428, 429, 500, 503],
+    authenticated: true,
+  },
+  rollbackDeployment: {
+    operationId: "rollbackDeployment",
+    method: "POST",
+    path: "/api/v1/deployments/{id}/rollback",
+    tag: "Deployments",
+    parameters: [{ name: "id", in: "path", required: true }],
+    hasRequestBody: false,
+    successStatuses: [200],
+    successSchema: null,
+    errorStatuses: [401, 403, 409, 501],
     authenticated: true,
   },
   uploadFileContent: {
@@ -309,6 +381,9 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
 export const API_PERMISSION_IDENTIFIERS: readonly string[] = ["server.read", "files.read", "files.write", "files.delete", "files.upload", "snapshots.read", "snapshots.restore", "snapshots.prune", "deployments.read", "deployments.create", "deployments.create.jar", "deployments.approve", "deployments.cancel", "deployments.rollback", "server.restart", "console.read", "console.command", "audit.read", "audit.export", "tokens.manage.self", "tokens.manage.all", "webhooks.manage", "users.read"];
 
 export interface ApiSuccessSchemaMap {
+  readonly acknowledgeSafeState: null;
+  readonly cancelDeployment: null;
+  readonly createDeployment: null;
   readonly createFileEntry: "FileWriteResult";
   readonly deleteFileEntry: null;
   readonly diffSnapshots: "SnapshotDiff";
@@ -321,19 +396,49 @@ export interface ApiSuccessSchemaMap {
   readonly getServer: "ServerInfo";
   readonly getSnapshot: "SnapshotRecord";
   readonly getSnapshotContent: null;
+  readonly listDeployments: null;
   readonly listFiles: "FileList";
   readonly listSnapshots: "SnapshotList";
   readonly moveFileEntry: "FileEntry";
   readonly pruneSnapshots: "RetentionReport";
   readonly queryAudit: "AuditQueryResult";
+  readonly readDeployment: null;
   readonly readFileContent: null;
   readonly restoreSnapshot: "RestoreResult";
+  readonly rollbackDeployment: null;
   readonly uploadFileContent: "FileWriteResult";
   readonly validateFileContent: "ValidationResponse";
   readonly verifyAudit: "AuditVerificationReport";
   readonly writeFileContent: "FileWriteResult";
 }
 
+export type RestartMode = "shutdown-only" | "spigot-restart-script" | "none";
+export interface RollbackOperation {
+  readonly targetPath: string;
+  readonly operationIndex: number;
+  readonly preDeploymentSnapshotId: string;
+  readonly kind: string;
+  readonly order: number;
+}
+export interface RollbackProgress {
+  readonly completedOperationIndices: readonly number[];
+  readonly restoredSnapshotIds: readonly string[];
+}
+export interface RollbackPlan {
+  readonly deploymentId: string;
+  readonly originalState: string;
+  readonly originalRestartMode: RestartMode;
+  readonly restartRequired: boolean;
+  readonly operations: readonly RollbackOperation[];
+  readonly preDeploymentSnapshotIds: readonly string[];
+  readonly failedStateSnapshotIds: readonly string[];
+  readonly verification: readonly Record<string, never>[];
+  readonly maxRollbackAttempts: number;
+  readonly maxRestartAttempts: number;
+  readonly attempt: number;
+  readonly restartAttempt: number;
+  readonly progress: RollbackProgress;
+}
 export interface Health {
   readonly status: "ok";
 }
@@ -658,6 +763,10 @@ export interface AuditVerificationReport {
 }
 
 export interface ApiComponents {
+  readonly RestartMode: RestartMode;
+  readonly RollbackOperation: RollbackOperation;
+  readonly RollbackProgress: RollbackProgress;
+  readonly RollbackPlan: RollbackPlan;
   readonly Health: Health;
   readonly Readiness: Readiness;
   readonly ReadinessCheck: ReadinessCheck;
