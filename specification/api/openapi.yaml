@@ -78,6 +78,147 @@ tags:
       itself audited, and the log never contains credentials or file contents.
 
 paths:
+  /api/v1/deployments:
+    get:
+      operationId: listDeployments
+      tags: [Deployments]
+      summary: List deployments
+      description: Authenticated. Requires deployments.read. Unknown records are not success.
+      responses:
+        '200':
+          description: Bounded deployment records.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      operationId: createDeployment
+      tags: [Deployments]
+      summary: Create deployment
+      description: Authenticated. Requires deployments.create. Sandbox paths only; no target writes in browser.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [idempotencyKey, idempotencyFingerprint, manifest]
+              properties:
+                idempotencyKey: { type: string, maxLength: 128 }
+                idempotencyFingerprint: { type: string, pattern: '^[0-9a-f]{64}$' }
+                source: { type: string, enum: [ui, api, cli, action, system] }
+                manifest:
+                  type: array
+                  minItems: 1
+                  maxItems: 1000
+                  items:
+                    type: object
+                    required: [path, kind, artifactId, expectedSha256, idempotent]
+                    properties:
+                      path: { type: string, maxLength: 4096 }
+                      kind: { type: string, maxLength: 64 }
+                      artifactId: { type: string, maxLength: 256 }
+                      expectedSha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+                      idempotent: { type: boolean }
+      responses:
+        '200': { description: Idempotent replay. }
+        '201': { description: Created. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/deployments/{id}:
+    get:
+      operationId: readDeployment
+      tags: [Deployments]
+      summary: Read deployment
+      description: Authenticated. Requires deployments.read. Unknown is not success.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 128 }
+      responses:
+        '200': { description: Deployment record. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/deployments/{id}/cancel:
+    post:
+      operationId: cancelDeployment
+      tags: [Deployments]
+      summary: Cancel deployment
+      description: Authenticated. Requires deployments.cancel. Legal transitions only.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 128 }
+      responses:
+        '200': { description: Cancelled. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/deployments/{id}/rollback:
+    post:
+      operationId: rollbackDeployment
+      tags: [Deployments]
+      summary: Rollback deployment
+      description: Authenticated. Requires deployments.rollback. NOT_IMPLEMENTED is not success.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 128 }
+      responses:
+        '200': { description: ROLLED_BACK only after restoration verification. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '501': { description: NOT_IMPLEMENTED. }
+  /api/v1/deployments/{id}/safe-state/acknowledge:
+    post:
+      operationId: acknowledgeSafeState
+      tags: [Deployments]
+      summary: Acknowledge safe state
+      description: |
+        Authenticated human. Requires deployments.rollback. Does not clear SAFE_STATE, restore,
+        restart, or produce ROLLED_BACK. Requires a known evidenceDigest; UNKNOWN is rejected.
+        NOT_IMPLEMENTED is not success.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [evidenceDigest]
+              properties:
+                reason: { type: string, maxLength: 256 }
+                scope: { type: string, maxLength: 128 }
+                acknowledgmentId: { type: string, maxLength: 256 }
+                evidenceDigest: { type: string, maxLength: 256, pattern: '^(?!UNKNOWN$).+' }
+      responses:
+        '200': { description: Acknowledgment recorded; SAFE_STATE remains. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '501': { description: NOT_IMPLEMENTED. }
   /healthz:
     get:
       operationId: getHealth
@@ -1696,6 +1837,80 @@ components:
             $ref: '#/components/schemas/Problem'
 
   schemas:
+    RestartMode:
+      type: string
+      enum: [shutdown-only, spigot-restart-script, none]
+
+    RollbackOperation:
+      type: object
+      additionalProperties: false
+      required: [targetPath, operationIndex, preDeploymentSnapshotId, kind, order]
+      properties:
+        targetPath: { type: string, maxLength: 4096 }
+        operationIndex: { type: integer, minimum: 0 }
+        preDeploymentSnapshotId: { type: string, maxLength: 128 }
+        kind: { type: string }
+        order: { type: integer, minimum: 0 }
+
+    RollbackProgress:
+      type: object
+      additionalProperties: false
+      required: [completedOperationIndices, restoredSnapshotIds]
+      properties:
+        completedOperationIndices:
+          type: array
+          items: { type: integer, minimum: 0 }
+        restoredSnapshotIds:
+          type: array
+          items: { type: string, maxLength: 128 }
+
+    RollbackPlan:
+      type: object
+      additionalProperties: false
+      required:
+        - deploymentId
+        - originalState
+        - originalRestartMode
+        - restartRequired
+        - operations
+        - preDeploymentSnapshotIds
+        - failedStateSnapshotIds
+        - verification
+        - maxRollbackAttempts
+        - maxRestartAttempts
+        - attempt
+        - restartAttempt
+        - progress
+      properties:
+        deploymentId: { type: string, maxLength: 128 }
+        originalState: { type: string }
+        originalRestartMode:
+          $ref: '#/components/schemas/RestartMode'
+        restartRequired: { type: boolean }
+        operations:
+          type: array
+          minItems: 1
+          maxItems: 1000
+          items:
+            $ref: '#/components/schemas/RollbackOperation'
+        preDeploymentSnapshotIds:
+          type: array
+          maxItems: 1000
+          items: { type: string, maxLength: 128 }
+        failedStateSnapshotIds:
+          type: array
+          maxItems: 1000
+          items: { type: string, maxLength: 128 }
+        verification:
+          type: array
+          items: { type: object }
+        maxRollbackAttempts: { type: integer, minimum: 0, maximum: 10 }
+        maxRestartAttempts: { type: integer, minimum: 0, maximum: 10 }
+        attempt: { type: integer, minimum: 0 }
+        restartAttempt: { type: integer, minimum: 0 }
+        progress:
+          $ref: '#/components/schemas/RollbackProgress'
+
     Health:
       type: object
       additionalProperties: false

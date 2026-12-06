@@ -167,6 +167,9 @@ public final class RbacGate {
     if ("POST".equals(method) && path.endsWith("/rollback")) {
       return evaluator.authorize(request.context(), PERMISSION_DEPLOYMENTS_ROLLBACK, null);
     }
+    if ("POST".equals(method) && path.endsWith("/safe-state/acknowledge")) {
+      return evaluator.authorize(request.context(), PERMISSION_DEPLOYMENTS_ROLLBACK, null);
+    }
     return unknown(request.context());
   }
 
