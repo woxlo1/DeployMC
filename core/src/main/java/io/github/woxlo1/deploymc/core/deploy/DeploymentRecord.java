@@ -56,6 +56,11 @@ public final class DeploymentRecord {
     return new DeploymentRecord(values);
   }
 
+  /** Minimal factory for host-controlled persisted records; no validation is performed. */
+  public static DeploymentRecord fromValidatedRecord(Map<String, Object> values) {
+    return new DeploymentRecord(values);
+  }
+
   public Map<String, Object> values() {
     return values;
   }
