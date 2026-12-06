@@ -57,6 +57,38 @@ public class DeploymentApiHandler implements HttpHandler {
         null);
   }
 
+  /**
+   * Fully wired rollback boundary: builds {@link
+   * io.github.woxlo1.deploymc.core.rollback.RollbackService} over a real {@link
+   * io.github.woxlo1.deploymc.core.snapshot.SnapshotStore} and a {@link RollbackPlanFactory}. No
+   * raw target write crosses this boundary; unbuildable plans and unwired capabilities remain
+   * NOT_IMPLEMENTED, never success.
+   */
+  public DeploymentApiHandler(
+      DeploymentCoordinator coordinator,
+      RbacEvaluator rbac,
+      DeploymentEventPublisher events,
+      io.github.woxlo1.deploymc.core.sandbox.SandboxResolver resolver,
+      io.github.woxlo1.deploymc.core.snapshot.SnapshotStore snapshots,
+      io.github.woxlo1.deploymc.core.rollback.SafeStateService safeStateService,
+      io.github.woxlo1.deploymc.core.rollback.RollbackRestart rollbackRestart,
+      io.github.woxlo1.deploymc.core.verification.VerificationEngine verificationEngine,
+      RollbackPlanSource rollbackPlanSource) {
+    this(
+        coordinator,
+        rbac,
+        events,
+        resolver,
+        snapshots == null
+            ? null
+            : new io.github.woxlo1.deploymc.core.rollback.RollbackService(
+                coordinator, snapshots, resolver),
+        safeStateService,
+        rollbackRestart,
+        verificationEngine,
+        rollbackPlanSource);
+  }
+
   public DeploymentApiHandler(
       DeploymentCoordinator coordinator,
       RbacEvaluator rbac,
