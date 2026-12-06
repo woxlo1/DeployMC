@@ -82,6 +82,9 @@ paths:
     get:
       operationId: listDeployments
       tags: [Deployments]
+      security:
+        - cloudflareAccess: []
+        - bearerAuth: []
       summary: List deployments
       description: Authenticated. Requires deployments.read. Unknown records are not success.
       responses:
@@ -104,6 +107,9 @@ paths:
     post:
       operationId: createDeployment
       tags: [Deployments]
+      security:
+        - cloudflareAccess: []
+        - bearerAuth: []
       summary: Create deployment
       description: Authenticated. Requires deployments.create. Sandbox paths only; no target writes in browser.
       requestBody:
@@ -141,6 +147,9 @@ paths:
     get:
       operationId: readDeployment
       tags: [Deployments]
+      security:
+        - cloudflareAccess: []
+        - bearerAuth: []
       summary: Read deployment
       description: Authenticated. Requires deployments.read. Unknown is not success.
       parameters:
@@ -157,6 +166,9 @@ paths:
     post:
       operationId: cancelDeployment
       tags: [Deployments]
+      security:
+        - cloudflareAccess: []
+        - bearerAuth: []
       summary: Cancel deployment
       description: Authenticated. Requires deployments.cancel. Legal transitions only.
       parameters:
@@ -173,6 +185,9 @@ paths:
     post:
       operationId: rollbackDeployment
       tags: [Deployments]
+      security:
+        - cloudflareAccess: []
+        - bearerAuth: []
       summary: Rollback deployment
       description: Authenticated. Requires deployments.rollback. NOT_IMPLEMENTED is not success.
       parameters:
@@ -190,6 +205,9 @@ paths:
     post:
       operationId: acknowledgeSafeState
       tags: [Deployments]
+      security:
+        - cloudflareAccess: []
+        - bearerAuth: []
       summary: Acknowledge safe state
       description: |
         Authenticated human. Requires deployments.rollback. Does not clear SAFE_STATE, restore,
