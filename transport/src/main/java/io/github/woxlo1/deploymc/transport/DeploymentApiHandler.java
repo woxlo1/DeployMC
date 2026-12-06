@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Objects;
 
 /** Authenticated minimal deployment REST boundary. No target writes; no unknown success. */
-public final class DeploymentApiHandler implements HttpHandler {
+public class DeploymentApiHandler implements HttpHandler {
 
   public static final String PREFIX = "/api/v1/deployments";
   public static final String PERMISSION_READ = "deployments.read";
@@ -26,6 +26,7 @@ public final class DeploymentApiHandler implements HttpHandler {
   private final io.github.woxlo1.deploymc.core.rollback.SafeStateService safeStateService;
   private final io.github.woxlo1.deploymc.core.rollback.RollbackRestart rollbackRestart;
   private final io.github.woxlo1.deploymc.core.verification.VerificationEngine verificationEngine;
+  private final RollbackPlanSource rollbackPlanSource;
 
   public DeploymentApiHandler(
       DeploymentCoordinator coordinator,
@@ -44,12 +45,35 @@ public final class DeploymentApiHandler implements HttpHandler {
       io.github.woxlo1.deploymc.core.rollback.SafeStateService safeStateService,
       io.github.woxlo1.deploymc.core.rollback.RollbackRestart rollbackRestart,
       io.github.woxlo1.deploymc.core.verification.VerificationEngine verificationEngine) {
+    this(
+        coordinator,
+        rbac,
+        events,
+        resolver,
+        rollbackService,
+        safeStateService,
+        rollbackRestart,
+        verificationEngine,
+        null);
+  }
+
+  public DeploymentApiHandler(
+      DeploymentCoordinator coordinator,
+      RbacEvaluator rbac,
+      DeploymentEventPublisher events,
+      io.github.woxlo1.deploymc.core.sandbox.SandboxResolver resolver,
+      io.github.woxlo1.deploymc.core.rollback.RollbackService rollbackService,
+      io.github.woxlo1.deploymc.core.rollback.SafeStateService safeStateService,
+      io.github.woxlo1.deploymc.core.rollback.RollbackRestart rollbackRestart,
+      io.github.woxlo1.deploymc.core.verification.VerificationEngine verificationEngine,
+      RollbackPlanSource rollbackPlanSource) {
     this.coordinator = Objects.requireNonNull(coordinator, "coordinator");
     this.rbac = Objects.requireNonNull(rbac, "rbac");
     this.events = events;
     this.resolver = Objects.requireNonNull(resolver, "resolver");
     this.rollbackService = rollbackService;
     this.safeStateService = safeStateService;
+    this.rollbackPlanSource = rollbackPlanSource;
     this.rollbackRestart = rollbackRestart;
     this.verificationEngine = verificationEngine;
   }
@@ -97,7 +121,8 @@ public final class DeploymentApiHandler implements HttpHandler {
       return problem(request, 403, "RBAC_DENIED");
     }
     try {
-      io.github.woxlo1.deploymc.core.config.YamlValue body = RequestJson.parse(request.body(), 1024 * 1024);
+      io.github.woxlo1.deploymc.core.config.YamlValue body =
+          RequestJson.parse(request.body(), 1024 * 1024);
       RequestJson.rejectUnknownFields(
           body, "idempotencyKey", "idempotencyFingerprint", "source", "manifest");
       RequestJson.requireFields(body, "idempotencyKey", "idempotencyFingerprint", "manifest");
@@ -155,7 +180,8 @@ public final class DeploymentApiHandler implements HttpHandler {
       io.github.woxlo1.deploymc.core.config.YamlValue item)
       throws RequestProblem, io.github.woxlo1.deploymc.core.sandbox.SandboxRejectionException {
     RequestJson.requireFields(item, "path", "kind", "artifactId", "expectedSha256", "idempotent");
-    RequestJson.rejectUnknownFields(item, "path", "kind", "artifactId", "expectedSha256", "idempotent");
+    RequestJson.rejectUnknownFields(
+        item, "path", "kind", "artifactId", "expectedSha256", "idempotent");
     io.github.woxlo1.deploymc.core.sandbox.SandboxPath path =
         resolver.resolve(
             RequestJson.requiredString(item, "path", 4096),
@@ -240,7 +266,7 @@ public final class DeploymentApiHandler implements HttpHandler {
       return problem(request, 403, "RBAC_DENIED");
     }
     try {
-      DeploymentRecord current = coordinator.read(id);
+      DeploymentRecord current = readCurrent(id);
       if (current == null || current.state() == null) {
         return problem(request, 409, "INVALID_TRANSITION");
       }
@@ -265,8 +291,7 @@ public final class DeploymentApiHandler implements HttpHandler {
       }
       io.github.woxlo1.deploymc.core.rollback.RollbackResult result =
           rollbackService.rollback(plan, rollbackRestart, verificationEngine, 30L);
-      return HttpResponse.json(
-          200, "{\"status\":\"" + escape(result.status().name()) + "\"}");
+      return HttpResponse.json(200, "{\"status\":\"" + escape(result.status().name()) + "\"}");
     } catch (DeploymentException failure) {
       return problem(request, 404, "UNKNOWN");
     } catch (Exception failure) {
@@ -280,7 +305,12 @@ public final class DeploymentApiHandler implements HttpHandler {
    */
   private io.github.woxlo1.deploymc.core.rollback.RollbackPlan rollbackPlan(
       DeploymentRecord current) {
-    return null;
+    return rollbackPlanSource == null ? null : rollbackPlanSource.plan(current);
+  }
+
+  /** Reads the current persisted record; overridable for tests. */
+  protected DeploymentRecord readCurrent(String id) throws DeploymentException {
+    return coordinator.read(id);
   }
 
   private HttpResponse acknowledgeSafeState(HttpRequest request, String id) {
@@ -310,7 +340,10 @@ public final class DeploymentApiHandler implements HttpHandler {
               acknowledgmentId == null ? java.util.UUID.randomUUID().toString() : acknowledgmentId,
               evidenceDigest);
       return HttpResponse.json(
-          200, "{\"acknowledged\":true,\"acknowledgmentId\":\"" + escape(ack.acknowledgmentId()) + "\"}");
+          200,
+          "{\"acknowledged\":true,\"acknowledgmentId\":\""
+              + escape(ack.acknowledgmentId())
+              + "\"}");
     } catch (RequestProblem invalid) {
       return problem(request, invalid.status(), invalid.code());
     } catch (io.github.woxlo1.deploymc.core.rollback.SafeStateException failure) {

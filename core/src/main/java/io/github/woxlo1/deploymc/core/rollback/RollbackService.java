@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Objects;
 
 /** WP-5.7 restoration boundary. Stops at `RESTORED`; no rollback verification or restart claim. */
-public final class RollbackService {
+public class RollbackService {
 
   public static final String SYSTEM_ACTOR = "system";
   public static final String RESTORED_MESSAGE_KEY = "rollback.restored";

@@ -16,7 +16,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.regex.Pattern;
 
 /** Bounded, server-free WP-5.6 verification engine. No rollback or target-file writes. */
-public final class VerificationEngine implements AutoCloseable {
+public class VerificationEngine implements AutoCloseable {
   private final VerificationProbes probes;
 
   public VerificationEngine(VerificationProbes probes) {
