@@ -95,6 +95,7 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
   private static final String FILES_CONTENT_PATH = FILES_PREFIX + "/content";
   private static final String FILES_MOVE_PATH = FILES_PREFIX + "/move";
   private static final String FILES_UPLOAD_PATH = FILES_PREFIX + "/upload";
+  private static final String DEPLOYMENTS_VALIDATE_PATH = "/api/v1/deployments/validate";
   private static final String REDACTED = "<redacted>";
   private static final Logger WATCHDOG_LOGGER =
       Logger.getLogger("io.github.woxlo1.deploymc.transport.watchdog");
@@ -576,7 +577,8 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
 
   private boolean isUploadRequest(FullHttpRequest request) {
     return "POST".equalsIgnoreCase(request.method().name())
-        && FILES_UPLOAD_PATH.equals(path(request.uri()));
+        && (FILES_UPLOAD_PATH.equals(path(request.uri()))
+            || DEPLOYMENTS_VALIDATE_PATH.equals(path(request.uri())));
   }
 
   private void rejectOrigin(ChannelHandlerContext context, FullHttpRequest request) {

@@ -88,9 +88,12 @@ function typeFor(document, schema) {
     case 'object':
       result = objectType(document, schema);
       break;
-    case 'array':
-      result = `readonly ${typeFor(document, schema.items)}[]`;
+    case 'array': {
+      const itemType = typeFor(document, schema.items);
+      const parenthesized = /[|&]/.test(itemType) ? `(${itemType})` : itemType;
+      result = `readonly ${parenthesized}[]`;
       break;
+    }
     case 'string':
       result = 'string';
       break;

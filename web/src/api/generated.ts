@@ -4,9 +4,9 @@
  * Regenerate with: npm run generate:web-client --prefix tools/spec
  */
 export const API_SPEC_VERSION = "0.1.0" as const;
-export const API_SPEC_SHA256 = "8dab6f0e3f290ba0314508bcbfac2fdaeb3f7ada9b17f45003eb77aa252f80da" as const;
-export const API_OPERATION_IDS: readonly ApiOperationId[] = ["acknowledgeSafeState", "cancelDeployment", "createDeployment", "createFileEntry", "deleteFileEntry", "diffSnapshots", "exportAudit", "getCurrentIdentity", "getDoctorReport", "getHealth", "getMetrics", "getReadiness", "getServer", "getSnapshot", "getSnapshotContent", "listDeployments", "listFiles", "listSnapshots", "moveFileEntry", "pruneSnapshots", "queryAudit", "readDeployment", "readFileContent", "restoreSnapshot", "rollbackDeployment", "uploadFileContent", "validateFileContent", "verifyAudit", "writeFileContent"];
-export type ApiOperationId = "acknowledgeSafeState" | "cancelDeployment" | "createDeployment" | "createFileEntry" | "deleteFileEntry" | "diffSnapshots" | "exportAudit" | "getCurrentIdentity" | "getDoctorReport" | "getHealth" | "getMetrics" | "getReadiness" | "getServer" | "getSnapshot" | "getSnapshotContent" | "listDeployments" | "listFiles" | "listSnapshots" | "moveFileEntry" | "pruneSnapshots" | "queryAudit" | "readDeployment" | "readFileContent" | "restoreSnapshot" | "rollbackDeployment" | "uploadFileContent" | "validateFileContent" | "verifyAudit" | "writeFileContent";
+export const API_SPEC_SHA256 = "0959cd1bd7506c5568f3cb5af822a1bf8a749dbff1fe075194d89b2e3e0cad9e" as const;
+export const API_OPERATION_IDS: readonly ApiOperationId[] = ["acknowledgeSafeState", "cancelDeployment", "createDeployment", "createFileEntry", "deleteFileEntry", "diffSnapshots", "exportAudit", "getCurrentIdentity", "getDoctorReport", "getHealth", "getMetrics", "getReadiness", "getServer", "getSnapshot", "getSnapshotContent", "listDeployments", "listFiles", "listSnapshots", "moveFileEntry", "pruneSnapshots", "queryAudit", "readDeployment", "readFileContent", "restoreSnapshot", "rollbackDeployment", "uploadFileContent", "validateDeploymentArtifact", "validateFileContent", "verifyAudit", "writeFileContent"];
+export type ApiOperationId = "acknowledgeSafeState" | "cancelDeployment" | "createDeployment" | "createFileEntry" | "deleteFileEntry" | "diffSnapshots" | "exportAudit" | "getCurrentIdentity" | "getDoctorReport" | "getHealth" | "getMetrics" | "getReadiness" | "getServer" | "getSnapshot" | "getSnapshotContent" | "listDeployments" | "listFiles" | "listSnapshots" | "moveFileEntry" | "pruneSnapshots" | "queryAudit" | "readDeployment" | "readFileContent" | "restoreSnapshot" | "rollbackDeployment" | "uploadFileContent" | "validateDeploymentArtifact" | "validateFileContent" | "verifyAudit" | "writeFileContent";
 
 export interface ApiParameterDescriptor {
   readonly name: string;
@@ -36,7 +36,7 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     parameters: [{ name: "id", in: "path", required: true }],
     hasRequestBody: true,
     successStatuses: [200],
-    successSchema: null,
+    successSchema: "DeploymentSafeStateAck",
     errorStatuses: [400, 401, 403, 409, 501],
     authenticated: true,
   },
@@ -48,7 +48,7 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     parameters: [{ name: "id", in: "path", required: true }],
     hasRequestBody: false,
     successStatuses: [200],
-    successSchema: null,
+    successSchema: "DeploymentRecord",
     errorStatuses: [401, 403, 409],
     authenticated: true,
   },
@@ -60,7 +60,7 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     parameters: [],
     hasRequestBody: true,
     successStatuses: [200, 201],
-    successSchema: null,
+    successSchema: "DeploymentRecord",
     errorStatuses: [400, 401, 403, 409],
     authenticated: true,
   },
@@ -216,7 +216,7 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     parameters: [],
     hasRequestBody: false,
     successStatuses: [200],
-    successSchema: null,
+    successSchema: "DeploymentList",
     errorStatuses: [401, 403],
     authenticated: true,
   },
@@ -288,7 +288,7 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     parameters: [{ name: "id", in: "path", required: true }],
     hasRequestBody: false,
     successStatuses: [200],
-    successSchema: null,
+    successSchema: "DeploymentRecord",
     errorStatuses: [401, 403, 404],
     authenticated: true,
   },
@@ -324,7 +324,7 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     parameters: [{ name: "id", in: "path", required: true }],
     hasRequestBody: false,
     successStatuses: [200],
-    successSchema: null,
+    successSchema: "DeploymentRollbackAck",
     errorStatuses: [401, 403, 409, 501],
     authenticated: true,
   },
@@ -338,6 +338,18 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     successStatuses: [200, 201],
     successSchema: "FileWriteResult",
     errorStatuses: [400, 401, 403, 404, 409, 412, 413, 415, 422, 428, 429, 500, 503],
+    authenticated: true,
+  },
+  validateDeploymentArtifact: {
+    operationId: "validateDeploymentArtifact",
+    method: "POST",
+    path: "/api/v1/deployments/validate",
+    tag: "Deployments",
+    parameters: [{ name: "filename", in: "query", required: true }],
+    hasRequestBody: true,
+    successStatuses: [200],
+    successSchema: "DeploymentArtifactValidation",
+    errorStatuses: [400, 401, 403, 413, 415],
     authenticated: true,
   },
   validateFileContent: {
@@ -381,9 +393,9 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
 export const API_PERMISSION_IDENTIFIERS: readonly string[] = ["server.read", "files.read", "files.write", "files.delete", "files.upload", "snapshots.read", "snapshots.restore", "snapshots.prune", "deployments.read", "deployments.create", "deployments.create.jar", "deployments.approve", "deployments.cancel", "deployments.rollback", "server.restart", "console.read", "console.command", "audit.read", "audit.export", "tokens.manage.self", "tokens.manage.all", "webhooks.manage", "users.read"];
 
 export interface ApiSuccessSchemaMap {
-  readonly acknowledgeSafeState: null;
-  readonly cancelDeployment: null;
-  readonly createDeployment: null;
+  readonly acknowledgeSafeState: "DeploymentSafeStateAck";
+  readonly cancelDeployment: "DeploymentRecord";
+  readonly createDeployment: "DeploymentRecord";
   readonly createFileEntry: "FileWriteResult";
   readonly deleteFileEntry: null;
   readonly diffSnapshots: "SnapshotDiff";
@@ -396,17 +408,18 @@ export interface ApiSuccessSchemaMap {
   readonly getServer: "ServerInfo";
   readonly getSnapshot: "SnapshotRecord";
   readonly getSnapshotContent: null;
-  readonly listDeployments: null;
+  readonly listDeployments: "DeploymentList";
   readonly listFiles: "FileList";
   readonly listSnapshots: "SnapshotList";
   readonly moveFileEntry: "FileEntry";
   readonly pruneSnapshots: "RetentionReport";
   readonly queryAudit: "AuditQueryResult";
-  readonly readDeployment: null;
+  readonly readDeployment: "DeploymentRecord";
   readonly readFileContent: null;
   readonly restoreSnapshot: "RestoreResult";
-  readonly rollbackDeployment: null;
+  readonly rollbackDeployment: "DeploymentRollbackAck";
   readonly uploadFileContent: "FileWriteResult";
+  readonly validateDeploymentArtifact: "DeploymentArtifactValidation";
   readonly validateFileContent: "ValidationResponse";
   readonly verifyAudit: "AuditVerificationReport";
   readonly writeFileContent: "FileWriteResult";
@@ -438,6 +451,135 @@ export interface RollbackPlan {
   readonly attempt: number;
   readonly restartAttempt: number;
   readonly progress: RollbackProgress;
+}
+export type DeploymentState = "CREATED" | "UPLOADING" | "VALIDATING" | "REJECTED" | "STAGED" | "AWAITING_APPROVAL" | "APPROVED" | "SNAPSHOTTING" | "APPLYING" | "RESTART_PENDING" | "RESTARTING" | "VERIFYING" | "SUCCEEDED" | "FAILED" | "ROLLING_BACK" | "ROLLED_BACK" | "ROLLBACK_FAILED" | "CANCELLED" | "SAFE_STATE";
+export type DeploymentSource = "ui" | "api" | "cli" | "action" | "system";
+export interface DeploymentManifestItem {
+  readonly path: string;
+  readonly kind: string;
+  readonly artifactId: string;
+  readonly expectedSha256: string;
+  readonly idempotent: boolean;
+}
+export interface DeploymentHistoryEntry {
+  readonly state: DeploymentState;
+  readonly at: string;
+  readonly actor: string;
+  readonly reasonCode: string;
+  readonly attempts: number;
+}
+export interface DeploymentApproval {
+  readonly actor: string;
+  readonly role: string;
+  readonly at: string;
+}
+export interface DeploymentRestartState {
+  readonly mode: RestartMode;
+  readonly requestedAt: string;
+  readonly operatorRequested: boolean;
+}
+export interface DeploymentVerificationCheck {
+  readonly name: string;
+  readonly result: "PASSED" | "FAILED" | "TIMEOUT" | "NOT_RUN" | "NOT_IMPLEMENTED" | "UNKNOWN";
+  readonly messageKey?: string;
+  readonly code?: string;
+}
+export interface DeploymentVerificationState {
+  readonly timeoutSeconds: number;
+  readonly checks: readonly DeploymentVerificationCheck[];
+}
+export interface DeploymentRollbackState {
+  readonly snapshotIds: readonly string[];
+  readonly attempts: number;
+  readonly result: string | null;
+}
+export interface DeploymentRecoveryState {
+  readonly plan: string;
+  readonly evaluatedAt: string;
+}
+export interface DeploymentRecord {
+  readonly schemaVersion: 1;
+  readonly id: string;
+  readonly idempotencyKey: string;
+  readonly idempotencyFingerprint: string;
+  readonly requester: string;
+  readonly source: DeploymentSource;
+  readonly state: DeploymentState;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly manifest: readonly DeploymentManifestItem[];
+  readonly validationReportRef: string | null;
+  readonly snapshots: {
+  readonly [key: string]: string;
+};
+  readonly approval: DeploymentApproval | null;
+  readonly restart: DeploymentRestartState | null;
+  readonly history: readonly DeploymentHistoryEntry[];
+  readonly verification: DeploymentVerificationState | null;
+  readonly rollback: DeploymentRollbackState | null;
+  readonly targetWritesOccurred: boolean;
+  readonly recovery: DeploymentRecoveryState | null;
+}
+export interface DeploymentList {
+  readonly items: readonly DeploymentRecord[];
+}
+export interface DeploymentRollbackAck {
+  readonly status: "RESTORING" | "RESTORED" | "RESTARTING" | "RESTART_PENDING" | "VERIFYING" | "ROLLED_BACK" | "ROLLBACK_FAILED" | "SAFE_STATE" | "UNKNOWN";
+}
+export interface DeploymentSafeStateAck {
+  readonly acknowledged: boolean;
+  readonly acknowledgmentId: string;
+}
+export interface DeploymentArtifactValidation {
+  readonly kind: "jar" | "bundle";
+  readonly filename: string;
+  readonly sha256: string;
+  readonly size: number;
+  readonly verdict: "ALLOW" | "REJECT";
+  readonly staticOnly: boolean;
+  readonly jar?: DeploymentJarValidation | null;
+  readonly bundle?: DeploymentBundleValidation | null;
+}
+export interface DeploymentJarValidation {
+  readonly checks: DeploymentJarChecks;
+  readonly descriptor?: DeploymentJarDescriptor | null;
+  readonly findings: readonly DeploymentJarFinding[];
+}
+export interface DeploymentJarChecks {
+  readonly zip: boolean;
+  readonly descriptor: boolean;
+  readonly platform: boolean;
+  readonly apiVersion: boolean;
+  readonly version: boolean;
+  readonly dependencies: boolean;
+  readonly hash: boolean;
+  readonly signature: boolean;
+}
+export interface DeploymentJarDescriptor {
+  readonly family: "BUKKIT" | "PAPER" | "BUNGEE" | "VELOCITY";
+  readonly entryName: string;
+  readonly name: string;
+  readonly version: string;
+  readonly main: string;
+  readonly apiVersion?: string | null;
+  readonly load?: string | null;
+  readonly dependencies: readonly string[];
+  readonly softDependencies: readonly string[];
+  readonly loadBefore: readonly string[];
+}
+export interface DeploymentJarFinding {
+  readonly severity: "ERROR" | "WARNING" | "INFO";
+  readonly code: string;
+  readonly pointer: string;
+  readonly parameters: readonly string[];
+}
+export interface DeploymentBundleValidation {
+  readonly version: number;
+  readonly deploymentId: string;
+  readonly createdAt?: string;
+  readonly operationCount: number;
+  readonly operationKinds: readonly ("CREATE_FILE" | "REPLACE_FILE" | "UPDATE_FOLDER_PLUGIN" | "DELETE_FILE")[];
+  readonly healthCheckCount: number;
 }
 export interface Health {
   readonly status: "ok";
@@ -767,6 +909,26 @@ export interface ApiComponents {
   readonly RollbackOperation: RollbackOperation;
   readonly RollbackProgress: RollbackProgress;
   readonly RollbackPlan: RollbackPlan;
+  readonly DeploymentState: DeploymentState;
+  readonly DeploymentSource: DeploymentSource;
+  readonly DeploymentManifestItem: DeploymentManifestItem;
+  readonly DeploymentHistoryEntry: DeploymentHistoryEntry;
+  readonly DeploymentApproval: DeploymentApproval;
+  readonly DeploymentRestartState: DeploymentRestartState;
+  readonly DeploymentVerificationCheck: DeploymentVerificationCheck;
+  readonly DeploymentVerificationState: DeploymentVerificationState;
+  readonly DeploymentRollbackState: DeploymentRollbackState;
+  readonly DeploymentRecoveryState: DeploymentRecoveryState;
+  readonly DeploymentRecord: DeploymentRecord;
+  readonly DeploymentList: DeploymentList;
+  readonly DeploymentRollbackAck: DeploymentRollbackAck;
+  readonly DeploymentSafeStateAck: DeploymentSafeStateAck;
+  readonly DeploymentArtifactValidation: DeploymentArtifactValidation;
+  readonly DeploymentJarValidation: DeploymentJarValidation;
+  readonly DeploymentJarChecks: DeploymentJarChecks;
+  readonly DeploymentJarDescriptor: DeploymentJarDescriptor;
+  readonly DeploymentJarFinding: DeploymentJarFinding;
+  readonly DeploymentBundleValidation: DeploymentBundleValidation;
   readonly Health: Health;
   readonly Readiness: Readiness;
   readonly ReadinessCheck: ReadinessCheck;
