@@ -125,6 +125,12 @@ public class DeploymentApiHandler implements HttpHandler {
       }
       return problem(request, 405, "METHOD_NOT_ALLOWED");
     }
+    if (request.path().equals(PREFIX + "/validate")) {
+      if ("POST".equals(method)) {
+        return validateArtifact(request);
+      }
+      return problem(request, 405, "METHOD_NOT_ALLOWED");
+    }
     String id = deploymentId(request.path());
     if (id == null || id.isEmpty()) {
       return problem(request, 400, "INVALID_REQUEST");
@@ -206,6 +212,197 @@ public class DeploymentApiHandler implements HttpHandler {
     } catch (RuntimeException invalid) {
       return problem(request, 400, "INVALID_REQUEST");
     }
+  }
+
+  private static final int MAX_FILENAME_LENGTH = 256;
+  private static final int MAX_QUERY_LENGTH = 8192;
+
+  private HttpResponse validateArtifact(HttpRequest request) {
+    if (!allowed(request, PERMISSION_CREATE)) {
+      return problem(request, 403, "RBAC_DENIED");
+    }
+    String contentType = request.header("content-type");
+    if (contentType == null
+        || !"application/octet-stream"
+            .equals(contentType.split(";", 2)[0].trim().toLowerCase(java.util.Locale.ROOT))) {
+      return problem(request, 415, "request.unsupported-media-type");
+    }
+    String filename;
+    try {
+      filename = requiredQuery(request.query(), "filename", MAX_FILENAME_LENGTH);
+    } catch (RequestProblem invalid) {
+      return problem(request, invalid.status(), invalid.code());
+    }
+    String lower = filename.toLowerCase(java.util.Locale.ROOT);
+    byte[] body = request.body();
+    if (lower.endsWith(".jar")) {
+      if (body.length > io.github.woxlo1.deploymc.core.jar.JarValidationLimits.defaults().maxBytes()) {
+        return problem(request, 413, "request.too-large");
+      }
+      io.github.woxlo1.deploymc.core.jar.JarValidationReport report =
+          new io.github.woxlo1.deploymc.core.jar.JarValidator()
+              .validate(
+                  body,
+                  io.github.woxlo1.deploymc.core.jar.JarValidationContext.builder(
+                          io.github.woxlo1.deploymc.core.jar.JarPlatform.PAPER)
+                      .build());
+      return HttpResponse.json(200, jarValidationJson(filename, report));
+    }
+    if (lower.endsWith(".json")) {
+      if (body.length > io.github.woxlo1.deploymc.core.bundle.BundleLimits.MAX_MANIFEST_BYTES) {
+        return problem(request, 413, "request.too-large");
+      }
+      try {
+        io.github.woxlo1.deploymc.core.bundle.BundleManifest manifest =
+            io.github.woxlo1.deploymc.core.bundle.BundleManifest.parse(body);
+        return HttpResponse.json(200, bundleValidationJson(filename, body, manifest));
+      } catch (DeploymentException invalid) {
+        return problem(request, 422, "BUNDLE_INVALID");
+      }
+    }
+    return problem(request, 400, "request.invalid");
+  }
+
+  private static String jarValidationJson(
+      String filename, io.github.woxlo1.deploymc.core.jar.JarValidationReport report) {
+    io.github.woxlo1.deploymc.core.jar.JarChecks checks = report.checks();
+    StringBuilder json = new StringBuilder();
+    json.append("{\"kind\":\"jar\",");
+    json.append("\"filename\":\"").append(escape(filename)).append("\",");
+    json.append("\"sha256\":\"").append(escape(bareSha256(report.sha256()))).append("\",");
+    json.append("\"size\":").append(report.size()).append(',');
+    json.append("\"verdict\":\"").append(report.verdict().name()).append("\",");
+    json.append("\"staticOnly\":").append(report.staticOnly()).append(',');
+    json.append("\"jar\":{");
+    json.append("\"checks\":{");
+    json.append("\"zip\":").append(checks.zip()).append(',');
+    json.append("\"descriptor\":").append(checks.descriptor()).append(',');
+    json.append("\"platform\":").append(checks.platform()).append(',');
+    json.append("\"apiVersion\":").append(checks.apiVersion()).append(',');
+    json.append("\"version\":").append(checks.version()).append(',');
+    json.append("\"dependencies\":").append(checks.dependencies()).append(',');
+    json.append("\"hash\":").append(checks.hash()).append(',');
+    json.append("\"signature\":").append(checks.signature()).append("},");
+    json.append("\"descriptor\":");
+    io.github.woxlo1.deploymc.core.jar.JarDescriptor descriptor = report.descriptor();
+    if (descriptor == null) {
+      json.append("null");
+    } else {
+      json.append('{');
+      json.append("\"family\":\"").append(descriptor.family().name()).append("\",");
+      json.append("\"entryName\":\"").append(escape(descriptor.entryName())).append("\",");
+      json.append("\"name\":\"").append(escape(descriptor.name())).append("\",");
+      json.append("\"version\":\"").append(escape(descriptor.version())).append("\",");
+      json.append("\"main\":\"").append(escape(descriptor.main())).append("\",");
+      json.append("\"apiVersion\":").append(nullable(descriptor.apiVersion())).append(',');
+      json.append("\"load\":").append(nullable(descriptor.load())).append(',');
+      json.append("\"dependencies\":").append(stringArray(descriptor.dependencies())).append(',');
+      json.append("\"softDependencies\":")
+          .append(stringArray(descriptor.softDependencies()))
+          .append(',');
+      json.append("\"loadBefore\":").append(stringArray(descriptor.loadBefore()));
+      json.append('}');
+    }
+    json.append(",\"findings\":[");
+    boolean first = true;
+    for (io.github.woxlo1.deploymc.core.jar.JarFinding finding : report.findings()) {
+      if (!first) {
+        json.append(',');
+      }
+      first = false;
+      json.append("{\"severity\":\"")
+          .append(finding.severity().name())
+          .append("\",\"code\":\"")
+          .append(escape(finding.code()))
+          .append("\",\"pointer\":\"")
+          .append(escape(finding.pointer()))
+          .append("\",\"parameters\":")
+          .append(stringArray(finding.parameters()))
+          .append('}');
+    }
+    json.append("]}}");
+    return json.toString();
+  }
+
+  private static String bundleValidationJson(
+      String filename,
+      byte[] body,
+      io.github.woxlo1.deploymc.core.bundle.BundleManifest manifest) {
+    StringBuilder json = new StringBuilder();
+    json.append("{\"kind\":\"bundle\",");
+    json.append("\"filename\":\"").append(escape(filename)).append("\",");
+    json.append("\"sha256\":\"")
+        .append(escape(bareSha256(io.github.woxlo1.deploymc.core.files.FileRevision.of(body))))
+        .append("\",");
+    json.append("\"size\":").append(body.length).append(',');
+    json.append("\"verdict\":\"ALLOW\",");
+    json.append("\"staticOnly\":true,");
+    json.append("\"bundle\":{");
+    json.append("\"version\":").append(manifest.version()).append(',');
+    json.append("\"deploymentId\":\"").append(escape(manifest.deploymentId())).append("\",");
+    json.append("\"createdAt\":\"").append(escape(manifest.createdAt().toString())).append("\",");
+    json.append("\"operationCount\":").append(manifest.operations().size()).append(',');
+    json.append("\"operationKinds\":[");
+    boolean first = true;
+    for (io.github.woxlo1.deploymc.core.bundle.BundleOperation operation : manifest.operations()) {
+      if (!first) {
+        json.append(',');
+      }
+      first = false;
+      json.append('"').append(operation.kind().name()).append('"');
+    }
+    json.append("],");
+    json.append("\"healthCheckCount\":").append(manifest.healthChecks().size());
+    json.append("}}");
+    return json.toString();
+  }
+
+  private static String bareSha256(String revision) {
+    return revision.startsWith("sha256:") ? revision.substring("sha256:".length()) : revision;
+  }
+
+  private static String nullable(String value) {
+    return value == null ? "null" : "\"" + escape(value) + "\"";
+  }
+
+  private static String stringArray(java.util.List<String> values) {
+    StringBuilder json = new StringBuilder("[");
+    for (int index = 0; index < values.size(); index++) {
+      if (index > 0) {
+        json.append(',');
+      }
+      json.append('"').append(escape(values.get(index))).append('"');
+    }
+    return json.append(']').toString();
+  }
+
+  private static String requiredQuery(String raw, String name, int maximum) throws RequestProblem {
+    java.util.Map<String, String> values = query(raw);
+    String value = values.get(name);
+    if (value == null || value.isEmpty() || value.length() > maximum) {
+      throw RequestProblem.invalid();
+    }
+    return value;
+  }
+
+  private static java.util.Map<String, String> query(String raw) throws RequestProblem {
+    java.util.Map<String, String> values = new java.util.LinkedHashMap<String, String>();
+    if (raw == null || raw.isEmpty()) {
+      return values;
+    }
+    if (raw.length() > MAX_QUERY_LENGTH) {
+      throw RequestProblem.invalid();
+    }
+    for (String pair : raw.split("&")) {
+      int equals = pair.indexOf('=');
+      String key = equals < 0 ? pair : pair.substring(0, equals);
+      String value = equals < 0 ? "" : pair.substring(equals + 1);
+      if (key.isEmpty() || values.containsKey(key)) {
+        throw RequestProblem.invalid();
+      }
+      values.put(key, value);
+    }
+    return values;
   }
 
   private io.github.woxlo1.deploymc.core.deploy.DeploymentOperation operation(

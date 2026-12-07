@@ -161,6 +161,9 @@ public final class RbacGate {
         && (path.equals(PREFIX_DEPLOYMENTS) || path.equals(PREFIX_DEPLOYMENTS + "/"))) {
       return evaluator.authorize(request.context(), PERMISSION_DEPLOYMENTS_CREATE, null);
     }
+    if ("POST".equals(method) && path.equals(PREFIX_DEPLOYMENTS + "/validate")) {
+      return evaluator.authorize(request.context(), PERMISSION_DEPLOYMENTS_CREATE, null);
+    }
     if ("POST".equals(method) && path.endsWith("/cancel")) {
       return evaluator.authorize(request.context(), PERMISSION_DEPLOYMENTS_CANCEL, null);
     }
