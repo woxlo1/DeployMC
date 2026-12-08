@@ -69,6 +69,23 @@ class DeployMCHttpHandlerTest {
   }
 
   @Test
+  void delegatesDeploymentApiPathsToTheDeploymentHandler() throws Exception {
+    HttpHandler api =
+        request -> {
+          throw new AssertionError("deployment routes must not reach the general API handler");
+        };
+    HttpHandler deployments = request -> HttpResponse.json(200, "{\"deployments\":true}");
+    DeployMCHttpHandler handler =
+        new DeployMCHttpHandler(api, null, null, null, null, null, deployments);
+
+    assertEquals(200, handler.handle(request("/api/v1/deployments")).status());
+    assertEquals(
+        "{\"deployments\":true}",
+        new String(
+            handler.handle(request("/api/v1/deployments/dep-1")).body(), StandardCharsets.UTF_8));
+  }
+
+  @Test
   void delegatesDoctorPathBeforeTheGeneralApiHandler() throws Exception {
     HttpHandler api =
         request -> {

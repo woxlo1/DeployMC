@@ -45,6 +45,7 @@ public final class DeployMCPlugin extends JavaPlugin {
   private NettyTransportServer transport;
   private FileApiRuntime fileApi;
   private AuditStore auditStore;
+  private DeploymentRuntime deployments;
 
   @Override
   public void onLoad() {
@@ -68,6 +69,7 @@ public final class DeployMCPlugin extends JavaPlugin {
     FileApiRuntime createdFileApi = null;
     DoctorRuntime createdDoctor = null;
     AuditStore createdAuditStore = null;
+    DeploymentRuntime createdDeployments = null;
     try {
       ConfigManager createdConfigManager =
           new ConfigManager(
@@ -146,6 +148,15 @@ public final class DeployMCPlugin extends JavaPlugin {
               policies,
               createdAuditStore);
       RbacEvaluator evaluator = createdFileApi.evaluator();
+      createdDeployments =
+          DeploymentRuntime.create(
+              getDataFolder().toPath(),
+              view,
+              evaluator,
+              createdAuditStore,
+              createdFileApi.sandboxResolver(),
+              createdFileApi.snapshotStore(),
+              created.plugins());
       createdDoctor =
           DoctorRuntime.create(
               createdConfigManager,
@@ -167,8 +178,9 @@ public final class DeployMCPlugin extends JavaPlugin {
                   createdFileApi.snapshotHandler(),
                   new DoctorHandler(createdDoctor, messages, evaluator),
                   new MeHandler(evaluator, transportMessages),
-                  new AuditApiHandler(createdAuditStore, createdFileApi.auditRecorder(), locale)),
-              new NoopWebSocketListener(),
+                  new AuditApiHandler(createdAuditStore, createdFileApi.auditRecorder(), locale),
+                  createdDeployments.handler()),
+              createdDeployments.websocketListener(),
               new DefaultTransportPolicy(transportConfig),
               requestLogger,
               authentication.authenticator(),
@@ -195,7 +207,8 @@ public final class DeployMCPlugin extends JavaPlugin {
       PluginCommand command = getCommand("deploymc");
       if (command == null) {
         getLogger().severe(messages.format(MessageKeys.COMMAND_REGISTRATION_FAILED));
-        disableAfterFailure(created, createdTransport, createdFileApi, createdAuditStore);
+        disableAfterFailure(
+            created, createdTransport, createdFileApi, createdAuditStore, createdDeployments);
         return;
       }
       DeployMCCommandExecutor executor =
@@ -216,9 +229,11 @@ public final class DeployMCPlugin extends JavaPlugin {
       transport = createdTransport;
       fileApi = createdFileApi;
       auditStore = createdAuditStore;
+      deployments = createdDeployments;
     } catch (StartupConfigurationException exception) {
       getLogger().severe(messages.format(exception.messageKey(), exception.values()));
-      disableAfterFailure(created, createdTransport, createdFileApi, createdAuditStore);
+      disableAfterFailure(
+          created, createdTransport, createdFileApi, createdAuditStore, createdDeployments);
     } catch (TokenStoreException exception) {
       String key;
       switch (exception.reason()) {
@@ -237,22 +252,27 @@ public final class DeployMCPlugin extends JavaPlugin {
           .severe(
               messages.format(
                   key, Collections.singletonMap("detail", String.valueOf(exception.detail()))));
-      disableAfterFailure(created, createdTransport, createdFileApi, createdAuditStore);
+      disableAfterFailure(
+          created, createdTransport, createdFileApi, createdAuditStore, createdDeployments);
     } catch (TransportException exception) {
       Map<String, String> values = Collections.singletonMap("error", exception.error().code());
       getLogger().severe(messages.format(MessageKeys.STARTUP_TRANSPORT_FAILED, values));
-      disableAfterFailure(created, createdTransport, createdFileApi, createdAuditStore);
+      disableAfterFailure(
+          created, createdTransport, createdFileApi, createdAuditStore, createdDeployments);
     } catch (ConfigException | RuntimeException exception) {
       Map<String, String> values =
           java.util.Collections.singletonMap("error", String.valueOf(exception.getMessage()));
       getLogger().severe(fallback.format(MessageKeys.LIFECYCLE_START_FAILED, values));
-      disableAfterFailure(created, createdTransport, createdFileApi, createdAuditStore);
+      disableAfterFailure(
+          created, createdTransport, createdFileApi, createdAuditStore, createdDeployments);
     }
   }
 
   @Override
   public void onDisable() {
     stopTransport();
+    closeDeployments(deployments);
+    deployments = null;
     closeFileApi(fileApi);
     fileApi = null;
     closeAuditStore(auditStore);
@@ -285,8 +305,10 @@ public final class DeployMCPlugin extends JavaPlugin {
       BukkitPlatformAdapter created,
       NettyTransportServer createdTransport,
       FileApiRuntime createdFileApi,
-      AuditStore createdAuditStore) {
+      AuditStore createdAuditStore,
+      DeploymentRuntime createdDeployments) {
     stopTransport(createdTransport);
+    closeDeployments(createdDeployments);
     closeFileApi(createdFileApi);
     closeAuditStore(createdAuditStore);
     if (created != null) {
@@ -316,6 +338,22 @@ public final class DeployMCPlugin extends JavaPlugin {
           .severe(
               LocalizedMessages.of(Locale.getDefault())
                   .format(MessageKeys.LIFECYCLE_TRANSPORT_STOP_FAILED, values));
+    }
+  }
+
+  private void closeDeployments(DeploymentRuntime target) {
+    if (target == null) {
+      return;
+    }
+    try {
+      target.close();
+    } catch (RuntimeException exception) {
+      Map<String, String> values =
+          Collections.singletonMap("reason", String.valueOf(exception.getMessage()));
+      getLogger()
+          .severe(
+              LocalizedMessages.of(Locale.getDefault())
+                  .format(MessageKeys.LIFECYCLE_DEPLOYMENTS_STOP_FAILED, values));
     }
   }
 

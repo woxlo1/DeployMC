@@ -18,6 +18,9 @@ public class DeploymentApiHandler implements HttpHandler {
   public static final String PERMISSION_CREATE = "deployments.create";
   public static final String PERMISSION_ROLLBACK = "deployments.rollback";
 
+  private static final java.util.regex.Pattern EVENT_REASON =
+      java.util.regex.Pattern.compile("^deploy\\.[a-z0-9-]{1,120}$");
+
   private final DeploymentCoordinator coordinator;
   private final RbacEvaluator rbac;
   private final DeploymentEventPublisher events;
@@ -193,15 +196,7 @@ public class DeploymentApiHandler implements HttpHandler {
               .build();
       io.github.woxlo1.deploymc.core.deploy.DeploymentBeginResult result = coordinator.begin(begin);
       io.github.woxlo1.deploymc.core.deploy.DeploymentRecord record = result.record();
-      if (events != null) {
-        events.publish(
-            new DeploymentEvent(
-                record.id(),
-                io.github.woxlo1.deploymc.core.deploy.DeploymentState.CREATED.name(),
-                record.state().name(),
-                "created",
-                java.time.Instant.now()));
-      }
+      publishTransition(io.github.woxlo1.deploymc.core.deploy.DeploymentState.CREATED, record);
       return HttpResponse.json(result.reused() ? 200 : 201, record.toJson());
     } catch (RequestProblem invalid) {
       return problem(request, invalid.status(), invalid.code());
@@ -474,15 +469,7 @@ public class DeploymentApiHandler implements HttpHandler {
       DeploymentRecord next =
           coordinator.transition(
               id, "requester-cancel", request.context().identity().id(), 0L, null);
-      if (events != null && next != null) {
-        events.publish(
-            new DeploymentEvent(
-                id,
-                current.state().name(),
-                next.state().name(),
-                "requester-cancel",
-                java.time.Instant.now()));
-      }
+      publishTransition(current.state(), next);
       return HttpResponse.json(200, next.toJson());
     } catch (DeploymentException failure) {
       return problem(request, 409, "NOT_CANCELLABLE");
@@ -519,6 +506,11 @@ public class DeploymentApiHandler implements HttpHandler {
       }
       io.github.woxlo1.deploymc.core.rollback.RollbackResult result =
           rollbackService.rollback(plan, rollbackRestart, verificationEngine, 30L);
+      try {
+        publishTransition(current.state(), coordinator.read(id));
+      } catch (DeploymentException ignored) {
+        // The rollback result is authoritative; a failed re-read never becomes a false success.
+      }
       return HttpResponse.json(200, "{\"status\":\"" + escape(result.status().name()) + "\"}");
     } catch (DeploymentException failure) {
       return problem(request, 404, "UNKNOWN");
@@ -534,6 +526,31 @@ public class DeploymentApiHandler implements HttpHandler {
   private io.github.woxlo1.deploymc.core.rollback.RollbackPlan rollbackPlan(
       DeploymentRecord current) {
     return rollbackPlanSource == null ? null : rollbackPlanSource.plan(current);
+  }
+
+  /**
+   * Publishes one state event using the persisted history reason code. A record without a valid
+   * `deploy.*` reason is not broadcast, so no client receives an unsupported message.
+   */
+  private void publishTransition(DeploymentState from, DeploymentRecord record) {
+    if (events == null || record == null || record.state() == null) {
+      return;
+    }
+    java.util.List<java.util.Map<String, Object>> history = record.history();
+    if (history == null || history.isEmpty()) {
+      return;
+    }
+    Object reason = history.get(history.size() - 1).get("reasonCode");
+    if (!(reason instanceof String) || !EVENT_REASON.matcher((String) reason).matches()) {
+      return;
+    }
+    events.publish(
+        new DeploymentEvent(
+            record.id(),
+            from == null ? "" : from.name(),
+            record.state().name(),
+            (String) reason,
+            java.time.Instant.now()));
   }
 
   /** Reads the current persisted record; overridable for tests. */
