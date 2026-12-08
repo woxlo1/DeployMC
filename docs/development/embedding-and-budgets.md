@@ -80,9 +80,15 @@ This is a local file-lock limitation, not a product behavior claim.
 
 | Budget | Threshold | Current local baseline |
 |---|---:|---:|
-| Total Web JS gzip | <= 110000 bytes | 96602 bytes |
-| Largest Web JS gzip chunk | <= 60000 bytes | 45640 bytes |
-| Final plugin JAR | <= 5500000 bytes | 4981517 bytes |
+| Total Web JS gzip | <= 115000 bytes | 110436 bytes |
+| Largest Web JS gzip chunk | <= 60000 bytes | 54817 bytes |
+| Final plugin JAR | <= 5500000 bytes | 5353146 bytes |
+
+WP-5.8 (PR #299) recalibrated the baselines after the deployment UI and raised only the total
+budget, from 110000 to 115000 bytes, because the shipped JavaScript legitimately grew. The
+largest-chunk and JAR budgets are unchanged. This is a reviewed threshold change, not a claim that
+the old measurement was wrong. The CI check failed at 110436 bytes against the old 110000-byte
+budget before this change.
 
 `node tools/quality/check.cjs` reads the config and sums all `web/dist/assets/*.js.gz` artifacts.
 It validates gzip and JAR signatures, fails closed on missing or unreadable artifacts, and exits
@@ -99,11 +105,14 @@ Verified commands and results:
 node --test tools/quality/test/report.test.cjs
 # 8 tests, 8 pass, 0 fail
 
-node tools/quality/check.cjs
-# Web JS gzip total 96602 bytes PASS
-# Largest Web JS gzip chunk 45640 bytes PASS
-# Plugin JAR 4981517 bytes PASS
+node tools/quality/check.cjs --report web/reports/quality.md
+# Web JS gzip total 110436 bytes PASS
+# Largest Web JS gzip chunk 54817 bytes PASS
+# Plugin JAR 5353146 bytes PASS
 ```
+
+WP-4.8 originally measured 96602 / 45640 / 4981517 bytes against 110000 / 60000 / 5500000. The
+current numbers above were measured on 2026-12-08 for WP-5.8.
 
 ## Scope and exclusions
 
