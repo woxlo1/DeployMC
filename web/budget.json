@@ -1,16 +1,16 @@
 {
   "version": 1,
   "evidence": {
-    "url": "https://github.com/woxlo1/DeployMC/pull/210",
-    "accessed": "2026-11-23",
-    "note": "PR #210 records the original size spike. The current baselines below were measured locally during WP-4.8 from deterministic Web and JAR artifacts; the final evidence PR records the exact commands and results."
+    "url": "https://github.com/woxlo1/DeployMC/pull/299",
+    "accessed": "2026-12-08",
+    "note": "PR #210 records the original size spike and WP-4.8 set the first thresholds. WP-5.8 (PR #299) recalibrated the baselines after the deployment UI: Web JS gzip total 110436 bytes, largest chunk 54817 bytes, and plugin JAR 5353146 bytes, measured with node tools/quality/check.cjs --report web/reports/quality.md. The total budget was raised from 110000 to 115000 because the deployment UI legitimately grew the shipped JavaScript; the largest-chunk and JAR budgets are unchanged."
   },
   "budgets": [
     {
       "key": "webJsGzipTotal",
       "label": "Web JS gzip total",
-      "budgetBytes": 110000,
-      "baselineBytes": 96602,
+      "budgetBytes": 115000,
+      "baselineBytes": 110436,
       "expectedPath": "web/dist/assets/*.js.gz",
       "kind": "gzipTotal"
     },
@@ -18,7 +18,7 @@
       "key": "webLargestJsGzip",
       "label": "Largest Web JS gzip chunk",
       "budgetBytes": 60000,
-      "baselineBytes": 45640,
+      "baselineBytes": 54817,
       "expectedPath": "web/dist/assets/*.js.gz",
       "kind": "gzipLargest"
     },
@@ -26,7 +26,7 @@
       "key": "pluginJar",
       "label": "Plugin JAR",
       "budgetBytes": 5500000,
-      "baselineBytes": 4981517,
+      "baselineBytes": 5353146,
       "expectedPath": "plugin/build/libs/DeployMC-0.1.0-SNAPSHOT.jar",
       "kind": "jar"
     }

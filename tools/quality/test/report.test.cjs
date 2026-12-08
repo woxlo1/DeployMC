@@ -49,9 +49,10 @@ function budgetRow(report, label) {
 }
 
 function writeBaselineArtifacts(root) {
+  // The four fixture chunks sum to the recorded total baseline, and a-vendor is the largest.
   const observedChunks = [
     ['a-vendor.js.gz', BUDGETS[1].baselineBytes],
-    ['b-entry.js.gz', 43419],
+    ['b-entry.js.gz', 48076],
     ['c-locale.js.gz', 6891],
     ['d-worker.js.gz', 652],
   ];
