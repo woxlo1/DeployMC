@@ -301,32 +301,45 @@ describe('deployment REST boundary', () => {
 });
 
 describe('deployment guards and event payload', () => {
-  it('parses a closed state event envelope payload', () => {
+  it('parses a closed state event payload with the envelope timestamp', () => {
     expect(
-      parseDeploymentStateEvent({
-        type: 'deployment.state',
-        deploymentId: DEPLOYMENT_ID,
-        from: 'APPLYING',
-        to: 'VERIFYING',
-        reasonCode: 'target-applied',
-        at: '2026-12-01T00:00:05Z',
-      }),
+      parseDeploymentStateEvent(
+        {
+          deploymentId: DEPLOYMENT_ID,
+          from: 'APPLYING',
+          to: 'VERIFYING',
+          reasonCode: 'deploy.target-applied',
+        },
+        '2026-12-01T00:00:05Z',
+      ),
     ).toEqual({
       deploymentId: DEPLOYMENT_ID,
       from: 'APPLYING',
       to: 'VERIFYING',
-      reasonCode: 'target-applied',
+      reasonCode: 'deploy.target-applied',
       at: '2026-12-01T00:00:05Z',
     });
     expect(
-      parseDeploymentStateEvent({
-        type: 'deployment.state',
-        deploymentId: DEPLOYMENT_ID,
-        from: 'APPLYING',
-        to: 'NOT_A_STATE',
-        reasonCode: 'target-applied',
-        at: '2026-12-01T00:00:05Z',
-      }),
+      parseDeploymentStateEvent(
+        {
+          deploymentId: DEPLOYMENT_ID,
+          from: 'APPLYING',
+          to: 'NOT_A_STATE',
+          reasonCode: 'deploy.target-applied',
+        },
+        '2026-12-01T00:00:05Z',
+      ),
+    ).toBeNull();
+    expect(
+      parseDeploymentStateEvent(
+        {
+          deploymentId: DEPLOYMENT_ID,
+          from: 'APPLYING',
+          to: 'VERIFYING',
+          reasonCode: 'deploy.target-applied',
+        },
+        'not-a-timestamp',
+      ),
     ).toBeNull();
   });
 

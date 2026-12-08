@@ -25,9 +25,12 @@ import {
   cancelDeployment,
   createDeployment,
   listDeployments,
+  MAX_HISTORY_ENTRIES,
+  parseDeploymentStateEvent,
   readDeployment,
   rollbackDeployment,
   validateDeploymentArtifact,
+  type DeploymentStateEvent,
   type RestartModeName,
 } from '../api/deployments';
 import type {
@@ -38,6 +41,13 @@ import type {
 } from '../api/generated';
 import { createRequestId } from '../app/requestId';
 import { AuthContext } from '../auth/store';
+import {
+  WebSocketClient,
+  type EventEnvelope,
+  type EventGap,
+  type SocketFactory,
+  type SocketState,
+} from '../events/socket';
 import { useModalFocus } from '../hooks/useModalFocus';
 import type { Translator } from '../i18n';
 import { DEPLOYMENT_KEYS } from '../i18n/keys';
@@ -45,6 +55,7 @@ import { ToastContext } from '../toast/context';
 
 interface DeploymentPanelProps {
   readonly t: Translator;
+  readonly socketFactory?: SocketFactory;
 }
 
 interface SelectedArtifact {
@@ -85,6 +96,14 @@ const JAR_CHECKS: ReadonlyArray<readonly [keyof DeploymentJarChecks, string]> = 
   ['hash', DEPLOYMENT_KEYS.jarCheckHash],
   ['signature', DEPLOYMENT_KEYS.jarCheckSignature],
 ];
+
+const TIMELINE_STATUS_KEYS: Readonly<Record<SocketState, string>> = {
+  idle: DEPLOYMENT_KEYS.timelinePending,
+  connecting: DEPLOYMENT_KEYS.timelineStatusConnecting,
+  connected: DEPLOYMENT_KEYS.timelineStatusConnected,
+  backoff: DEPLOYMENT_KEYS.timelineStatusBackoff,
+  fatal: DEPLOYMENT_KEYS.timelineStatusFatal,
+};
 
 function errorKey(error: unknown): string {
   if (error instanceof ApiRequestError) {
@@ -138,7 +157,7 @@ function matchesQuery(record: DeploymentRecord, query: string): boolean {
 }
 
 /** Server-authoritative deployment list, validation, create, and recovery actions. */
-export function DeploymentPanel({ t }: DeploymentPanelProps) {
+export function DeploymentPanel({ t, socketFactory }: DeploymentPanelProps) {
   const auth = useContext(AuthContext);
   const toast = useContext(ToastContext);
   const token = auth?.token ?? null;
@@ -181,6 +200,14 @@ export function DeploymentPanel({ t }: DeploymentPanelProps) {
 
   const [historyQuery, setHistoryQuery] = useState('');
 
+  const clientRef = useRef<WebSocketClient | null>(null);
+  const [socketState, setSocketState] = useState<SocketState>('idle');
+  const [liveEvents, setLiveEvents] = useState<readonly DeploymentStateEvent[]>([]);
+  const [lastGap, setLastGap] = useState<EventGap | null>(null);
+  const [invalidEnvelope, setInvalidEnvelope] = useState(false);
+  const [reconnectAttempt, setReconnectAttempt] = useState(0);
+  const [reconnectDelayMs, setReconnectDelayMs] = useState(0);
+
   const createDialogRef = useRef<HTMLDivElement>(null);
   const createCancelRef = useRef<HTMLButtonElement>(null);
   const cancelDialogRef = useRef<HTMLDivElement>(null);
@@ -212,6 +239,12 @@ export function DeploymentPanel({ t }: DeploymentPanelProps) {
   const filtered = useMemo(
     () => items.filter((record) => matchesQuery(record, historyQuery)),
     [items, historyQuery],
+  );
+
+  const selectedLiveEvents = useMemo(
+    () =>
+      selected === null ? [] : liveEvents.filter((event) => event.deploymentId === selected.id),
+    [liveEvents, selected],
   );
 
   useEffect(() => {
@@ -283,6 +316,76 @@ export function DeploymentPanel({ t }: DeploymentPanelProps) {
       });
     return () => controller.abort();
   }, [artifact, token]);
+
+  const handleStateChange = useCallback((state: SocketState, attempt: number, delayMs: number) => {
+    setSocketState(state);
+    if (state === 'backoff') {
+      setReconnectAttempt(attempt);
+      setReconnectDelayMs(delayMs);
+    }
+  }, []);
+
+  const handleEvent = useCallback((event: EventEnvelope) => {
+    if (event.type !== 'deployment.state') {
+      return;
+    }
+    const parsed = parseDeploymentStateEvent(event.payload, event.timestamp);
+    if (parsed === null) {
+      setInvalidEnvelope(true);
+      return;
+    }
+    setLiveEvents((current) => {
+      const last = current[current.length - 1];
+      if (
+        last !== undefined &&
+        last.deploymentId === parsed.deploymentId &&
+        last.to === parsed.to &&
+        last.reasonCode === parsed.reasonCode &&
+        last.at === parsed.at
+      ) {
+        return current;
+      }
+      const next = [...current, parsed];
+      return next.length > MAX_HISTORY_ENTRIES
+        ? next.slice(next.length - MAX_HISTORY_ENTRIES)
+        : next;
+    });
+  }, []);
+
+  const handleGap = useCallback((gap: EventGap) => {
+    setLastGap(gap);
+    setLiveEvents([]);
+    setListNonce((value) => value + 1);
+  }, []);
+
+  const handleInvalidEnvelope = useCallback(() => {
+    setInvalidEnvelope(true);
+  }, []);
+
+  useEffect(() => {
+    if (token === null) {
+      return;
+    }
+    if (socketFactory === undefined && typeof WebSocket === 'undefined') {
+      return;
+    }
+    const client = new WebSocketClient({
+      socketFactory,
+      onStateChange: handleStateChange,
+      onEvent: handleEvent,
+      onGap: handleGap,
+      onInvalidEnvelope: handleInvalidEnvelope,
+    });
+    clientRef.current = client;
+    client.subscribe(['deployments']);
+    client.connect();
+    return () => {
+      client.disconnect();
+      if (clientRef.current === client) {
+        clientRef.current = null;
+      }
+    };
+  }, [token, socketFactory, handleStateChange, handleEvent, handleGap, handleInvalidEnvelope]);
 
   const acceptFile = useCallback((file: File | undefined) => {
     setArtifactError(null);
@@ -702,9 +805,29 @@ export function DeploymentPanel({ t }: DeploymentPanelProps) {
 
       <section aria-label={t(DEPLOYMENT_KEYS.timelineTitle)}>
         <h3>{t(DEPLOYMENT_KEYS.timelineTitle)}</h3>
-        <p>{t(DEPLOYMENT_KEYS.timelinePending)}</p>
+        <p data-socket-state={socketState} role="status">
+          {socketState === 'backoff'
+            ? t(DEPLOYMENT_KEYS.timelineStatusBackoff, {
+                seconds: String(Math.max(1, Math.ceil(reconnectDelayMs / 1000))),
+                attempt: String(Math.max(1, reconnectAttempt)),
+              })
+            : t(TIMELINE_STATUS_KEYS[socketState])}
+        </p>
+        {socketState === 'fatal' ? (
+          <p role="alert">{t(DEPLOYMENT_KEYS.timelineStatusFatal)}</p>
+        ) : null}
+        {lastGap === null ? null : <p role="status">{t(DEPLOYMENT_KEYS.timelineGap)}</p>}
+        {invalidEnvelope ? <p role="status">{t(DEPLOYMENT_KEYS.timelineInvalid)}</p> : null}
         {selected === null ? (
           <p>{t(DEPLOYMENT_KEYS.timelineEmpty)}</p>
+        ) : selectedLiveEvents.length > 0 ? (
+          <ol>
+            {[...selectedLiveEvents].reverse().map((event, index) => (
+              <li key={`${event.at}-${event.to}-${index}`}>
+                {event.to} {event.reasonCode} ({event.at})
+              </li>
+            ))}
+          </ol>
         ) : (
           <ol>
             {[...selected.history].reverse().map((entry, index) => (

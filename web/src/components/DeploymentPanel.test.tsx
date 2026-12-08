@@ -1,8 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { WS_PROTOCOL_VERSION } from '../api/generated-events';
 import type { AuthApi } from '../auth/store';
 import { AuthContext } from '../auth/store';
 import { createTranslator } from '../i18n';
+import type { WebSocketLike } from '../events/socket';
 import { DeploymentPanel } from './DeploymentPanel';
 
 const t = createTranslator('en');
@@ -161,10 +163,74 @@ function renderPanel() {
   );
 }
 
+function renderPanelWithSocket(factory: () => FakeSocket) {
+  return render(
+    <AuthContext.Provider value={auth}>
+      <DeploymentPanel t={t} socketFactory={factory} />
+    </AuthContext.Provider>,
+  );
+}
+
+class FakeSocket implements WebSocketLike {
+  readyState = 0;
+  onopen: (() => void) | null = null;
+  onmessage: ((event: { data: string }) => void) | null = null;
+  onerror: (() => void) | null = null;
+  onclose: ((event: { code: number; reason: string; wasClean: boolean }) => void) | null = null;
+  readonly sent: string[] = [];
+
+  constructor(readonly url: string) {}
+
+  open(): void {
+    this.readyState = 1;
+    this.onopen?.();
+  }
+
+  emit(value: unknown): void {
+    this.onmessage?.({ data: typeof value === 'string' ? value : JSON.stringify(value) });
+  }
+
+  close(code = 1000, reason = 'client-disconnect'): void {
+    this.readyState = 3;
+    this.onclose?.({ code, reason, wasClean: code === 1000 });
+  }
+
+  send(data: string): void {
+    this.sent.push(data);
+  }
+}
+
+function deploymentStateEnvelope(sequence: number, payload: Record<string, unknown>) {
+  return {
+    id: `evt_ui_dep_${sequence}_${String(payload.deploymentId).slice(-4)}`,
+    type: 'deployment.state',
+    sequence,
+    protocolVersion: WS_PROTOCOL_VERSION,
+    timestamp: '2026-12-07T10:00:00Z',
+    payload,
+  };
+}
+
+function deploymentStatePayload(
+  deploymentId: string,
+  from: string,
+  to: string,
+  reasonCode: string,
+) {
+  return {
+    deploymentId,
+    from,
+    to,
+    reasonCode,
+  };
+}
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  vi.clearAllTimers();
+  vi.useRealTimers();
 });
 
 describe('DeploymentPanel', () => {
@@ -446,5 +512,111 @@ describe('DeploymentPanel', () => {
     expect(JSON.parse((ackCall?.[1] as RequestInit).body as string)).toMatchObject({
       evidenceDigest: SHA,
     });
+  });
+
+  it('connects to the deployments channel and renders live deployment state events', async () => {
+    stubRoutes([listRoute([record()]), detailRoute(record())]);
+    const sockets: FakeSocket[] = [];
+    const factory = vi.fn(() => {
+      const socket = new FakeSocket('/api/v1/ws');
+      sockets.push(socket);
+      return socket;
+    });
+    renderPanelWithSocket(factory);
+
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(DEPLOYMENT_ID) }));
+    await waitFor(() => {
+      expect(screen.getByText('Deployment detail')).toBeInTheDocument();
+    });
+
+    act(() => sockets[0]!.open());
+    expect(screen.getByText('Live deployment events connected.')).toBeInTheDocument();
+    expect(JSON.parse(sockets[0]!.sent[0]!)).toMatchObject({
+      type: 'subscribe',
+      channels: ['deployments'],
+    });
+
+    act(() => {
+      sockets[0]!.emit(
+        deploymentStateEnvelope(
+          0,
+          deploymentStatePayload(DEPLOYMENT_ID, 'CREATED', 'UPLOADING', 'deploy.start-upload'),
+        ),
+      );
+    });
+    expect(await screen.findByText(/UPLOADING/)).toBeInTheDocument();
+  });
+
+  it('shows backoff and reconnects the deployment event stream', async () => {
+    vi.useFakeTimers();
+    const sockets: FakeSocket[] = [];
+    const factory = vi.fn(() => {
+      const socket = new FakeSocket('/api/v1/ws');
+      sockets.push(socket);
+      return socket;
+    });
+    renderPanelWithSocket(factory);
+
+    act(() => sockets[0]!.open());
+    expect(screen.getByText('Live deployment events connected.')).toBeInTheDocument();
+
+    act(() => sockets[0]!.close(1006, 'network'));
+    expect(screen.getByText(/Reconnecting deployment events/)).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(factory).toHaveBeenCalledTimes(2);
+    act(() => sockets[1]!.open());
+    expect(screen.getByText('Live deployment events connected.')).toBeInTheDocument();
+    expect(JSON.parse(sockets[1]!.sent[0]!)).toMatchObject({
+      type: 'subscribe',
+      channels: ['deployments'],
+    });
+    vi.useRealTimers();
+    vi.clearAllTimers();
+  });
+
+  it('reports invalid deployment events and gap notices', async () => {
+    stubRoutes([listRoute([record()]), detailRoute(record())]);
+    const sockets: FakeSocket[] = [];
+    const factory = vi.fn(() => {
+      const socket = new FakeSocket('/api/v1/ws');
+      sockets.push(socket);
+      return socket;
+    });
+    renderPanelWithSocket(factory);
+
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(DEPLOYMENT_ID) }));
+    await waitFor(() => {
+      expect(screen.getByText('Deployment detail')).toBeInTheDocument();
+    });
+
+    act(() => sockets[0]!.open());
+    act(() => sockets[0]!.emit('not json'));
+    expect(await screen.findByText(/invalid deployment event/i)).toBeInTheDocument();
+
+    act(() => {
+      sockets[0]!.emit(
+        deploymentStateEnvelope(
+          0,
+          deploymentStatePayload(DEPLOYMENT_ID, 'CREATED', 'UPLOADING', 'deploy.start-upload'),
+        ),
+      );
+    });
+    act(() => {
+      sockets[0]!.emit(
+        deploymentStateEnvelope(
+          2,
+          deploymentStatePayload(
+            DEPLOYMENT_ID,
+            'UPLOADING',
+            'VALIDATING',
+            'deploy.artifacts-committed',
+          ),
+        ),
+      );
+    });
+    expect(await screen.findByText(/event gap was detected/i)).toBeInTheDocument();
   });
 });
