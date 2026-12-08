@@ -208,8 +208,7 @@ class DeploymentArtifactValidationTest {
     return AuditJson.canonical(root).getBytes(StandardCharsets.UTF_8);
   }
 
-  private static HttpRequest request(
-      String method, String path, String contentType, byte[] body) {
+  private static HttpRequest request(String method, String path, String contentType, byte[] body) {
     Map<String, List<String>> headers = new LinkedHashMap<String, List<String>>();
     headers.put("content-type", Collections.singletonList(contentType));
     int separator = path.indexOf('?');

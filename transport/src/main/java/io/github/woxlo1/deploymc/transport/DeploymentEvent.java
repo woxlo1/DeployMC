@@ -3,10 +3,16 @@ package io.github.woxlo1.deploymc.transport;
 import java.time.Instant;
 import java.util.Objects;
 
-/** Closed AsyncAPI `deployment.state` event; no secrets, raw logs, or raw request data. */
+/**
+ * Closed AsyncAPI `deployment.state` event; no secrets, raw logs, or raw request data.
+ *
+ * <p>The server-to-client frame uses the AsyncAPI event envelope: {@code id}, {@code type}, {@code
+ * sequence}, {@code protocolVersion}, {@code timestamp}, and the nested {@code payload}.
+ */
 public final class DeploymentEvent {
 
   public static final String TYPE = "deployment.state";
+  public static final String PROTOCOL_VERSION = "1";
 
   private final String deploymentId;
   private final String from;
@@ -47,10 +53,22 @@ public final class DeploymentEvent {
     return at;
   }
 
-  public String toJson() {
-    return "{\"type\":\""
+  /**
+   * Builds the AsyncAPI event envelope for one server-sent deployment state change. The sequence is
+   * assigned per connection by the publisher.
+   */
+  public String toEnvelopeJson(String messageId, int sequence, Instant timestamp) {
+    return "{\"id\":\""
+        + escape(messageId)
+        + "\",\"type\":\""
         + TYPE
-        + "\",\"deploymentId\":\""
+        + "\",\"sequence\":"
+        + sequence
+        + ",\"protocolVersion\":\""
+        + PROTOCOL_VERSION
+        + "\",\"timestamp\":\""
+        + timestamp
+        + "\",\"payload\":{\"deploymentId\":\""
         + escape(deploymentId)
         + "\",\"from\":\""
         + escape(from)
@@ -58,9 +76,7 @@ public final class DeploymentEvent {
         + escape(to)
         + "\",\"reasonCode\":\""
         + escape(reasonCode)
-        + "\",\"at\":\""
-        + at.toString()
-        + "\"}";
+        + "\"}}";
   }
 
   private static String require(String value, String field, int maximum) {

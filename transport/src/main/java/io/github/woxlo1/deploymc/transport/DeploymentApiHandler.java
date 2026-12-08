@@ -236,7 +236,8 @@ public class DeploymentApiHandler implements HttpHandler {
     String lower = filename.toLowerCase(java.util.Locale.ROOT);
     byte[] body = request.body();
     if (lower.endsWith(".jar")) {
-      if (body.length > io.github.woxlo1.deploymc.core.jar.JarValidationLimits.defaults().maxBytes()) {
+      if (body.length
+          > io.github.woxlo1.deploymc.core.jar.JarValidationLimits.defaults().maxBytes()) {
         return problem(request, 413, "request.too-large");
       }
       io.github.woxlo1.deploymc.core.jar.JarValidationReport report =
@@ -325,9 +326,7 @@ public class DeploymentApiHandler implements HttpHandler {
   }
 
   private static String bundleValidationJson(
-      String filename,
-      byte[] body,
-      io.github.woxlo1.deploymc.core.bundle.BundleManifest manifest) {
+      String filename, byte[] body, io.github.woxlo1.deploymc.core.bundle.BundleManifest manifest) {
     StringBuilder json = new StringBuilder();
     json.append("{\"kind\":\"bundle\",");
     json.append("\"filename\":\"").append(escape(filename)).append("\",");
