@@ -13,6 +13,7 @@ public final class DeployMCHttpHandler implements HttpHandler {
 
   private static final String FILE_API_PREFIX = "/api/v1/files";
   private static final String SNAPSHOT_API_PREFIX = "/api/v1/snapshots";
+  private static final String DEPLOYMENT_API_PREFIX = "/api/v1/deployments";
   private static final String DOCTOR_PATH = DoctorHandler.PATH;
   private static final String ME_PATH = "/api/v1/me";
   private static final String AUDIT_PATH = AuditApiHandler.PATH;
@@ -26,6 +27,7 @@ public final class DeployMCHttpHandler implements HttpHandler {
   private final HttpHandler doctor;
   private final HttpHandler me;
   private final HttpHandler audit;
+  private final HttpHandler deployments;
   private final HttpHandler assets;
 
   public DeployMCHttpHandler(HttpHandler api) {
@@ -61,12 +63,24 @@ public final class DeployMCHttpHandler implements HttpHandler {
       HttpHandler doctor,
       HttpHandler me,
       HttpHandler audit) {
+    this(api, files, snapshots, doctor, me, audit, null);
+  }
+
+  public DeployMCHttpHandler(
+      HttpHandler api,
+      HttpHandler files,
+      HttpHandler snapshots,
+      HttpHandler doctor,
+      HttpHandler me,
+      HttpHandler audit,
+      HttpHandler deployments) {
     this.api = Objects.requireNonNull(api, "api");
     this.files = files;
     this.snapshots = snapshots;
     this.doctor = doctor;
     this.me = me;
     this.audit = audit;
+    this.deployments = deployments;
     this.assets = new StaticAssetHandler(api);
   }
 
@@ -86,6 +100,9 @@ public final class DeployMCHttpHandler implements HttpHandler {
     if (isSnapshotApiPath(path) && snapshots != null) {
       return snapshots.handle(request);
     }
+    if (isDeploymentApiPath(path) && deployments != null) {
+      return deployments.handle(request);
+    }
     if (ME_PATH.equals(path) && me != null) {
       return me.handle(request);
     }
@@ -104,6 +121,10 @@ public final class DeployMCHttpHandler implements HttpHandler {
 
   private static boolean isSnapshotApiPath(String path) {
     return SNAPSHOT_API_PREFIX.equals(path) || path.startsWith(SNAPSHOT_API_PREFIX + "/");
+  }
+
+  private static boolean isDeploymentApiPath(String path) {
+    return DEPLOYMENT_API_PREFIX.equals(path) || path.startsWith(DEPLOYMENT_API_PREFIX + "/");
   }
 
   private static boolean isAuditPath(String path) {
