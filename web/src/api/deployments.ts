@@ -759,18 +759,21 @@ export interface DeploymentStateEvent {
 }
 
 /** Parses the `deployment.state` event payload; unmapped states are rejected, not guessed. */
-export function parseDeploymentStateEvent(value: unknown): DeploymentStateEvent | null {
+export function parseDeploymentStateEvent(
+  value: unknown,
+  timestamp: unknown,
+): DeploymentStateEvent | null {
   if (
     !isRecord(value) ||
-    !hasExactFields(value, new Set(['type', 'deploymentId', 'from', 'to', 'reasonCode', 'at'])) ||
-    value.type !== 'deployment.state' ||
+    !hasExactFields(value, new Set(['deploymentId', 'from', 'to', 'reasonCode'])) ||
     !isValidDeploymentId(value.deploymentId) ||
     typeof value.from !== 'string' ||
     !STATES.has(value.from) ||
     typeof value.to !== 'string' ||
     !STATES.has(value.to) ||
-    !boundedText(value.reasonCode, 128) ||
-    !boundedInstant(value.at)
+    typeof value.reasonCode !== 'string' ||
+    !REASON_CODE.test(value.reasonCode) ||
+    !boundedInstant(timestamp)
   ) {
     return null;
   }
@@ -779,7 +782,7 @@ export function parseDeploymentStateEvent(value: unknown): DeploymentStateEvent 
     from: value.from as DeploymentState,
     to: value.to as DeploymentState,
     reasonCode: value.reasonCode,
-    at: value.at,
+    at: timestamp,
   };
 }
 
