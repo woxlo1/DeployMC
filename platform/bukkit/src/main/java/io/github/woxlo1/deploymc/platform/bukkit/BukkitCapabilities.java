@@ -17,9 +17,13 @@ public final class BukkitCapabilities {
    */
   public static PlatformCapabilities create() {
     Map<String, CapabilityState> states = new LinkedHashMap<String, CapabilityState>();
-    states.put(CapabilityKeys.LOG_CAPTURE, CapabilityState.UNAVAILABLE);
-    states.put(CapabilityKeys.LOG_CAPTURE_STRUCTURED, CapabilityState.UNAVAILABLE);
-    states.put(CapabilityKeys.LOG_ATTRIBUTION, CapabilityState.UNAVAILABLE);
+    states.put(CapabilityKeys.LOG_CAPTURE, CapabilityState.AVAILABLE);
+    states.put(
+        CapabilityKeys.LOG_CAPTURE_STRUCTURED,
+        LogCaptureFactory.structuredAvailable()
+            ? CapabilityState.AVAILABLE
+            : CapabilityState.UNAVAILABLE);
+    states.put(CapabilityKeys.LOG_ATTRIBUTION, CapabilityState.AVAILABLE);
     states.put(CapabilityKeys.CONSOLE_COMMAND, CapabilityState.UNAVAILABLE);
     states.put(CapabilityKeys.COMMAND_DISPATCH, CapabilityState.AVAILABLE);
     states.put(CapabilityKeys.COMMAND_OUTPUT, CapabilityState.UNAVAILABLE);

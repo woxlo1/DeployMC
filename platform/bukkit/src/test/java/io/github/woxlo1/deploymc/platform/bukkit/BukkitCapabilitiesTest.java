@@ -22,9 +22,14 @@ class BukkitCapabilitiesTest {
     assertTrue(capabilities.isAvailable(CapabilityKeys.SERVER_SHUTDOWN));
     assertTrue(capabilities.isAvailable(CapabilityKeys.PLUGINS_ENUMERATE));
     assertTrue(capabilities.isAvailable(CapabilityKeys.PLUGINS_ENABLE_STATE));
+    assertTrue(capabilities.isAvailable(CapabilityKeys.LOG_CAPTURE));
+    assertTrue(capabilities.isAvailable(CapabilityKeys.LOG_ATTRIBUTION));
 
-    assertFalse(capabilities.isAvailable(CapabilityKeys.LOG_CAPTURE));
-    assertFalse(capabilities.isAvailable(CapabilityKeys.LOG_CAPTURE_STRUCTURED));
+    assertEquals(
+        LogCaptureFactory.structuredAvailable()
+            ? CapabilityState.AVAILABLE
+            : CapabilityState.UNAVAILABLE,
+        capabilities.state(CapabilityKeys.LOG_CAPTURE_STRUCTURED));
     assertFalse(capabilities.isAvailable(CapabilityKeys.COMMAND_OUTPUT));
     assertFalse(capabilities.isAvailable(CapabilityKeys.SERVER_RESTART_SCRIPT));
     assertFalse(capabilities.isAvailable(CapabilityKeys.PLUGINS_LOAD_ERRORS));
