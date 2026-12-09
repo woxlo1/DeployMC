@@ -20,6 +20,7 @@ import io.github.woxlo1.deploymc.transport.DeploymentApiHandler;
 import io.github.woxlo1.deploymc.transport.DeploymentEventPublisher;
 import io.github.woxlo1.deploymc.transport.DeploymentWebSocketListener;
 import io.github.woxlo1.deploymc.transport.HttpHandler;
+import io.github.woxlo1.deploymc.transport.WebSocketSessionSequences;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.Collections;
@@ -61,7 +62,8 @@ public final class DeploymentRuntime implements AutoCloseable {
       AuditStore auditStore,
       SandboxResolver resolver,
       SnapshotStore snapshots,
-      PluginInspector inspector)
+      PluginInspector inspector,
+      WebSocketSessionSequences sequences)
       throws StartupConfigurationException {
     Objects.requireNonNull(dataRoot, "dataRoot");
     Objects.requireNonNull(view, "view");
@@ -69,6 +71,7 @@ public final class DeploymentRuntime implements AutoCloseable {
     Objects.requireNonNull(auditStore, "auditStore");
     Objects.requireNonNull(resolver, "resolver");
     Objects.requireNonNull(snapshots, "snapshots");
+    Objects.requireNonNull(sequences, "sequences");
 
     int maxRollbackAttempts =
         clamp(
@@ -98,7 +101,7 @@ public final class DeploymentRuntime implements AutoCloseable {
               new SafeStateAcknowledgmentStore(dataRoot),
               Clock.systemUTC());
       engine = new VerificationEngine(new VerificationProbes(inspector, null, null, null, null));
-      DeploymentEventPublisher events = new DeploymentEventPublisher(evaluator);
+      DeploymentEventPublisher events = new DeploymentEventPublisher(evaluator, sequences);
       io.github.woxlo1.deploymc.transport.RollbackPlanFactory plans =
           new io.github.woxlo1.deploymc.transport.RollbackPlanFactory(
               resolver,
