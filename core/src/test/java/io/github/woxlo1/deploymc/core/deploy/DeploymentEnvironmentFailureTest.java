@@ -110,6 +110,10 @@ class DeploymentEnvironmentFailureTest {
     Path data = root.resolve("data");
     new DeploymentRecordStore(data).create(record);
     Path transactions = data.resolve("transactions");
+    // Create the lock file and idempotency directory first, so the permission denial hits the
+    // record commit instead of the coordinator constructor.
+    DeploymentCoordinator warmup = DeploymentCoordinator.open(data);
+    warmup.close();
     Set<PosixFilePermission> original = Files.getPosixFilePermissions(transactions);
 
     Files.setPosixFilePermissions(transactions, PosixFilePermissions.fromString("r-xr-xr-x"));
