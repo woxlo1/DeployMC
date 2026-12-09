@@ -65,7 +65,7 @@ class DeploymentPersistenceTest {
   }
 
   @Test
-  void everyAtomicCommitFailureLeavesTheFinalRecordUntouched() throws Exception {
+  void everyAtomicCommitFailureLeavesAReadableRecord() throws Exception {
     for (DeploymentRecordStore.CommitStage stage : DeploymentRecordStore.CommitStage.values()) {
       Path root = data("fault-" + stage.name());
       DeploymentRecord record = newRecord("key-fault-" + stage.name());
@@ -75,6 +75,13 @@ class DeploymentPersistenceTest {
               new DeploymentRecordStore.CommitHook() {
                 @Override
                 public void before(DeploymentRecordStore.CommitStage actual) throws IOException {
+                  if (actual == stage && stage != DeploymentRecordStore.CommitStage.AFTER_MOVE) {
+                    throw new IOException("injected");
+                  }
+                }
+
+                @Override
+                public void after(DeploymentRecordStore.CommitStage actual) throws IOException {
                   if (actual == stage) {
                     throw new IOException("injected");
                   }
@@ -83,8 +90,14 @@ class DeploymentPersistenceTest {
       DeploymentException failure =
           assertThrows(DeploymentException.class, () -> store.create(record));
       assertEquals("deployments.recovery-blocked", failure.code());
-      assertEquals(0, countFiles(store.transactionsDir(), "dep-*.json"));
       assertEquals(0, countFiles(store.transactionsDir(), "*.tmp"));
+      if (stage == DeploymentRecordStore.CommitStage.AFTER_MOVE) {
+        // The atomic replace already happened, so recovery must read the committed record.
+        assertEquals(record.id(), store.read(record.id()).id());
+        assertEquals(1, countFiles(store.transactionsDir(), "dep-*.json"));
+      } else {
+        assertEquals(0, countFiles(store.transactionsDir(), "dep-*.json"));
+      }
     }
   }
 

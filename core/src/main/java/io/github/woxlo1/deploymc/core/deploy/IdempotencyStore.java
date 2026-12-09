@@ -22,6 +22,25 @@ import java.util.Set;
 /** Maps an idempotency key to exactly one deployment without using the raw key as a path. */
 public final class IdempotencyStore {
 
+  /** Idempotency commit stages exposed to deterministic fault-injection tests. */
+  enum EntryStage {
+    TEMP_CREATE,
+    WRITE,
+    FORCE,
+    MOVE,
+    AFTER_MOVE,
+    DELETE
+  }
+
+  /** Test hook; production uses {@link #NOOP}. */
+  interface EntryHook {
+    default void before(EntryStage stage) throws IOException {}
+
+    default void after(EntryStage stage) throws IOException {}
+  }
+
+  static final EntryHook NOOP = new EntryHook() {};
+
   private static final Set<String> ENTRY_KEYS =
       new HashSet<String>(
           Arrays.asList(
@@ -34,12 +53,18 @@ public final class IdempotencyStore {
 
   private final Path entriesDir;
   private final SecureRandom random = new SecureRandom();
+  private final EntryHook hook;
 
   public IdempotencyStore(Path dataRoot) throws DeploymentException {
+    this(dataRoot, NOOP);
+  }
+
+  IdempotencyStore(Path dataRoot, EntryHook hook) throws DeploymentException {
     if (dataRoot == null) {
       throw new DeploymentException(DeploymentException.Reason.RECOVERY_BLOCKED);
     }
     this.entriesDir = dataRoot.resolve("transactions").resolve("idempotency");
+    this.hook = hook == null ? NOOP : hook;
     try {
       Files.createDirectories(entriesDir);
       if (!Files.isDirectory(entriesDir, LinkOption.NOFOLLOW_LINKS)) {
@@ -104,6 +129,7 @@ public final class IdempotencyStore {
       throw new DeploymentException(DeploymentException.Reason.IDEMPOTENCY_CONFLICT);
     }
     try {
+      hook.before(EntryStage.DELETE);
       Files.delete(target);
     } catch (IOException failure) {
       throw new DeploymentException(DeploymentException.Reason.IDEMPOTENCY_CONFLICT, failure);
@@ -176,6 +202,7 @@ public final class IdempotencyStore {
     Path temporary =
         entriesDir.resolve(
             ".idempotency." + DeploymentHash.sha256Hex(nonce).substring(0, 32) + ".tmp");
+    hook.before(EntryStage.TEMP_CREATE);
     Files.createFile(temporary);
     try {
       FileChannel channel =
@@ -184,15 +211,19 @@ public final class IdempotencyStore {
       try {
         ByteBuffer buffer =
             ByteBuffer.wrap(canonical.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        hook.before(EntryStage.WRITE);
         while (buffer.hasRemaining()) {
           channel.write(buffer);
         }
+        hook.before(EntryStage.FORCE);
         channel.force(true);
       } finally {
         channel.close();
       }
+      hook.before(EntryStage.MOVE);
       Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE);
       temporary = null;
+      hook.after(EntryStage.AFTER_MOVE);
       fsyncParent();
     } finally {
       if (temporary != null) {
