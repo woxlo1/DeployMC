@@ -32,6 +32,8 @@ class HostObservabilityConfigTest {
     assertEquals(300, host.observability().identityRateLimitPerMinute());
     assertEquals(60, host.observability().authFailureRateLimitPerMinute());
     assertEquals(50, host.maxWebSocketConnections());
+    assertEquals(5, host.maxWebSocketConnectionsPerIdentity());
+    assertEquals(5, transport.maxWebSocketConnectionsPerIdentity());
     assertEquals(1024 * 1024, transport.maxBodyBytes());
     assertEquals(64 * 1024 * 1024, transport.maxUploadBodyBytes());
     assertTrue(transport.trustedProxies().isEmpty());
@@ -49,6 +51,7 @@ class HostObservabilityConfigTest {
     set(values, "limits.auth-failure-rate-limit-per-minute", Integer.valueOf(12));
     set(values, "limits.request-body-limit-kb", Integer.valueOf(2048));
     set(values, "limits.max-websocket-connections", Integer.valueOf(25));
+    set(values, "limits.max-websocket-connections-per-identity", Integer.valueOf(7));
     set(values, "sandbox.max-upload-size-mb", Integer.valueOf(128));
     set(values, "bind.trusted-proxies", Arrays.asList("192.0.2.8/32"));
     set(values, "bind.allowed-origins", Arrays.asList("https://admin.example.invalid"));
@@ -63,6 +66,7 @@ class HostObservabilityConfigTest {
     assertEquals(120, host.observability().identityRateLimitPerMinute());
     assertEquals(12, host.observability().authFailureRateLimitPerMinute());
     assertEquals(25, transport.maxWebSocketConnections());
+    assertEquals(7, transport.maxWebSocketConnectionsPerIdentity());
     assertEquals(2048 * 1024, transport.maxBodyBytes());
     assertEquals(64 * 1024 * 1024, transport.maxUploadBodyBytes());
     assertEquals(1, transport.trustedProxies().size());
@@ -95,6 +99,9 @@ class HostObservabilityConfigTest {
       {"limits.max-websocket-connections", Integer.valueOf(0)},
       {"limits.max-websocket-connections", Integer.valueOf(10001)},
       {"limits.max-websocket-connections", Boolean.TRUE},
+      {"limits.max-websocket-connections-per-identity", Integer.valueOf(0)},
+      {"limits.max-websocket-connections-per-identity", Integer.valueOf(10001)},
+      {"limits.max-websocket-connections-per-identity", Boolean.TRUE},
       {"sandbox.max-upload-size-mb", Integer.valueOf(0)},
       {"sandbox.max-upload-size-mb", Integer.valueOf(4097)},
       {"sandbox.max-upload-size-mb", "64"},

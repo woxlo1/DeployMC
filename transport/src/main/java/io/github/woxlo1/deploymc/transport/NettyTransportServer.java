@@ -63,6 +63,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -83,6 +84,8 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
       AttributeKey.valueOf("deploymc.transport.effectivePeer");
   private static final AttributeKey<RateLimitDecision> RATE_DECISION =
       AttributeKey.valueOf("deploymc.transport.rateDecision");
+  private static final AttributeKey<String> WS_IDENTITY =
+      AttributeKey.valueOf("deploymc.transport.websocketIdentity");
 
   private static final int WEBSOCKET_PERMISSION_REVOKED = 4403;
   private static final String PERMISSION_REVOKED_REASON = "rbac.permission-revoked";
@@ -118,6 +121,8 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
   private final AuthenticationLockout authenticationLockout;
   private final MetricsHandler metricsHandler;
   private final AtomicInteger webSocketConnections = new AtomicInteger();
+  private final ConcurrentMap<String, AtomicInteger> webSocketConnectionsByIdentity =
+      new ConcurrentHashMap<String, AtomicInteger>();
   private final Set<Channel> channels =
       Collections.newSetFromMap(new ConcurrentHashMap<Channel, Boolean>());
 
@@ -908,6 +913,13 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
     @Override
     public void channelInactive(ChannelHandlerContext context) {
       channels.remove(context.channel());
+      String identityId = context.channel().attr(WS_IDENTITY).getAndSet(null);
+      if (identityId != null) {
+        AtomicInteger identityConnections = webSocketConnectionsByIdentity.get(identityId);
+        if (identityConnections != null && identityConnections.decrementAndGet() <= 0) {
+          webSocketConnectionsByIdentity.remove(identityId, identityConnections);
+        }
+      }
       NettyWebSocketSession session = context.channel().attr(SESSION).get();
       if (session != null) {
         context.channel().attr(SESSION).set(null);
@@ -1074,6 +1086,17 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
             && webSocketConnections.get() >= config.maxWebSocketConnections()) {
           rejectBusy(context, request, identity, endpoint);
           return;
+        }
+        if (endpoint == EndpointClass.WEBSOCKET) {
+          AtomicInteger identityConnections =
+              webSocketConnectionsByIdentity.computeIfAbsent(
+                  identity.id(), key -> new AtomicInteger());
+          if (identityConnections.incrementAndGet() > config.maxWebSocketConnectionsPerIdentity()) {
+            identityConnections.decrementAndGet();
+            rejectBusy(context, request, identity, endpoint);
+            return;
+          }
+          context.channel().attr(WS_IDENTITY).set(identity.id());
         }
         context.channel().attr(AUTH_CONTEXT).set(authContext);
         context.fireChannelRead(message);

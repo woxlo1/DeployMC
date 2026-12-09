@@ -112,6 +112,38 @@ class NettyTransportServerObservabilityTest {
   }
 
   @Test
+  void excessWebSocketUpgradesPerIdentityAreRejectedWith503() throws Exception {
+    MetricsRegistry registry = new MetricsRegistry();
+    TransportConfig config =
+        TransportConfig.builder(HttpBindConfig.of("127.0.0.1", 0, false))
+            .maxWebSocketConnections(10)
+            .maxWebSocketConnectionsPerIdentity(1)
+            .build();
+    NettyTransportServer server = newServer(config, registry);
+    Socket first = null;
+    try {
+      server.start();
+      first = openUpgrade(server.port());
+      awaitWebSocketGauge(registry, 1);
+
+      String second = rawRequest(server.port(), upgradeRequest(server.port()));
+      assertTrue(second.startsWith("HTTP/1.1 503"), second);
+      assertTrue(second.contains("server.busy"), second);
+
+      first.close();
+      first = null;
+      awaitWebSocketGauge(registry, 0);
+      Socket third = openUpgrade(server.port());
+      third.close();
+    } finally {
+      if (first != null) {
+        first.close();
+      }
+      server.stop();
+    }
+  }
+
+  @Test
   void watchdogThreadStopsBeforeShutdownCompletes() throws Exception {
     NettyTransportServer server =
         newServer(

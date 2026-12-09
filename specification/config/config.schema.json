@@ -688,6 +688,14 @@
           "default": 50,
           "description": "Concurrent WebSocket connections. Excess upgrade attempts are rejected with `server.busy` rather than queued indefinitely.",
           "x-deploymc-hot-reload": false
+        },
+        "max-websocket-connections-per-identity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000,
+          "default": 5,
+          "description": "Concurrent WebSocket connections per authenticated identity, in addition to the global limit. Excess upgrade attempts are rejected with `server.busy`.",
+          "x-deploymc-hot-reload": false
         }
       }
     },

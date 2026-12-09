@@ -69,14 +69,16 @@ rather than the AsyncAPI envelope.
 | Ring buffer | 5,000 records / 8 MiB defaults |
 | Outbound queue | 1,000 messages / 2 MiB defaults |
 | Message payload | 16,384 characters |
+| WebSocket connections | 50 global / 5 per identity defaults |
 
 ## Implemented and not implemented
 
 Implemented: explicit subscriptions, `filters.expression`, bounded backfill, shared per-connection
-sequence, ping/pong, bounded slow-consumer queue, detach cleanup, and the composite listener.
+sequence, ping/pong, bounded slow-consumer queue, detach cleanup, the composite listener, and the
+per-identity WebSocket connection limit (enforced at upgrade with `server.busy`).
 
 Not implemented in this stage: a periodic server heartbeat and the 60-second idle timeout
-alignment (the transport idle timeout remains its own setting), a per-identity WebSocket connection
-limit (only the global limit is enforced), channel-scoped authorization that removes one
-subscription on role change, an AsyncAPI-envelope `console.gap` from the outbound queue, and host
-wiring of log capture into the console publisher. None of these is claimed as working.
+alignment (the transport idle timeout remains its own setting), channel-scoped authorization that
+removes one subscription on role change, an AsyncAPI-envelope `console.gap` from the outbound
+queue, and host wiring of log capture into the console publisher. None of these is claimed as
+working.

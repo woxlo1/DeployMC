@@ -24,6 +24,8 @@ public final class HostObservabilityConfig {
   private static final String AUTH_FAILURE_RATE_LIMIT = "limits.auth-failure-rate-limit-per-minute";
   private static final String REQUEST_BODY_LIMIT_KB = "limits.request-body-limit-kb";
   private static final String WEB_SOCKET_CONNECTIONS = "limits.max-websocket-connections";
+  private static final String WEB_SOCKET_CONNECTIONS_PER_IDENTITY =
+      "limits.max-websocket-connections-per-identity";
   private static final String MAX_UPLOAD_SIZE_MB = "sandbox.max-upload-size-mb";
   private static final String TRUSTED_PROXIES = "bind.trusted-proxies";
   private static final String ALLOWED_ORIGINS = "bind.allowed-origins";
@@ -38,6 +40,7 @@ public final class HostObservabilityConfig {
 
   private final ObservabilityConfig observability;
   private final int maxWebSocketConnections;
+  private final int maxWebSocketConnectionsPerIdentity;
   private final int requestBodyLimitBytes;
   private final int maxUploadBodyBytes;
   private final List<String> trustedProxies;
@@ -46,12 +49,14 @@ public final class HostObservabilityConfig {
   private HostObservabilityConfig(
       ObservabilityConfig observability,
       int maxWebSocketConnections,
+      int maxWebSocketConnectionsPerIdentity,
       int requestBodyLimitBytes,
       int maxUploadBodyBytes,
       List<String> trustedProxies,
       List<String> allowedOrigins) {
     this.observability = observability;
     this.maxWebSocketConnections = maxWebSocketConnections;
+    this.maxWebSocketConnectionsPerIdentity = maxWebSocketConnectionsPerIdentity;
     this.requestBodyLimitBytes = requestBodyLimitBytes;
     this.maxUploadBodyBytes = maxUploadBodyBytes;
     this.trustedProxies = trustedProxies;
@@ -68,6 +73,8 @@ public final class HostObservabilityConfig {
     int authFailureRateLimit = integerValue(view, AUTH_FAILURE_RATE_LIMIT, 60, MAX_RATE_LIMIT);
     int requestBodyLimitKb = integerValue(view, REQUEST_BODY_LIMIT_KB, 1024, MAX_REQUEST_BODY_KB);
     int connections = integerValue(view, WEB_SOCKET_CONNECTIONS, 50, MAX_WEB_SOCKET_CONNECTIONS);
+    int identityConnections =
+        integerValue(view, WEB_SOCKET_CONNECTIONS_PER_IDENTITY, 5, MAX_WEB_SOCKET_CONNECTIONS);
     int uploadMb = integerValue(view, MAX_UPLOAD_SIZE_MB, 64, MAX_UPLOAD_SIZE_MB_VALUE);
     List<String> trustedProxies = stringList(view, TRUSTED_PROXIES);
     List<String> allowedOrigins = stringList(view, ALLOWED_ORIGINS);
@@ -98,6 +105,7 @@ public final class HostObservabilityConfig {
     return new HostObservabilityConfig(
         observability,
         connections,
+        identityConnections,
         requestBodyLimitKb * KIBIBYTE,
         Math.min(uploadMb, MAX_TRANSPORT_UPLOAD_MB) * MEBIBYTE,
         trustedProxies,
@@ -110,6 +118,10 @@ public final class HostObservabilityConfig {
 
   public int maxWebSocketConnections() {
     return maxWebSocketConnections;
+  }
+
+  public int maxWebSocketConnectionsPerIdentity() {
+    return maxWebSocketConnectionsPerIdentity;
   }
 
   public int maxUploadBodyBytes() {
@@ -136,6 +148,7 @@ public final class HostObservabilityConfig {
       return TransportConfig.builder(bind)
           .observability(observability)
           .maxWebSocketConnections(maxWebSocketConnections)
+          .maxWebSocketConnectionsPerIdentity(maxWebSocketConnectionsPerIdentity)
           .maxBodyBytes(requestBodyLimitBytes)
           .maxUploadBodyBytes(maxUploadBodyBytes)
           .trustedProxies(trustedProxies)

@@ -27,6 +27,7 @@ public final class TransportConfig {
   private final int maxWebSocketQueuedMessages;
   private final int maxWebSocketQueuedBytes;
   private final int maxWebSocketConnections;
+  private final int maxWebSocketConnectionsPerIdentity;
   private final int slowConsumerMillis;
   private final ObservabilityConfig observability;
   private final Set<String> allowedHosts;
@@ -48,6 +49,7 @@ public final class TransportConfig {
     this.maxWebSocketQueuedMessages = builder.maxWebSocketQueuedMessages;
     this.maxWebSocketQueuedBytes = builder.maxWebSocketQueuedBytes;
     this.maxWebSocketConnections = builder.maxWebSocketConnections;
+    this.maxWebSocketConnectionsPerIdentity = builder.maxWebSocketConnectionsPerIdentity;
     this.slowConsumerMillis = builder.slowConsumerMillis;
     this.observability = builder.observability;
     this.webSocketPath = builder.webSocketPath;
@@ -112,6 +114,10 @@ public final class TransportConfig {
     return maxWebSocketConnections;
   }
 
+  public int maxWebSocketConnectionsPerIdentity() {
+    return maxWebSocketConnectionsPerIdentity;
+  }
+
   public int slowConsumerMillis() {
     return slowConsumerMillis;
   }
@@ -155,6 +161,7 @@ public final class TransportConfig {
     private int maxWebSocketQueuedMessages = 1_000;
     private int maxWebSocketQueuedBytes = 2 * 1024 * 1024;
     private int maxWebSocketConnections = 50;
+    private int maxWebSocketConnectionsPerIdentity = 5;
     private int slowConsumerMillis = 5_000;
     private ObservabilityConfig observability = ObservabilityConfig.defaults();
     private String webSocketPath = "/api/v1/ws";
@@ -222,6 +229,11 @@ public final class TransportConfig {
       return this;
     }
 
+    public Builder maxWebSocketConnectionsPerIdentity(int value) {
+      this.maxWebSocketConnectionsPerIdentity = value;
+      return this;
+    }
+
     public Builder slowConsumerMillis(int value) {
       this.slowConsumerMillis = value;
       return this;
@@ -269,6 +281,8 @@ public final class TransportConfig {
       requireRange(maxWebSocketQueuedMessages, 1, 1_000_000, "maxWebSocketQueuedMessages");
       requireRange(maxWebSocketQueuedBytes, 1024, 64 * 1024 * 1024, "maxWebSocketQueuedBytes");
       requireRange(maxWebSocketConnections, 1, 10_000, "maxWebSocketConnections");
+      requireRange(
+          maxWebSocketConnectionsPerIdentity, 1, 10_000, "maxWebSocketConnectionsPerIdentity");
       requireRange(slowConsumerMillis, 100, 60_000, "slowConsumerMillis");
       if (webSocketPath == null || !webSocketPath.startsWith("/") || webSocketPath.endsWith("/")) {
         throw new IllegalArgumentException(

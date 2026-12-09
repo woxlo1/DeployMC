@@ -151,6 +151,8 @@ limits:
   # Restart only.
   request-body-limit-kb: 1024
   max-websocket-connections: 50 # restart only
+  # Concurrent WebSocket connections per identity; restart only.
+  max-websocket-connections-per-identity: 5
 
 observability:
   logging:
