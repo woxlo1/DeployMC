@@ -74,11 +74,13 @@ rather than the AsyncAPI envelope.
 ## Implemented and not implemented
 
 Implemented: explicit subscriptions, `filters.expression`, bounded backfill, shared per-connection
-sequence, ping/pong, bounded slow-consumer queue, detach cleanup, the composite listener, and the
-per-identity WebSocket connection limit (enforced at upgrade with `server.busy`).
+sequence, ping/pong, bounded slow-consumer queue, detach cleanup, the composite listener, the
+per-identity WebSocket connection limit (enforced at upgrade with `server.busy`), and host wiring
+of log capture into the console publisher (`ConsoleRuntime` attaches capture on enable and detaches
+it on disable; `console.enabled` and `console.buffer-lines` are honored).
 
 Not implemented in this stage: a periodic server heartbeat and the 60-second idle timeout
 alignment (the transport idle timeout remains its own setting), channel-scoped authorization that
 removes one subscription on role change, an AsyncAPI-envelope `console.gap` from the outbound
-queue, and host wiring of log capture into the console publisher. None of these is claimed as
-working.
+queue, and advertisement of the log capabilities in the Bukkit capability map. None of these is
+claimed as working.

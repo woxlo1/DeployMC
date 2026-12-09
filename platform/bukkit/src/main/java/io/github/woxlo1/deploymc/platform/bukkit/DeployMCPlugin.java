@@ -15,6 +15,7 @@ import io.github.woxlo1.deploymc.core.config.ConfigView;
 import io.github.woxlo1.deploymc.core.rbac.RbacEvaluator;
 import io.github.woxlo1.deploymc.core.rbac.RbacPolicyManager;
 import io.github.woxlo1.deploymc.transport.AuditApiHandler;
+import io.github.woxlo1.deploymc.transport.CompositeWebSocketListener;
 import io.github.woxlo1.deploymc.transport.DefaultTransportPolicy;
 import io.github.woxlo1.deploymc.transport.JsonRequestLogger;
 import io.github.woxlo1.deploymc.transport.LoggingFormat;
@@ -25,6 +26,7 @@ import io.github.woxlo1.deploymc.transport.RequestLogger;
 import io.github.woxlo1.deploymc.transport.TransportConfig;
 import io.github.woxlo1.deploymc.transport.TransportException;
 import io.github.woxlo1.deploymc.transport.TransportMessages;
+import io.github.woxlo1.deploymc.transport.WebSocketSessionSequences;
 import java.io.File;
 import java.io.IOException;
 import java.security.SecureRandom;
@@ -46,6 +48,7 @@ public final class DeployMCPlugin extends JavaPlugin {
   private FileApiRuntime fileApi;
   private AuditStore auditStore;
   private DeploymentRuntime deployments;
+  private ConsoleRuntime console;
 
   @Override
   public void onLoad() {
@@ -70,6 +73,7 @@ public final class DeployMCPlugin extends JavaPlugin {
     DoctorRuntime createdDoctor = null;
     AuditStore createdAuditStore = null;
     DeploymentRuntime createdDeployments = null;
+    ConsoleRuntime createdConsole = null;
     try {
       ConfigManager createdConfigManager =
           new ConfigManager(
@@ -148,6 +152,7 @@ public final class DeployMCPlugin extends JavaPlugin {
               policies,
               createdAuditStore);
       RbacEvaluator evaluator = createdFileApi.evaluator();
+      WebSocketSessionSequences webSocketSequences = new WebSocketSessionSequences();
       createdDeployments =
           DeploymentRuntime.create(
               getDataFolder().toPath(),
@@ -156,7 +161,12 @@ public final class DeployMCPlugin extends JavaPlugin {
               createdAuditStore,
               createdFileApi.sandboxResolver(),
               createdFileApi.snapshotStore(),
-              created.plugins());
+              created.plugins(),
+              webSocketSequences);
+      final io.github.woxlo1.deploymc.core.spi.PluginInspector pluginInspector = created.plugins();
+      createdConsole =
+          ConsoleRuntime.create(
+              view, evaluator, () -> pluginInspector.loadedPlugins(), webSocketSequences);
       createdDoctor =
           DoctorRuntime.create(
               createdConfigManager,
@@ -180,7 +190,9 @@ public final class DeployMCPlugin extends JavaPlugin {
                   new MeHandler(evaluator, transportMessages),
                   new AuditApiHandler(createdAuditStore, createdFileApi.auditRecorder(), locale),
                   createdDeployments.handler()),
-              createdDeployments.websocketListener(),
+              new CompositeWebSocketListener(
+                  createdDeployments.websocketListener(),
+                  createdConsole == null ? null : createdConsole.websocketListener()),
               new DefaultTransportPolicy(transportConfig),
               requestLogger,
               authentication.authenticator(),
@@ -208,7 +220,12 @@ public final class DeployMCPlugin extends JavaPlugin {
       if (command == null) {
         getLogger().severe(messages.format(MessageKeys.COMMAND_REGISTRATION_FAILED));
         disableAfterFailure(
-            created, createdTransport, createdFileApi, createdAuditStore, createdDeployments);
+            created,
+            createdTransport,
+            createdFileApi,
+            createdAuditStore,
+            createdDeployments,
+            createdConsole);
         return;
       }
       DeployMCCommandExecutor executor =
@@ -230,10 +247,16 @@ public final class DeployMCPlugin extends JavaPlugin {
       fileApi = createdFileApi;
       auditStore = createdAuditStore;
       deployments = createdDeployments;
+      console = createdConsole;
     } catch (StartupConfigurationException exception) {
       getLogger().severe(messages.format(exception.messageKey(), exception.values()));
       disableAfterFailure(
-          created, createdTransport, createdFileApi, createdAuditStore, createdDeployments);
+          created,
+          createdTransport,
+          createdFileApi,
+          createdAuditStore,
+          createdDeployments,
+          createdConsole);
     } catch (TokenStoreException exception) {
       String key;
       switch (exception.reason()) {
@@ -253,24 +276,41 @@ public final class DeployMCPlugin extends JavaPlugin {
               messages.format(
                   key, Collections.singletonMap("detail", String.valueOf(exception.detail()))));
       disableAfterFailure(
-          created, createdTransport, createdFileApi, createdAuditStore, createdDeployments);
+          created,
+          createdTransport,
+          createdFileApi,
+          createdAuditStore,
+          createdDeployments,
+          createdConsole);
     } catch (TransportException exception) {
       Map<String, String> values = Collections.singletonMap("error", exception.error().code());
       getLogger().severe(messages.format(MessageKeys.STARTUP_TRANSPORT_FAILED, values));
       disableAfterFailure(
-          created, createdTransport, createdFileApi, createdAuditStore, createdDeployments);
+          created,
+          createdTransport,
+          createdFileApi,
+          createdAuditStore,
+          createdDeployments,
+          createdConsole);
     } catch (ConfigException | RuntimeException exception) {
       Map<String, String> values =
           java.util.Collections.singletonMap("error", String.valueOf(exception.getMessage()));
       getLogger().severe(fallback.format(MessageKeys.LIFECYCLE_START_FAILED, values));
       disableAfterFailure(
-          created, createdTransport, createdFileApi, createdAuditStore, createdDeployments);
+          created,
+          createdTransport,
+          createdFileApi,
+          createdAuditStore,
+          createdDeployments,
+          createdConsole);
     }
   }
 
   @Override
   public void onDisable() {
     stopTransport();
+    closeConsole(console);
+    console = null;
     closeDeployments(deployments);
     deployments = null;
     closeFileApi(fileApi);
@@ -306,8 +346,10 @@ public final class DeployMCPlugin extends JavaPlugin {
       NettyTransportServer createdTransport,
       FileApiRuntime createdFileApi,
       AuditStore createdAuditStore,
-      DeploymentRuntime createdDeployments) {
+      DeploymentRuntime createdDeployments,
+      ConsoleRuntime createdConsole) {
     stopTransport(createdTransport);
+    closeConsole(createdConsole);
     closeDeployments(createdDeployments);
     closeFileApi(createdFileApi);
     closeAuditStore(createdAuditStore);
@@ -338,6 +380,22 @@ public final class DeployMCPlugin extends JavaPlugin {
           .severe(
               LocalizedMessages.of(Locale.getDefault())
                   .format(MessageKeys.LIFECYCLE_TRANSPORT_STOP_FAILED, values));
+    }
+  }
+
+  private void closeConsole(ConsoleRuntime target) {
+    if (target == null) {
+      return;
+    }
+    try {
+      target.close();
+    } catch (RuntimeException exception) {
+      Map<String, String> values =
+          Collections.singletonMap("reason", String.valueOf(exception.getMessage()));
+      getLogger()
+          .severe(
+              LocalizedMessages.of(Locale.getDefault())
+                  .format(MessageKeys.LIFECYCLE_CONSOLE_STOP_FAILED, values));
     }
   }
 

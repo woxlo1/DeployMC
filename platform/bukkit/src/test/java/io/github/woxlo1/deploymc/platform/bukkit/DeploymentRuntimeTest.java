@@ -18,6 +18,7 @@ import io.github.woxlo1.deploymc.core.rbac.RolePolicy;
 import io.github.woxlo1.deploymc.transport.DeploymentApiHandler;
 import io.github.woxlo1.deploymc.transport.HttpRequest;
 import io.github.woxlo1.deploymc.transport.HttpResponse;
+import io.github.woxlo1.deploymc.transport.WebSocketSessionSequences;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -58,7 +59,8 @@ class DeploymentRuntimeTest {
                 audit,
                 files.sandboxResolver(),
                 files.snapshotStore(),
-                null)) {
+                null,
+                new WebSocketSessionSequences())) {
       HttpResponse allowed =
           first.handler().handle(request("GET", DeploymentApiHandler.PREFIX, OWNER));
       assertEquals(200, allowed.status());
@@ -80,7 +82,8 @@ class DeploymentRuntimeTest {
                 audit,
                 files.sandboxResolver(),
                 files.snapshotStore(),
-                null)) {
+                null,
+                new WebSocketSessionSequences())) {
       assertEquals(
           200,
           second.handler().handle(request("GET", DeploymentApiHandler.PREFIX, OWNER)).status());
@@ -110,7 +113,8 @@ class DeploymentRuntimeTest {
                       audit,
                       files.sandboxResolver(),
                       files.snapshotStore(),
-                      null));
+                      null,
+                      new WebSocketSessionSequences()));
       assertEquals(MessageKeys.STARTUP_DEPLOYMENTS_FAILED, failure.messageKey());
       assertEquals("deploy.restart.mode", failure.values().get("reason"));
     }
@@ -133,7 +137,8 @@ class DeploymentRuntimeTest {
                 audit,
                 files.sandboxResolver(),
                 files.snapshotStore(),
-                null)) {
+                null,
+                new WebSocketSessionSequences())) {
       assertNotNull(runtime.websocketListener());
       assertNotNull(runtime.handler());
     }
