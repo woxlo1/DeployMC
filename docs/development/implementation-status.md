@@ -2033,3 +2033,17 @@ Java 8 `core.console` adds `LogFilterParser` for the PART 24.8 language with `Fi
 
 Evidence: PR #305 all required checks PASS; post-merge CI `48257843402`, CodeQL `48257843329`, Scorecard `48257843406`; local `git fetch origin main`, commitlint, `node tools/build/verify-all.cjs` 8/8 PASS, `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache`, `git diff --check`, and the 7 Python filter-vector tests; Java 866 tests (0 failures, 0 errors, 2 skipped), Web 39 files / 221 tests. Server-free; no running server, browser, WebSocket peer, or production Paper; no cross-version parity while D-001 is open. `listfiles.txt` untouched; D-001/D-002 unchanged; no release or support tier.
 
+## WP-6.3 WebSocket console channel (issue #83)
+
+WP-6.3 merged in PR #307 at `4e0b470`; this final evidence PR closes issue #83.
+
+Java 8 `core.console` and `transport` add the console channel on `/api/v1/ws`: `ConsoleEvent` (bounded `console.line`, `console.gap`, and `server.notice` pong envelopes), `ConsoleEventPublisher` (ring-buffer sink, bounded backfill, filtered subscriptions, per-event re-authorization), `ConsoleWebSocketListener` (`subscribe`/`unsubscribe`/`ping` with `filters.expression`), `CompositeWebSocketListener`, and `WebSocketSessionSequences` (one reference-counted per-connection envelope sequence shared by the console, deployment, and gap notices). Malformed control frames and invalid filters are ignored fail-closed and never widen into an unfiltered stream.
+
+Transport hardening: per-identity WebSocket connection limit (`limits.max-websocket-connections-per-identity`, default 5) on top of the global cap; 20-second writer-idle ping heartbeat with a 60-second reader-idle default; `onClose` delivered on teardown; permission loss removes listener subscriptions before a 4403 close and keeps the connection when a listener still needs it; outbound queue gap notices are AsyncAPI envelopes with an injectable factory and only `dropped` in the payload.
+
+`platform.bukkit.ConsoleRuntime` wires capture to the buffer and channel (`console.enabled`, `console.buffer-lines`), detaches on disable, and shares the connection sequence with the deployment channel. `log.capture`, `log.attribution`, and (with Log4j core) `log.capture.structured` are advertised. The Web client has bounded subscribe/unsubscribe builders and strict `console.line`/`console.gap` parsers. The contract is in `specification/console/websocket-console.md`.
+
+Remaining deviations: the transport-level WebSocket permission is connection-wide, so a per-channel role loss that the transport does not notice is enforced by the per-event authorization skip; the JUL fallback approximates the thread name; gap notices omit `lastDeliveredSequence`.
+
+Evidence: PR #307 all required checks PASS (the macOS CLI job first hit a GitHub runner-capacity failure and passed on rerun); post-merge CI `48280231770`, CodeQL `48280231644`, Scorecard `48280231565`; local `git fetch origin main`, commitlint, `node tools/build/verify-all.cjs` 8/8 PASS, `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache`, `git diff --check`; Java 883 tests (0 failures, 0 errors, 2 skipped), Web 40 files / 237 tests. Server-free; no running server, browser, WebSocket peer, or production Paper; no cross-version parity while D-001 is open. `listfiles.txt` untouched; D-001/D-002 unchanged; no release or support tier.
+
