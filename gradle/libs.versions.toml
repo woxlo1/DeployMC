@@ -7,6 +7,7 @@ google-java-format = "1.24.0"
 spigot-api = "1.8.8-R0.1-SNAPSHOT"
 netty = "4.1.141.Final"
 snakeyaml = "2.7"
+log4j = "2.20.0"
 
 [libraries]
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
@@ -14,6 +15,8 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 spigot-api = { module = "org.spigotmc:spigot-api", version.ref = "spigot-api" }
 netty-codec-http = { module = "io.netty:netty-codec-http", version.ref = "netty" }
 snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
+log4j-api = { module = "org.apache.logging.log4j:log4j-api", version.ref = "log4j" }
+log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
 
 [plugins]
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
