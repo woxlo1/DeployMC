@@ -7,12 +7,16 @@ import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 
 /** Bounded, non-blocking WebSocket outbound queue with sequence-only gap notices. */
 final class WebSocketOutboundQueue {
+
+  /** Builds the gap notice text from the number of dropped messages. */
+  interface GapNoticeFactory {
+    String create(long dropped);
+  }
 
   private final TransportConfig config;
   private final MetricsRegistry metrics;
@@ -22,14 +26,12 @@ final class WebSocketOutboundQueue {
   private final Runnable queueFullAction;
   private final Runnable slowConsumerAction;
   private final LongSupplier nanoTime;
+  private final GapNoticeFactory gapNoticeFactory;
   private final Deque<PendingMessage> outbound = new ArrayDeque<PendingMessage>();
   private final AtomicInteger queuedBytes = new AtomicInteger();
   private final AtomicBoolean draining = new AtomicBoolean();
   private final AtomicBoolean closed = new AtomicBoolean();
-  private final AtomicLong outboundSequence = new AtomicLong();
 
-  private long gapFrom = -1L;
-  private long gapTo;
   private long gapCount;
   private long slowSinceNanos = Long.MIN_VALUE;
 
@@ -41,7 +43,8 @@ final class WebSocketOutboundQueue {
       Runnable closeAction,
       Runnable queueFullAction,
       Runnable slowConsumerAction,
-      LongSupplier nanoTime) {
+      LongSupplier nanoTime,
+      GapNoticeFactory gapNoticeFactory) {
     this.config = Objects.requireNonNull(config, "config");
     this.metrics = Objects.requireNonNull(metrics, "metrics");
     this.eventLoop = Objects.requireNonNull(eventLoop, "eventLoop");
@@ -50,6 +53,7 @@ final class WebSocketOutboundQueue {
     this.queueFullAction = Objects.requireNonNull(queueFullAction, "queueFullAction");
     this.slowConsumerAction = Objects.requireNonNull(slowConsumerAction, "slowConsumerAction");
     this.nanoTime = Objects.requireNonNull(nanoTime, "nanoTime");
+    this.gapNoticeFactory = Objects.requireNonNull(gapNoticeFactory, "gapNoticeFactory");
   }
 
   boolean sendText(String text) {
@@ -57,7 +61,6 @@ final class WebSocketOutboundQueue {
     if (closed.get()) {
       return false;
     }
-    long sequence = outboundSequence.incrementAndGet();
     int bytes = text.getBytes(StandardCharsets.UTF_8).length;
     boolean rejected = false;
     boolean disconnect = false;
@@ -66,7 +69,7 @@ final class WebSocketOutboundQueue {
           || queuedBytes.get() + bytes > config.maxWebSocketQueuedBytes()) {
         metrics.recordQueueFull();
         queueFullAction.run();
-        noteGap(sequence);
+        noteGap();
         disconnect = noteSlowConsumer();
         rejected = true;
       } else {
@@ -101,32 +104,19 @@ final class WebSocketOutboundQueue {
     }
   }
 
-  private void noteGap(long sequence) {
-    if (gapFrom < 0L) {
-      gapFrom = sequence;
-    }
-    gapTo = sequence;
+  private void noteGap() {
     gapCount++;
   }
 
   private void clearGap() {
-    gapFrom = -1L;
-    gapTo = 0L;
     gapCount = 0L;
   }
 
   private void queueGapLocked() {
-    if (gapFrom < 0L) {
+    if (gapCount == 0L) {
       return;
     }
-    String notice =
-        "{\"type\":\"console.gap\",\"count\":"
-            + gapCount
-            + ",\"fromSeq\":"
-            + gapFrom
-            + ",\"toSeq\":"
-            + gapTo
-            + "}";
+    String notice = gapNoticeFactory.create(gapCount);
     int bytes = notice.getBytes(StandardCharsets.UTF_8).length;
     if (outbound.size() + 1 > config.maxWebSocketQueuedMessages()
         || queuedBytes.get() + bytes > config.maxWebSocketQueuedBytes()) {
@@ -164,7 +154,7 @@ final class WebSocketOutboundQueue {
         queueGapLocked();
         pending = outbound.pollFirst();
         if (pending == null) {
-          if (gapFrom < 0L) {
+          if (gapCount == 0L) {
             slowSinceNanos = Long.MIN_VALUE;
           }
           draining.set(false);

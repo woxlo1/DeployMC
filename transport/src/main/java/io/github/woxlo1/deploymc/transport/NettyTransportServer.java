@@ -125,6 +125,7 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
   private final AtomicInteger webSocketConnections = new AtomicInteger();
   private final ConcurrentMap<String, AtomicInteger> webSocketConnectionsByIdentity =
       new ConcurrentHashMap<String, AtomicInteger>();
+  private final WebSocketSessionSequences sessionSequences;
   private final Set<Channel> channels =
       Collections.newSetFromMap(new ConcurrentHashMap<Channel, Boolean>());
 
@@ -256,6 +257,37 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
       RbacEvaluator evaluator,
       MetricsRegistry metrics,
       AuditRecorder auditRecorder) {
+    this(
+        config,
+        httpHandler,
+        webSocketListener,
+        policy,
+        logger,
+        authenticator,
+        messages,
+        evaluator,
+        metrics,
+        auditRecorder,
+        new WebSocketSessionSequences());
+  }
+
+  /**
+   * Creates a transport whose gap notices share the per-connection envelope sequence with the
+   * channel publishers.
+   */
+  public NettyTransportServer(
+      TransportConfig config,
+      HttpHandler httpHandler,
+      WebSocketListener webSocketListener,
+      TransportPolicy policy,
+      RequestLogger logger,
+      Authenticator authenticator,
+      TransportMessages messages,
+      RbacEvaluator evaluator,
+      MetricsRegistry metrics,
+      AuditRecorder auditRecorder,
+      WebSocketSessionSequences sessionSequences) {
+    this.sessionSequences = Objects.requireNonNull(sessionSequences, "sessionSequences");
     this.config = Objects.requireNonNull(config, "config");
     this.httpHandler = Objects.requireNonNull(httpHandler, "httpHandler");
     this.webSocketListener = Objects.requireNonNull(webSocketListener, "webSocketListener");
@@ -1289,6 +1321,18 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
         Identity identity = session == null ? null : session.context().identity();
         String id = session == null ? requestId(context) : session.id();
         ReferenceCountUtil.release(frame);
+        if (session != null) {
+          boolean keep;
+          try {
+            keep = webSocketListener.onPermissionRevoked(session);
+          } catch (RuntimeException failure) {
+            keep = false;
+          }
+          if (keep) {
+            // The affected subscriptions are gone; another authorized channel keeps the socket.
+            return;
+          }
+        }
         closeForPermissionLoss(context, id, identity, decision);
         return;
       }
@@ -1343,6 +1387,8 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
     private final String id;
     private final AuthContext authContext;
     private final WebSocketOutboundQueue outbound;
+    private final java.util.concurrent.atomic.AtomicLong gapCounter =
+        new java.util.concurrent.atomic.AtomicLong();
 
     private NettyWebSocketSession(
         ChannelHandlerContext context, String id, AuthContext authContext) {
@@ -1361,7 +1407,16 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
               context.channel()::close,
               () -> logger.websocketQueueFull(id),
               () -> logger.rejected(id, MessageKeys.WEBSOCKET_SLOW_CONSUMER),
-              System::nanoTime);
+              System::nanoTime,
+              dropped ->
+                  ConsoleEvent.gap((int) Math.min(Integer.MAX_VALUE, dropped), null)
+                      .toEnvelopeJson(
+                          String.format(
+                              java.util.Locale.ROOT,
+                              "gap-%08d",
+                              Long.valueOf(gapCounter.incrementAndGet())),
+                          sessionSequences.next(id),
+                          java.time.Instant.now()));
     }
 
     @Override

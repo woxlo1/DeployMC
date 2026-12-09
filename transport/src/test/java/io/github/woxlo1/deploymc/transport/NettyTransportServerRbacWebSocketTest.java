@@ -71,6 +71,39 @@ class NettyTransportServerRbacWebSocketTest {
     }
   }
 
+  @Test
+  void revokedPermissionKeepsTheSocketWhenAListenerStillNeedsIt() throws Exception {
+    RbacPolicyManager manager = new RbacPolicyManager(initialPolicy());
+    RbacEvaluator evaluator = new RbacEvaluator(manager::current, null);
+    AtomicInteger texts = new AtomicInteger();
+    CountDownLatch firstText = new CountDownLatch(1);
+    CountDownLatch revoked = new CountDownLatch(1);
+    NettyTransportServer server = newServer(evaluator, texts, firstText, true, revoked);
+    Socket socket = null;
+    try {
+      server.start();
+      socket = openUpgrade(server.port());
+      sendText(socket, "before-revoke");
+      assertTrue(firstText.await(TIMEOUT_SECONDS, TimeUnit.SECONDS));
+
+      manager.denyAll();
+      sendText(socket, "after-revoke");
+      assertTrue(revoked.await(TIMEOUT_SECONDS, TimeUnit.SECONDS), "revocation was not reported");
+
+      socket.setSoTimeout(1_000);
+      try {
+        assertEquals(-1, socket.getInputStream().read(), "socket should stay open");
+      } catch (java.net.SocketTimeoutException expected) {
+        // No close frame arrived: the listener kept the connection.
+      }
+    } finally {
+      if (socket != null) {
+        socket.close();
+      }
+      server.stop();
+    }
+  }
+
   private static RbacPolicy initialPolicy() {
     RolePolicy reader =
         new RolePolicy(
@@ -87,6 +120,15 @@ class NettyTransportServerRbacWebSocketTest {
 
   private static NettyTransportServer newServer(
       RbacEvaluator evaluator, AtomicInteger texts, CountDownLatch firstText) {
+    return newServer(evaluator, texts, firstText, false, new CountDownLatch(0));
+  }
+
+  private static NettyTransportServer newServer(
+      RbacEvaluator evaluator,
+      AtomicInteger texts,
+      CountDownLatch firstText,
+      final boolean keepOnRevoke,
+      final CountDownLatch revoked) {
     TransportConfig config =
         TransportConfig.builder(HttpBindConfig.of("127.0.0.1", 0, false)).build();
     Authenticator authenticator =
@@ -107,6 +149,12 @@ class NettyTransportServerRbacWebSocketTest {
 
           @Override
           public void onClose(WebSocketSession session) {}
+
+          @Override
+          public boolean onPermissionRevoked(WebSocketSession session) {
+            revoked.countDown();
+            return keepOnRevoke;
+          }
         };
     return new NettyTransportServer(
         config,

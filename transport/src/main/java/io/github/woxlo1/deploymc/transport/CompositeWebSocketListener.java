@@ -61,4 +61,17 @@ public final class CompositeWebSocketListener implements WebSocketListener {
       }
     }
   }
+
+  @Override
+  public boolean onPermissionRevoked(WebSocketSession session) {
+    boolean keep = false;
+    for (WebSocketListener listener : listeners) {
+      try {
+        keep = listener.onPermissionRevoked(session) || keep;
+      } catch (RuntimeException ignored) {
+        // One channel must not break the others.
+      }
+    }
+    return keep;
+  }
 }

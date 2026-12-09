@@ -37,7 +37,8 @@ class WebSocketOutboundQueueTest {
     eventLoop.runAll();
     assertEquals("one", written.get(0));
     assertEquals(
-        "{\"type\":\"console.gap\",\"count\":1,\"fromSeq\":2,\"toSeq\":2}", written.get(1));
+        ConsoleEvent.gap(1, null).toEnvelopeJson("gap-00000001", 10, java.time.Instant.EPOCH),
+        written.get(1));
   }
 
   @Test
@@ -63,7 +64,9 @@ class WebSocketOutboundQueueTest {
         notice = frame;
       }
     }
-    assertEquals("{\"type\":\"console.gap\",\"count\":2,\"fromSeq\":4,\"toSeq\":5}", notice);
+    assertEquals(
+        ConsoleEvent.gap(2, null).toEnvelopeJson("gap-00000001", 10, java.time.Instant.EPOCH),
+        notice);
     assertFalse(notice.contains("one"));
     assertFalse(notice.contains("four"));
   }
@@ -86,7 +89,10 @@ class WebSocketOutboundQueueTest {
             closed::incrementAndGet,
             new AtomicInteger()::incrementAndGet,
             slowLog::incrementAndGet,
-            time);
+            time,
+            dropped ->
+                ConsoleEvent.gap((int) dropped, null)
+                    .toEnvelopeJson("gap-00000001", 10, java.time.Instant.EPOCH));
 
     assertTrue(queue.sendText("one"));
     assertFalse(queue.sendText("two"));
@@ -127,7 +133,10 @@ class WebSocketOutboundQueueTest {
         closed::incrementAndGet,
         queueFullLog::incrementAndGet,
         () -> {},
-        time);
+        time,
+        dropped ->
+            ConsoleEvent.gap((int) dropped, null)
+                .toEnvelopeJson("gap-00000001", 10, java.time.Instant.EPOCH));
   }
 
   private static final class DeferredExecutor implements Executor {

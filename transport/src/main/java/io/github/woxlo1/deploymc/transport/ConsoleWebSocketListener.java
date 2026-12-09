@@ -90,4 +90,10 @@ public final class ConsoleWebSocketListener implements WebSocketListener {
   public void onClose(WebSocketSession session) {
     publisher.unsubscribe(session);
   }
+
+  @Override
+  public boolean onPermissionRevoked(WebSocketSession session) {
+    publisher.unsubscribe(session);
+    return false;
+  }
 }

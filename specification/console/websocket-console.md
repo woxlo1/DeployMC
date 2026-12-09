@@ -56,9 +56,9 @@ Server events use the AsyncAPI envelope: `id` (`evt-` plus eight digits), `type`
 
 The per-connection outbound queue is bounded (default 1,000 messages and 2 MiB). When it is full,
 the message is dropped, a gap notice is coalesced, and a sustained overflow closes the slow
-consumer. Logging never blocks on a consumer. The slow-consumer notice currently uses the legacy
-`{"type":"console.gap","count":N,"fromSeq":F,"toSeq":T}` frame from the master specification 33.8
-rather than the AsyncAPI envelope.
+consumer. Logging never blocks on a consumer. The gap notice is an AsyncAPI `console.gap`
+envelope whose payload carries only `dropped`; `lastDeliveredSequence` is optional and is not
+emitted.
 
 ## Limits
 
@@ -75,11 +75,17 @@ rather than the AsyncAPI envelope.
 
 Implemented: explicit subscriptions, `filters.expression`, bounded backfill, shared per-connection
 sequence, ping/pong, a periodic WebSocket ping heartbeat on writer idle with a 60-second default
-reader idle timeout, bounded slow-consumer queue, detach cleanup, the composite listener, the
-per-identity WebSocket connection limit (enforced at upgrade with `server.busy`), and host wiring
-of log capture into the console publisher (`ConsoleRuntime` attaches capture on enable and detaches
-it on disable; `console.enabled` and `console.buffer-lines` are honored).
+reader idle timeout, bounded slow-consumer queue with AsyncAPI-envelope gap notices, detach
+cleanup, the composite listener, the per-identity WebSocket connection limit (enforced at upgrade
+with `server.busy`), subscription removal before a permission-loss close (a listener can keep the
+connection when another channel still needs it), and host wiring of log capture into the console
+publisher (`ConsoleRuntime` attaches capture on enable and detaches it on disable;
+`console.enabled` and `console.buffer-lines` are honored). The Bukkit capability map advertises
+`log.capture` and `log.attribution` as available, and `log.capture.structured` when the Log4j core
+is visible.
 
-Not implemented in this stage: channel-scoped authorization that removes one subscription on role
-change, an AsyncAPI-envelope `console.gap` from the outbound queue, and advertisement of the log
-capabilities in the Bukkit capability map. None of these is claimed as working.
+Remaining deviations: the transport-level WebSocket permission is connection-wide, so a role loss
+that the transport notices removes the affected listener subscriptions and closes the connection
+when no listener keeps it; a per-channel role loss that the transport does not notice is only
+enforced by the per-event authorization skip. The JUL fallback approximates the thread name from
+the publishing thread.

@@ -199,7 +199,8 @@ public final class DeployMCPlugin extends JavaPlugin {
               transportMessages,
               evaluator,
               metrics,
-              createdFileApi.auditRecorder());
+              createdFileApi.auditRecorder(),
+              webSocketSequences);
       createdTransport.start();
       publishSnapshotStoreGauge(metrics, createdFileApi, messages);
 
