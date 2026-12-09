@@ -14,25 +14,42 @@ public final class LogAttributionClassifier {
     if (line == null || plugins == null) {
       return LogAttribution.UNKNOWN;
     }
-    String logger = line.loggerName();
-    String message = line.message();
     for (LoadedPlugin plugin : plugins) {
-      if (plugin == null || plugin.name() == null) {
-        continue;
-      }
-      String name = plugin.name();
-      if (name.equals(logger)
-          || name.equals(bracketedName(message))
-          || loggerNameMatches(logger, name)) {
-        return LogAttribution.TARGET;
-      }
-      if (mainPackage(plugin).equals(logger)
-          || (!mainPackage(plugin).isEmpty() && logger.startsWith(mainPackage(plugin) + "."))) {
+      if (matches(line, plugin)) {
         return LogAttribution.TARGET;
       }
     }
     // Unknown loaded-plugin snapshots cannot prove another plugin or an unattributed line.
     return plugins.isEmpty() ? LogAttribution.UNATTRIBUTED : LogAttribution.OTHER;
+  }
+
+  /** Returns the first plugin matched by the same ordered heuristic, or null when none matches. */
+  public static String attributedPlugin(ConsoleLine line, List<LoadedPlugin> plugins) {
+    if (line == null || plugins == null) {
+      return null;
+    }
+    for (LoadedPlugin plugin : plugins) {
+      if (matches(line, plugin)) {
+        return plugin.name();
+      }
+    }
+    return null;
+  }
+
+  private static boolean matches(ConsoleLine line, LoadedPlugin plugin) {
+    if (plugin == null || plugin.name() == null) {
+      return false;
+    }
+    String logger = line.loggerName();
+    String message = line.message();
+    String name = plugin.name();
+    if (name.equals(logger)
+        || name.equals(bracketedName(message))
+        || loggerNameMatches(logger, name)) {
+      return true;
+    }
+    return mainPackage(plugin).equals(logger)
+        || (!mainPackage(plugin).isEmpty() && logger.startsWith(mainPackage(plugin) + "."));
   }
 
   public static LogAttribution targetOnly(
