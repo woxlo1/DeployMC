@@ -1,8 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-05 (Phase 1 WP-1.4, both WP-1.5 stages, WP-1.6-WP-1.9, Phase 2 WP-2.1-WP-2.5,
-all merged WP-2.6 specification and adapter stages, the merged snapshot REST adapter implementation,
-and WP-5.3 staging with real Paper runtime evidence). GitHub merge evidence below was verified
+Last updated: 2026-12-09 (WP-5.8 deployment UI and WP-5.9 fault injection and chaos tests merged). GitHub merge evidence below was verified
 against `main` through `124e372`; PR #215 remains recorded below. All PART 35 fixtures are merged
 with local and post-merge evidence; issue #115 is complete.
 All PART 33 algorithm regression suites are merged; issue #116 is complete. All PART 36 observability
@@ -52,7 +50,11 @@ closed issue #72. WP-5.2 merged its deployment contract in PR #269 at `dda88f2` 
 `core.deploy` implementation in PR #270 at `63b9301`; its final evidence closed issue #73. WP-5.3
 (issue #74, milestone `0.6.0`) merged the contract in PR #272 at `602d2b2`, the Java 8 staging
 boundary in PR #273 at `efd6ab9`, and the Paper loaded-JAR runtime harness in PR #280 at
-`124e372`; this final evidence PR closes issue #74 without claiming a release.
+`124e372`; this final evidence PR closes issue #74 without claiming a release. WP-5.4 through WP-5.7
+merged with their final evidence PRs. WP-5.8 merged the deployment UI in PR #299 at `89d3086`;
+issue #79 was closed by owner decision with the real-environment rows recorded as NOT RUN. WP-5.9
+merged fault injection and chaos tests in PR #301 at `59a0a93`; this final evidence PR closes
+issue #80 without claiming a release.
 
 This is the session-level status page. For per-component facts use
 [implementation status](implementation-status.md); for intended design use the

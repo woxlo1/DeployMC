@@ -62,3 +62,12 @@ cd Q:\
 
 `DeploymentChaosTest` covers the state-machine matrix; `DeploymentEnvironmentFailureTest` covers
 the environment failures. The POSIX permission case is skipped on Windows hosts.
+
+## Merge evidence
+
+WP-5.9 merged in PR #301 at `59a0a93` (rebase merge). All required PR checks passed, including both
+Java jobs; the first Ubuntu run exposed the POSIX case failing at coordinator open, and the fix
+pre-created the lock and idempotency state so the denial hits the record commit. Post-merge CI
+`48244158567`, CodeQL `48244158052`, and Scorecard `48244158059` succeeded. Java reports 842 tests
+with 0 failures, 0 errors, and 2 skipped; Web reports 39 files and 221 tests. No running server,
+browser, WebSocket peer, or production Paper was used.
