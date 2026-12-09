@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-09 (WP-5.8 deployment UI and WP-5.9 fault injection and chaos tests merged). GitHub merge evidence below was verified
+Last updated: 2026-12-09 (WP-5.8 deployment UI, WP-5.9 fault injection and chaos tests, and WP-6.1 log capture merged). GitHub merge evidence below was verified
 against `main` through `124e372`; PR #215 remains recorded below. All PART 35 fixtures are merged
 with local and post-merge evidence; issue #115 is complete.
 All PART 33 algorithm regression suites are merged; issue #116 is complete. All PART 36 observability
@@ -54,7 +54,8 @@ boundary in PR #273 at `efd6ab9`, and the Paper loaded-JAR runtime harness in PR
 merged with their final evidence PRs. WP-5.8 merged the deployment UI in PR #299 at `89d3086`;
 issue #79 was closed by owner decision with the real-environment rows recorded as NOT RUN. WP-5.9
 merged fault injection and chaos tests in PR #301 at `59a0a93`; this final evidence PR closes
-issue #80 without claiming a release.
+issue #80 without claiming a release. WP-6.1 merged its log capture layer in PR #303 at `a08681e`;
+this final evidence PR closes issue #81.
 
 This is the session-level status page. For per-component facts use
 [implementation status](implementation-status.md); for intended design use the
