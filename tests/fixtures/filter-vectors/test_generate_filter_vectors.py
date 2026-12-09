@@ -90,8 +90,9 @@ class GenerateFilterVectorsTest(unittest.TestCase):
         self.assertEqual("LF", manifest["lineSeparator"])
         self.assertFalse(manifest["bom"])
         self.assertEqual(set(generator.CONSUMER_STATUS), set(manifest["consumerStatus"]))
-        for status in manifest["consumerStatus"].values():
-            self.assertEqual("not-implemented", status)
+        self.assertEqual("implemented", manifest["consumerStatus"]["java"])
+        for language in ("typescript", "rust"):
+            self.assertEqual("not-implemented", manifest["consumerStatus"][language])
         self.assertEqual(vector_digest(manifest["vectors"]), manifest["vectorsSha256"])
 
     def test_vector_identity_and_expected_values(self) -> None:

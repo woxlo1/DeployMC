@@ -1,14 +1,16 @@
 # Cross-implementation filter vectors
 
 A versioned JSON manifest of 24 vectors for the log filter expression language described in
-PART 24.8 of the master specification. It is shared fixture data for future Java, TypeScript, and
-Rust parsers; no such parser exists in the product yet.
+PART 24.8 of the master specification. It is shared fixture data for the Java, TypeScript, and
+Rust parsers; the Java implementation in `core.console` consumes it from
+`LogFilterVectorTest`, while TypeScript and Rust have no parser yet.
 
 ## Status and scope
 
-`consumerStatus` is `not-implemented` for all three target languages. These vectors do **not**
-claim parsing or evaluation parity: no product parser, CLI command, Web UI filter, server endpoint,
-or in-game command consumes the manifest. The manifest records intent only.
+`consumerStatus` is `implemented` for Java and `not-implemented` for TypeScript and Rust. No CLI
+command, Web UI filter, server endpoint, or in-game command consumes the manifest yet; only the
+Java parser and evaluator do. The Java implementation matches every accepted AST and
+`expectedMatch`, and every rejected vector's stable reason code.
 
 The file is ASCII, LF, UTF-8-compatible JSON without a BOM. The generator is deterministic and the
 manifest pins a SHA-256 digest of the canonical vector array. Seven Python tests verify generation,

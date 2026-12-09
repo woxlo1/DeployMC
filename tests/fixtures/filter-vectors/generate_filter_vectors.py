@@ -23,7 +23,7 @@ LIMITS = {
     "maxNestingDepth": 16,
 }
 CONSUMER_STATUS = {
-    "java": "not-implemented",
+    "java": "implemented",
     "typescript": "not-implemented",
     "rust": "not-implemented",
 }
@@ -122,6 +122,7 @@ def vectors() -> list[dict[str, object]]:
             "comparison",
             "level<=INFO",
             comparison("level", "<=", "INFO"),
+            False,
         ),
         accepted(
             "logger-literal",
