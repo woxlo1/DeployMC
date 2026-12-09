@@ -46,6 +46,31 @@ public final class DeploymentCoordinator implements AutoCloseable {
 
   public static DeploymentCoordinator open(Path dataRoot, Clock clock, int maxRollbackAttempts)
       throws DeploymentException {
+    return openWith(
+        dataRoot, clock, maxRollbackAttempts, DeploymentRecordStore.NOOP, IdempotencyStore.NOOP);
+  }
+
+  /**
+   * Test-only seam for deterministic fault injection. Both hook types are package-private, so no
+   * public API, configuration key, or system property can enable them in production.
+   */
+  static DeploymentCoordinator openForTest(
+      Path dataRoot,
+      Clock clock,
+      int maxRollbackAttempts,
+      DeploymentRecordStore.CommitHook recordHook,
+      IdempotencyStore.EntryHook idempotencyHook)
+      throws DeploymentException {
+    return openWith(dataRoot, clock, maxRollbackAttempts, recordHook, idempotencyHook);
+  }
+
+  private static DeploymentCoordinator openWith(
+      Path dataRoot,
+      Clock clock,
+      int maxRollbackAttempts,
+      DeploymentRecordStore.CommitHook recordHook,
+      IdempotencyStore.EntryHook idempotencyHook)
+      throws DeploymentException {
     if (clock == null || maxRollbackAttempts < 0 || maxRollbackAttempts > MAX_ALLOWED_ATTEMPTS) {
       throw new DeploymentException(
           DeploymentException.Reason.INVALID_REQUEST, "deployment coordinator configuration");
@@ -53,8 +78,8 @@ public final class DeploymentCoordinator implements AutoCloseable {
     DeploymentLock lock = DeploymentLock.acquire(dataRoot);
     try {
       return new DeploymentCoordinator(
-          new DeploymentRecordStore(dataRoot),
-          new IdempotencyStore(dataRoot),
+          new DeploymentRecordStore(dataRoot, recordHook),
+          new IdempotencyStore(dataRoot, idempotencyHook),
           lock,
           clock,
           maxRollbackAttempts);

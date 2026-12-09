@@ -26,12 +26,15 @@ public final class DeploymentRecordStore {
     TEMP_CREATE,
     WRITE,
     FORCE,
-    MOVE
+    MOVE,
+    AFTER_MOVE
   }
 
   /** Test hook; production uses {@link #NOOP}. */
   interface CommitHook {
-    void before(CommitStage stage) throws IOException;
+    default void before(CommitStage stage) throws IOException {}
+
+    default void after(CommitStage stage) throws IOException {}
   }
 
   static final CommitHook NOOP =
@@ -165,6 +168,7 @@ public final class DeploymentRecordStore {
         Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE);
       }
       temporary = null;
+      hook.after(CommitStage.AFTER_MOVE);
       fsyncParent();
     } catch (AtomicMoveNotSupportedException unsupported) {
       throw new DeploymentException(DeploymentException.Reason.RECOVERY_BLOCKED, unsupported, id);
