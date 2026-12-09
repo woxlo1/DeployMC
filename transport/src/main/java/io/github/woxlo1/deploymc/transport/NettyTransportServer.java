@@ -911,6 +911,13 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
       NettyWebSocketSession session = context.channel().attr(SESSION).get();
       if (session != null) {
         context.channel().attr(SESSION).set(null);
+        if (webSocketListener != null) {
+          try {
+            webSocketListener.onClose(session);
+          } catch (RuntimeException ignored) {
+            // A listener must never break connection teardown.
+          }
+        }
         session.markClosed();
         webSocketConnections.decrementAndGet();
         metrics.setWebSocketConnections(Math.max(0, webSocketConnections.get()));
