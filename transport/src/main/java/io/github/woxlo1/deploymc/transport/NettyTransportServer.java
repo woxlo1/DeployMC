@@ -43,8 +43,10 @@ import io.netty.handler.codec.http.HttpServerCodec;
 import io.netty.handler.codec.http.HttpUtil;
 import io.netty.handler.codec.http.HttpVersion;
 import io.netty.handler.codec.http.websocketx.CloseWebSocketFrame;
+import io.netty.handler.codec.http.websocketx.PingWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
 import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolHandler;
+import io.netty.handler.timeout.IdleState;
 import io.netty.handler.timeout.IdleStateEvent;
 import io.netty.handler.timeout.IdleStateHandler;
 import io.netty.util.AttributeKey;
@@ -322,7 +324,10 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
                       .pipeline()
                       .addLast(
                           new IdleStateHandler(
-                              config.idleTimeoutMillis(), 0, 0, TimeUnit.MILLISECONDS))
+                              config.idleTimeoutMillis(),
+                              config.webSocketHeartbeatMillis(),
+                              0,
+                              TimeUnit.MILLISECONDS))
                       .addLast(new ConnectionTrackingHandler())
                       .addLast(
                           new HttpServerCodec(
@@ -941,6 +946,12 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
     @Override
     public void userEventTriggered(ChannelHandlerContext context, Object event) {
       if (event instanceof IdleStateEvent) {
+        IdleStateEvent idle = (IdleStateEvent) event;
+        if (idle.state() == IdleState.WRITER_IDLE) {
+          // A WebSocket handler downstream sends the heartbeat ping; HTTP channels stay open.
+          context.fireUserEventTriggered(event);
+          return;
+        }
         context.close();
         return;
       }
@@ -1241,6 +1252,11 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
     @Override
     @SuppressWarnings("deprecation")
     public void userEventTriggered(ChannelHandlerContext context, Object event) {
+      if (event instanceof IdleStateEvent
+          && ((IdleStateEvent) event).state() == IdleState.WRITER_IDLE) {
+        context.writeAndFlush(new PingWebSocketFrame());
+        return;
+      }
       if (event == WebSocketServerProtocolHandler.ServerHandshakeStateEvent.HANDSHAKE_COMPLETE) {
         String id = "ws-" + UUID.randomUUID();
         AuthContext authContext = context.channel().attr(AUTH_CONTEXT).get();

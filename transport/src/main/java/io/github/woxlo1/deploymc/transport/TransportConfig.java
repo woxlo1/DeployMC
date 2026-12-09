@@ -28,6 +28,7 @@ public final class TransportConfig {
   private final int maxWebSocketQueuedBytes;
   private final int maxWebSocketConnections;
   private final int maxWebSocketConnectionsPerIdentity;
+  private final int webSocketHeartbeatMillis;
   private final int slowConsumerMillis;
   private final ObservabilityConfig observability;
   private final Set<String> allowedHosts;
@@ -50,6 +51,7 @@ public final class TransportConfig {
     this.maxWebSocketQueuedBytes = builder.maxWebSocketQueuedBytes;
     this.maxWebSocketConnections = builder.maxWebSocketConnections;
     this.maxWebSocketConnectionsPerIdentity = builder.maxWebSocketConnectionsPerIdentity;
+    this.webSocketHeartbeatMillis = builder.webSocketHeartbeatMillis;
     this.slowConsumerMillis = builder.slowConsumerMillis;
     this.observability = builder.observability;
     this.webSocketPath = builder.webSocketPath;
@@ -118,6 +120,11 @@ public final class TransportConfig {
     return maxWebSocketConnectionsPerIdentity;
   }
 
+  /** Interval between server WebSocket ping heartbeats on an otherwise idle connection. */
+  public int webSocketHeartbeatMillis() {
+    return webSocketHeartbeatMillis;
+  }
+
   public int slowConsumerMillis() {
     return slowConsumerMillis;
   }
@@ -155,13 +162,14 @@ public final class TransportConfig {
     private int maxUploadBodyBytes = 64 * 1024 * 1024;
     private int maxConnections = 200;
     private int workerThreads = 4;
-    private int idleTimeoutMillis = 10_000;
+    private int idleTimeoutMillis = 60_000;
     private int shutdownTimeoutMillis = 5_000;
     private int maxWebSocketFrameBytes = 64 * 1024;
     private int maxWebSocketQueuedMessages = 1_000;
     private int maxWebSocketQueuedBytes = 2 * 1024 * 1024;
     private int maxWebSocketConnections = 50;
     private int maxWebSocketConnectionsPerIdentity = 5;
+    private int webSocketHeartbeatMillis = 20_000;
     private int slowConsumerMillis = 5_000;
     private ObservabilityConfig observability = ObservabilityConfig.defaults();
     private String webSocketPath = "/api/v1/ws";
@@ -234,6 +242,11 @@ public final class TransportConfig {
       return this;
     }
 
+    public Builder webSocketHeartbeatMillis(int value) {
+      this.webSocketHeartbeatMillis = value;
+      return this;
+    }
+
     public Builder slowConsumerMillis(int value) {
       this.slowConsumerMillis = value;
       return this;
@@ -283,6 +296,7 @@ public final class TransportConfig {
       requireRange(maxWebSocketConnections, 1, 10_000, "maxWebSocketConnections");
       requireRange(
           maxWebSocketConnectionsPerIdentity, 1, 10_000, "maxWebSocketConnectionsPerIdentity");
+      requireRange(webSocketHeartbeatMillis, 1_000, 60_000, "webSocketHeartbeatMillis");
       requireRange(slowConsumerMillis, 100, 60_000, "slowConsumerMillis");
       if (webSocketPath == null || !webSocketPath.startsWith("/") || webSocketPath.endsWith("/")) {
         throw new IllegalArgumentException(

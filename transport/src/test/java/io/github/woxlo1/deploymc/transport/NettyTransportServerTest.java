@@ -233,6 +233,56 @@ class NettyTransportServerTest {
   }
 
   @Test
+  void sendsWebSocketHeartbeatPingOnWriterIdle() throws Exception {
+    TransportConfig config =
+        TransportConfig.builder(HttpBindConfig.of("127.0.0.1", 0, false))
+            .idleTimeoutMillis(60_000)
+            .webSocketHeartbeatMillis(1_000)
+            .build();
+    NettyTransportServer server =
+        new Server(
+                config,
+                request -> HttpResponse.json(200, "{}"),
+                echoListener(),
+                permissivePolicy(),
+                new NoopLogger())
+            .netty();
+    try {
+      server.start();
+      try (Socket socket = new Socket("127.0.0.1", server.port())) {
+        socket.setSoTimeout(5_000);
+        OutputStream output = socket.getOutputStream();
+        output.write(
+            ("GET /api/v1/ws HTTP/1.1\r\n"
+                    + "Host: 127.0.0.1\r\n"
+                    + "Origin: http://127.0.0.1:"
+                    + server.port()
+                    + "\r\n"
+                    + "Upgrade: websocket\r\n"
+                    + "Connection: Upgrade\r\n"
+                    + "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n"
+                    + "Sec-WebSocket-Version: 13\r\n"
+                    + "Authorization: Bearer "
+                    + TEST_TOKEN
+                    + "\r\n\r\n")
+                .getBytes(StandardCharsets.UTF_8));
+        output.flush();
+        InputStream input = socket.getInputStream();
+        StringBuilder headers = new StringBuilder();
+        while (!headers.toString().contains("\r\n\r\n")) {
+          int value = input.read();
+          assertTrue(value >= 0, "connection closed before the upgrade response");
+          headers.append((char) value);
+        }
+        assertTrue(headers.toString().startsWith("HTTP/1.1 101"), headers.toString());
+        assertEquals(0x9, input.read() & 0x0F, "expected a ping heartbeat frame");
+      }
+    } finally {
+      server.stop();
+    }
+  }
+
+  @Test
   void echoesWebSocketTextFrames() throws Exception {
     TransportConfig config =
         TransportConfig.builder(HttpBindConfig.of("127.0.0.1", 0, false)).build();
