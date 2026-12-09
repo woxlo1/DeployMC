@@ -2009,3 +2009,15 @@ Known limitations: after an `AFTER_MOVE` kill, a durable idempotency reservation
 
 Evidence: PR #301 all required checks PASS; post-merge CI `48244158567`, CodeQL `48244158052`, Scorecard `48244158059`; local `git fetch origin main`, commitlint, `node tools/build/verify-all.cjs` 8/8 PASS, `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache`, `git diff --check`; Java 842 tests (0 failures, 0 errors, 2 skipped), Web 39 files / 221 tests. Server-free; no running server, browser, WebSocket peer, or production Paper. `listfiles.txt` untouched; D-001/D-002 unchanged; no release or support tier.
 
+## WP-6.1 Log capture layer (issue #81)
+
+WP-6.1 merged in PR #303 at `a08681e`; this final evidence PR closes issue #81.
+
+Java 8 `core.log` adds `LogLevel` (closed `TRACE`/`DEBUG`/`INFO`/`WARN`/`ERROR`/`FATAL`/`UNKNOWN` with explicit JUL mapping), bounded immutable `CapturedLogRecord` (timestamp, level, logger, thread, message, throwable, attribution), `LogSink`, attach/detach `LogCapture`, and `LogCaptureGuard` (per-thread recursion drop, contained sink failures). `LogAttributionClassifier` now also returns the matched plugin name from the same ordered heuristic; `TARGET`/`OTHER`/`UNATTRIBUTED`/`UNKNOWN` semantics are unchanged, and `UNKNOWN` is never treated as unattributed.
+
+`platform.bukkit` adds `Log4jLogCapture` (appender attached to the server `LoggerContext`, removed from the root logger and configuration and stopped on detach), `JulLogCapture` (root-handler fallback, removed and closed on detach), and `LogCaptureFactory` (Log4j only when its core classes are visible). Class-loader handling: the appender is instantiated by the plugin loader, registers no Log4j plugin descriptor, and is fully detached before unload. `log4j-api`/`log4j-core` 2.20.0 are `compileOnly`, and `log4j-core` is `testImplementation` only in `platform/bukkit`; they are never bundled in the plugin JAR. Apache-2.0, Java 8 compatible, pinned after the Log4Shell fixes, with the evaluation recorded in `docs/development/log-capture.md`.
+
+`log.capture`, `log.capture.structured`, and `log.attribution` stay `UNAVAILABLE` because no host consumer is wired yet; WP-6.2 (ring buffer and filters) and WP-6.3 (WebSocket console) consume the layer later.
+
+Evidence: PR #303 all required checks PASS; post-merge CI `48250807682`, CodeQL `48250807680`, Scorecard `48250807671`; local `git fetch origin main`, commitlint, `node tools/build/verify-all.cjs` 8/8 PASS, `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache`, `git diff --check`; Java 856 tests (0 failures, 0 errors, 2 skipped), Web 39 files / 221 tests. The capture tests attach to a real Log4j 2 logger context and the real JUL root logger in the test JVM. Server-free; no running server, browser, WebSocket peer, or production Paper; no cross-version parity while D-001 is open. `listfiles.txt` untouched; D-001/D-002 unchanged; no release or support tier.
+

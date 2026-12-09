@@ -85,3 +85,11 @@ contained and the flag is always cleared; an appender or handler must never brea
   (WP-6.3) are separate work packages.
 - No real server, browser, or WebSocket peer was used, and no cross-version parity is claimed
   while D-001 is open.
+
+## Merge evidence
+
+WP-6.1 merged in PR #303 at `a08681e` (rebase merge). All required PR checks passed. Post-merge CI
+`48250807682`, CodeQL `48250807680`, and Scorecard `48250807671` succeeded. Java reports 856 tests
+with 0 failures, 0 errors, and 2 skipped; Web reports 39 files and 221 tests. The capture tests
+attach to a real Log4j 2 logger context and the real JUL root logger inside the test JVM, not to a
+running server.
