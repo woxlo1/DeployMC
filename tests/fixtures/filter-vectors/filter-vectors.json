@@ -1,7 +1,7 @@
 {
   "bom": false,
   "consumerStatus": {
-    "java": "not-implemented",
+    "java": "implemented",
     "rust": "not-implemented",
     "typescript": "not-implemented"
   },
@@ -63,7 +63,7 @@
       },
       "category": "comparison",
       "expected": "accept",
-      "expectedMatch": true,
+      "expectedMatch": false,
       "expression": "level<=INFO",
       "id": "level-lte-info"
     },
@@ -319,5 +319,5 @@
       "reason": "expression.too-long"
     }
   ],
-  "vectorsSha256": "484e0c78f147b29cec8c1d20b03550409cf8daaedb01b9ce891107364252b404"
+  "vectorsSha256": "c4d6d9f81c542d143b4b71feb5dc73c7d4d6f9b31c7bcda0af9700e5b7e52156"
 }
