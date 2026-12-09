@@ -5,8 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -23,11 +21,17 @@ public final class DeploymentEventPublisher {
 
   private final List<WebSocketSession> sessions = new ArrayList<WebSocketSession>();
   private final RbacEvaluator rbac;
-  private final ConcurrentMap<String, Integer> sequences = new ConcurrentHashMap<String, Integer>();
+  private final WebSocketSessionSequences sequences;
   private final AtomicLong messageCounter = new AtomicLong(0L);
 
   public DeploymentEventPublisher(RbacEvaluator rbac) {
+    this(rbac, new WebSocketSessionSequences());
+  }
+
+  /** Shares the per-connection envelope sequence with other channel publishers. */
+  public DeploymentEventPublisher(RbacEvaluator rbac, WebSocketSessionSequences sequences) {
     this.rbac = Objects.requireNonNull(rbac, "rbac");
+    this.sequences = Objects.requireNonNull(sequences, "sequences");
   }
 
   public synchronized boolean subscribe(WebSocketSession session) {
@@ -44,14 +48,14 @@ public final class DeploymentEventPublisher {
     }
     if (!sessions.contains(session)) {
       sessions.add(session);
+      sequences.retain(session.id());
     }
     return true;
   }
 
   public synchronized void unsubscribe(WebSocketSession session) {
-    if (session != null) {
-      sessions.remove(session);
-      sequences.remove(session.id());
+    if (session != null && sessions.remove(session)) {
+      sequences.release(session.id());
     }
   }
 
@@ -71,17 +75,10 @@ public final class DeploymentEventPublisher {
       String messageId =
           String.format(Locale.ROOT, "evt-%08d", Long.valueOf(messageCounter.incrementAndGet()));
       if (session.sendText(
-          event.toEnvelopeJson(messageId, nextSequence(session.id()), event.at()))) {
+          event.toEnvelopeJson(messageId, sequences.next(session.id()), event.at()))) {
         accepted++;
       }
     }
     return accepted;
-  }
-
-  private int nextSequence(String sessionId) {
-    Integer previous = sequences.get(sessionId);
-    int next = previous == null ? 0 : previous.intValue();
-    sequences.put(sessionId, Integer.valueOf(next + 1));
-    return next;
   }
 }
