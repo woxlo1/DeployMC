@@ -16,6 +16,9 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":transport"))
     compileOnly(libs.spigot.api)
+    compileOnly(libs.log4j.api)
+    compileOnly(libs.log4j.core)
+    testImplementation(libs.log4j.core)
 }
 
 val generatedBukkitResources = layout.buildDirectory.dir("generated-resources/bukkit")
