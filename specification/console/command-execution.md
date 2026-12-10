@@ -8,8 +8,36 @@ command, or Web UI consumes it yet.
 ## Authorization
 
 The caller must authenticate the identity and authorize `console.command` before calling the
-service. The service itself does not re-check RBAC; the transport gate remains the authorization
-boundary, as it does for every other route.
+service. The WebSocket console listener performs that check and answers a denied request with a
+`DENIED` result without dispatching. The transport gate's `console.read` still governs the
+connection.
+
+## WebSocket message
+
+Client to server:
+
+```json
+{"type":"console.command","id":"01J00000000000000000000009","command":"say hello","confirmation":"<64 hex, optional>"}
+```
+
+Server to client, using the shared event envelope:
+
+```json
+{"id":"evt-00000001","type":"console.command.result","sequence":4,"protocolVersion":"1","timestamp":"2026-12-09T00:00:00Z","payload":{"requestId":"01J00000000000000000000009","status":"EXECUTED","detail":"executed"}}
+```
+
+`id` is the client request id (8-128 characters) and is echoed as `requestId`. `status` is the
+closed outcome enum above. `confirmationToken` appears only for `CONFIRMATION_REQUIRED`, and
+`detail` is bounded and never repeats the command. The message and event are declared in
+`specification/api/asyncapi.yaml`.
+
+## Bukkit dispatch
+
+`ConsoleBridge.dispatchCommand` returns what the platform observed. On the primary thread the
+Bukkit adapter calls `Server.dispatchCommand(consoleSender, command)` and reports `EXECUTED` or
+`NOT_FOUND` from its boolean. Off the primary thread it schedules the command on the global
+scheduler and reports `SCHEDULED`, because the result is not observable there. An unavailable
+platform capture still reports the dispatch honestly; it never invents `EXECUTED`.
 
 ## Processing order
 
@@ -43,7 +71,7 @@ whitespace collapsed, lower-cased) and dispatched with its original case.
 ## Rate limit
 
 Ten commands per identity per fixed one-minute window by default, with at most 1,024 tracked
-identities. The limiter is configurable in code and is not yet exposed as a configuration key.
+identities. The budget is `console.command-rate-limit-per-minute` (hot-reloadable, 1-1000).
 
 ## Confirmation
 
@@ -91,7 +119,6 @@ command text. The host adapter is responsible for durable audit storage.
 
 ## Not implemented
 
-The AsyncAPI `console.command` message and result event, the REST command route, Bukkit result
-capture for the dispatch boolean, the in-game command, the Web console input, and a configuration
-key for the command rate limit are `NOT IMPLEMENTED`. The current Bukkit `ConsoleBridge` dispatches
-through the global scheduler and reports no result.
+The REST command route, the in-game command, and the Web console input are `NOT IMPLEMENTED`.
+Command output capture is still unavailable; a dispatched command reports only the platform's
+dispatch result.

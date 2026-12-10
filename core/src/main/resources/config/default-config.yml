@@ -123,6 +123,7 @@ console:
   # Restart only.
   enabled: true
   buffer-lines: 5000           # hot-reloadable
+  command-rate-limit-per-minute: 10 # hot-reloadable; per identity
   command-policy:
     # Evaluation order: deny, then confirm, then allow. A command matching no
     # allow pattern is denied. Hot-reloadable.

@@ -166,7 +166,12 @@ public final class DeployMCPlugin extends JavaPlugin {
       final io.github.woxlo1.deploymc.core.spi.PluginInspector pluginInspector = created.plugins();
       createdConsole =
           ConsoleRuntime.create(
-              view, evaluator, () -> pluginInspector.loadedPlugins(), webSocketSequences);
+              view,
+              evaluator,
+              () -> pluginInspector.loadedPlugins(),
+              webSocketSequences,
+              created.console(),
+              createdFileApi.auditRecorder());
       createdDoctor =
           DoctorRuntime.create(
               createdConfigManager,

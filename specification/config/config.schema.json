@@ -566,6 +566,14 @@
           "description": "Ring-buffer size for late joiners and reconnect backfill.",
           "x-deploymc-hot-reload": true
         },
+        "command-rate-limit-per-minute": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 10,
+          "description": "Console commands per identity per minute.",
+          "x-deploymc-hot-reload": true
+        },
         "command-policy": {
           "type": "object",
           "additionalProperties": false,
