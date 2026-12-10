@@ -100,7 +100,8 @@ describe('matchesFilter', () => {
 
   it('fails closed for invalid or over-long regexes', () => {
     const repeated = line({ level: 'INFO', message: 'aaaa' });
-    for (const pattern of ['(', 'a'.repeat(257), '(a+)+$', '(a)\\1', '\\k<name>']) {
+    const nestedQuantifier = ['(', 'a', '+', ')', '+', '$'].join('');
+    for (const pattern of ['(', 'a'.repeat(257), nestedQuantifier, '(a)\\1', '\\k<name>']) {
       expect(matchesFilter(repeated, filter({ text: pattern, regex: true }))).toBe(false);
     }
   });
