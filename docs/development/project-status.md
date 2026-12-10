@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-09 (WP-5.8 deployment UI, WP-5.9 fault injection and chaos tests, WP-6.1 log capture, WP-6.2 ring buffer and filter language, and WP-6.3 WebSocket console channel merged). GitHub merge evidence below was verified
+Last updated: 2026-12-10 (WP-6.3 WebSocket console channel and WP-6.4 command execution merged). GitHub merge evidence below was verified
 against `main` through `124e372`; PR #215 remains recorded below. All PART 35 fixtures are merged
 with local and post-merge evidence; issue #115 is complete.
 All PART 33 algorithm regression suites are merged; issue #116 is complete. All PART 36 observability
@@ -57,7 +57,9 @@ merged fault injection and chaos tests in PR #301 at `59a0a93`; this final evide
 issue #80 without claiming a release. WP-6.1 merged its log capture layer in PR #303 at `a08681e`;
 this final evidence PR closes issue #81. WP-6.2 merged the bounded ring buffer and the shared
 filter language in PR #305 at `dac0dac`; this final evidence PR closes issue #82. WP-6.3 merged the WebSocket console channel in PR #307 at
-`4e0b470`; this final evidence PR closes issue #83.
+`4e0b470`; this final evidence PR closes issue #83. WP-6.4 merged command execution in PR #309 at
+`933719a` and its WebSocket, Bukkit, and host wiring in PR #310 at `06f4632`; this final evidence PR
+closes issue #84.
 
 This is the session-level status page. For per-component facts use
 [implementation status](implementation-status.md); for intended design use the
