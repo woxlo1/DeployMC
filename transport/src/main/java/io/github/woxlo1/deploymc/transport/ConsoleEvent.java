@@ -94,14 +94,18 @@ public final class ConsoleEvent {
   /** Maps one captured record to the bounded AsyncAPI console line payload. */
   public static ConsoleEvent line(CapturedLogRecord record) {
     Objects.requireNonNull(record, "record");
-    String message = bounded(record.message(), MAX_MESSAGE_CHARS);
+    String full =
+        record.throwable().isEmpty()
+            ? record.message()
+            : record.message() + "\n" + record.throwable();
+    String message = bounded(full, MAX_MESSAGE_CHARS);
     return new ConsoleEvent(
         TYPE_CONSOLE_LINE,
         bounded(record.levelName(), MAX_LEVEL_CHARS),
         message,
         emptyToNull(bounded(record.loggerName(), MAX_NAME_CHARS)),
         emptyToNull(bounded(record.threadName(), MAX_NAME_CHARS)),
-        message.length() < record.message().length(),
+        message.length() < full.length(),
         null,
         null,
         null);
