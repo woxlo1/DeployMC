@@ -1609,6 +1609,19 @@ components:
       schema:
         type: integer
         minimum: 0
+    Deprecation:
+      description: >-
+        Present on a deprecated operation. A timestamp (RFC 3339 or the RFC 9745
+        structured-field form) marking when the operation became deprecated. Deprecated
+        operations keep working for at least one minor release before removal.
+      schema:
+        type: string
+    Sunset:
+      description: >-
+        HTTP-date after which a deprecated operation may be removed. Always accompanied by
+        Deprecation and documented in specification/api/CHANGELOG.md.
+      schema:
+        type: string
     RetryAfter:
       description: Seconds to wait before retrying.
       schema:
