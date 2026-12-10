@@ -4,12 +4,12 @@
  * Regenerate with: npm run generate:web-client --prefix tools/spec
  */
 export const WS_SPEC_VERSION = "0.1.0" as const;
-export const WS_SPEC_SHA256 = "323d1ae8d5d22d91946b1c59d5ba9725115d3692b6a3c15026a7df4f3a51ef77" as const;
+export const WS_SPEC_SHA256 = "d89ec3b43e33243f12d5869192ded562beb0675fbce3b9e62bf912e728d77eb1" as const;
 export const WS_ENDPOINT = "/api/v1/ws" as const;
 export const WS_PROTOCOL_VERSION = "1" as const;
 export const EVENT_CHANNELS: readonly EventChannel[] = ["console", "deployments", "files", "presence"];
 export type EventChannel = "console" | "deployments" | "files" | "presence";
-export const SERVER_EVENT_TYPES: readonly ServerEventType[] = ["console.line", "console.gap", "events.gap", "deployment.state", "file.changed", "presence.changed", "server.notice"];
-export type ServerEventType = "console.line" | "console.gap" | "events.gap" | "deployment.state" | "file.changed" | "presence.changed" | "server.notice";
+export const SERVER_EVENT_TYPES: readonly ServerEventType[] = ["console.line", "console.gap", "console.command.result", "events.gap", "deployment.state", "file.changed", "presence.changed", "server.notice"];
+export type ServerEventType = "console.line" | "console.gap" | "console.command.result" | "events.gap" | "deployment.state" | "file.changed" | "presence.changed" | "server.notice";
 export const CONTROL_MESSAGE_TYPES = ["subscribe", "unsubscribe", "ping"] as const;
 export type ControlMessageType = (typeof CONTROL_MESSAGE_TYPES)[number];

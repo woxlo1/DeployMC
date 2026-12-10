@@ -1,9 +1,9 @@
 package io.github.woxlo1.deploymc.transport;
 
+import io.github.woxlo1.deploymc.core.console.CommandResult;
 import io.github.woxlo1.deploymc.core.log.CapturedLogRecord;
 import java.time.Instant;
 import java.util.Objects;
-
 /**
  * Closed AsyncAPI console events: {@code console.line}, {@code console.gap}, and the {@code
  * server.notice} pong. Payloads are bounded and never carry raw file contents, tokens, or host
@@ -13,6 +13,7 @@ public final class ConsoleEvent {
 
   public static final String TYPE_CONSOLE_LINE = "console.line";
   public static final String TYPE_CONSOLE_GAP = "console.gap";
+  public static final String TYPE_CONSOLE_COMMAND_RESULT = "console.command.result";
   public static final String TYPE_SERVER_NOTICE = "server.notice";
   public static final String PROTOCOL_VERSION = "1";
   public static final int MAX_MESSAGE_CHARS = 16384;
@@ -29,6 +30,10 @@ public final class ConsoleEvent {
   private final Integer dropped;
   private final Integer lastDeliveredSequence;
   private final String notice;
+  private final String requestId;
+  private final String status;
+  private final String confirmationToken;
+  private final String detail;
 
   private ConsoleEvent(
       String type,
@@ -40,6 +45,36 @@ public final class ConsoleEvent {
       Integer dropped,
       Integer lastDeliveredSequence,
       String notice) {
+    this(
+        type,
+        level,
+        message,
+        loggerName,
+        threadName,
+        truncated,
+        dropped,
+        lastDeliveredSequence,
+        notice,
+        null,
+        null,
+        null,
+        null);
+  }
+
+  private ConsoleEvent(
+      String type,
+      String level,
+      String message,
+      String loggerName,
+      String threadName,
+      boolean truncated,
+      Integer dropped,
+      Integer lastDeliveredSequence,
+      String notice,
+      String requestId,
+      String status,
+      String confirmationToken,
+      String detail) {
     this.type = type;
     this.level = level;
     this.message = message;
@@ -49,6 +84,10 @@ public final class ConsoleEvent {
     this.dropped = dropped;
     this.lastDeliveredSequence = lastDeliveredSequence;
     this.notice = notice;
+    this.requestId = requestId;
+    this.status = status;
+    this.confirmationToken = confirmationToken;
+    this.detail = detail;
   }
 
   /** Maps one captured record to the bounded AsyncAPI console line payload. */
@@ -90,6 +129,30 @@ public final class ConsoleEvent {
   /** The bounded pong response to a client ping. */
   public static ConsoleEvent pong() {
     return new ConsoleEvent(TYPE_SERVER_NOTICE, null, null, null, null, false, null, null, "pong");
+  }
+
+  /** The result of one console command attempt, addressed to the client request id. */
+  public static ConsoleEvent commandResult(String requestId, CommandResult result) {
+    if (requestId == null
+        || requestId.length() < 8
+        || requestId.length() > 128
+        || result == null) {
+      throw new IllegalArgumentException("command result");
+    }
+    return new ConsoleEvent(
+        TYPE_CONSOLE_COMMAND_RESULT,
+        null,
+        null,
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        requestId,
+        result.outcome().name(),
+        result.confirmationToken(),
+        result.detail());
   }
 
   public String type() {
@@ -154,6 +217,21 @@ public final class ConsoleEvent {
       payload.append("{\"dropped\":").append(dropped);
       if (lastDeliveredSequence != null) {
         payload.append(",\"lastDeliveredSequence\":").append(lastDeliveredSequence);
+      }
+      return payload.append('}').toString();
+    }
+    if (TYPE_CONSOLE_COMMAND_RESULT.equals(type)) {
+      StringBuilder payload = new StringBuilder();
+      payload.append("{\"requestId\":\"").append(escape(requestId)).append('"');
+      payload.append(",\"status\":\"").append(escape(status)).append('"');
+      if (confirmationToken != null) {
+        payload
+            .append(",\"confirmationToken\":\"")
+            .append(escape(confirmationToken))
+            .append('"');
+      }
+      if (detail != null && !detail.isEmpty()) {
+        payload.append(",\"detail\":\"").append(escape(detail)).append('"');
       }
       return payload.append('}').toString();
     }

@@ -145,6 +145,7 @@
   "events.channel.presence": "Presence",
   "events.type.console.line": "Console line",
   "events.type.console.gap": "Console gap",
+  "events.type.console.command.result": "Console command result",
   "events.type.events.gap": "Event gap",
   "events.type.deployment.state": "Deployment state",
   "events.type.file.changed": "File changed",

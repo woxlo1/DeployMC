@@ -75,10 +75,14 @@ channels:
         $ref: '#/components/messages/Unsubscribe'
       ping:
         $ref: '#/components/messages/Ping'
+      consoleCommand:
+        $ref: '#/components/messages/ConsoleCommand'
       consoleLine:
         $ref: '#/components/messages/ConsoleLine'
       consoleGap:
         $ref: '#/components/messages/ConsoleGap'
+      consoleCommandResult:
+        $ref: '#/components/messages/ConsoleCommandResult'
       eventsGap:
         $ref: '#/components/messages/EventsGap'
       deploymentEvent:
@@ -100,6 +104,7 @@ operations:
     messages:
       - $ref: '#/channels/events/messages/consoleLine'
       - $ref: '#/channels/events/messages/consoleGap'
+      - $ref: '#/channels/events/messages/consoleCommandResult'
       - $ref: '#/channels/events/messages/eventsGap'
       - $ref: '#/channels/events/messages/deploymentEvent'
       - $ref: '#/channels/events/messages/fileChanged'
@@ -115,6 +120,7 @@ operations:
       - $ref: '#/channels/events/messages/subscribe'
       - $ref: '#/channels/events/messages/unsubscribe'
       - $ref: '#/channels/events/messages/ping'
+      - $ref: '#/channels/events/messages/consoleCommand'
 
 components:
   securitySchemes:
@@ -164,6 +170,13 @@ components:
       contentType: application/json
       payload:
         $ref: '#/components/schemas/PingMessage'
+    ConsoleCommand:
+      name: consoleCommand
+      title: Console command
+      summary: Execute one console command, optionally with a confirmation token.
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/ConsoleCommandMessage'
     ConsoleLine:
       name: consoleLine
       title: Console line
@@ -178,6 +191,13 @@ components:
       contentType: application/json
       payload:
         $ref: '#/components/schemas/ConsoleGapEvent'
+    ConsoleCommandResult:
+      name: consoleCommandResult
+      title: Console command result
+      summary: Outcome of a console command request.
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/ConsoleCommandResultEvent'
     EventsGap:
       name: eventsGap
       title: Event gap
@@ -288,6 +308,49 @@ components:
                 lastDeliveredSequence:
                   type: integer
                   minimum: 0
+
+    ConsoleCommandResultPayload:
+      type: object
+      required: [requestId, status]
+      properties:
+        requestId:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: The client `id` from the matching console command message.
+        status:
+          type: string
+          enum:
+            - EXECUTED
+            - SCHEDULED
+            - FAILED
+            - DENIED
+            - UNSAFE
+            - RATE_LIMITED
+            - CONFIRMATION_REQUIRED
+            - CONFIRMATION_INVALID
+            - INVALID
+          description: Closed outcome. Only `EXECUTED` and `SCHEDULED` are successes.
+        confirmationToken:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+          description: Present only when `status` is `CONFIRMATION_REQUIRED`.
+        detail:
+          type: string
+          maxLength: 256
+          description: Human-readable detail. Never repeats the command text.
+
+    ConsoleCommandResultEvent:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [type, payload]
+          properties:
+            type:
+              type: string
+              const: console.command.result
+            payload:
+              $ref: '#/components/schemas/ConsoleCommandResultPayload'
 
     EventsGapEvent:
       allOf:
@@ -478,3 +541,25 @@ components:
           type: string
           minLength: 8
           maxLength: 128
+
+    ConsoleCommandMessage:
+      type: object
+      additionalProperties: false
+      required: [type, id, command]
+      properties:
+        type:
+          type: string
+          const: console.command
+        id:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: Client-generated request id echoed in the result event.
+        command:
+          type: string
+          minLength: 1
+          maxLength: 512
+        confirmation:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+          description: Opaque confirmation token returned by a prior result.
