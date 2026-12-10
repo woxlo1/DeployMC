@@ -115,8 +115,7 @@ public final class ConsoleRuntime implements AutoCloseable {
             MAX_COMMAND_RATE_LIMIT);
     return new ConsoleCommandService(
         policy,
-        new CommandRateLimiter(
-            perMinute, CommandRateLimiter.DEFAULT_MAX_KEYS, Clock.systemUTC()),
+        new CommandRateLimiter(perMinute, CommandRateLimiter.DEFAULT_MAX_KEYS, Clock.systemUTC()),
         new CommandConfirmationStore(),
         console::dispatchCommand,
         (identity, command, outcome) -> recordCommand(auditRecorder, identity, command, outcome));

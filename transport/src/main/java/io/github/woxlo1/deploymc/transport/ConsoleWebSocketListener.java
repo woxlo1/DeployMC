@@ -32,9 +32,7 @@ public final class ConsoleWebSocketListener implements WebSocketListener {
   }
 
   public ConsoleWebSocketListener(
-      ConsoleEventPublisher publisher,
-      ConsoleCommandService commandService,
-      RbacEvaluator rbac) {
+      ConsoleEventPublisher publisher, ConsoleCommandService commandService, RbacEvaluator rbac) {
     this.publisher = Objects.requireNonNull(publisher, "publisher");
     this.commandService = commandService;
     this.rbac = rbac;
@@ -110,7 +108,9 @@ public final class ConsoleWebSocketListener implements WebSocketListener {
   }
 
   private void handleCommand(WebSocketSession session, Map<String, Object> control) {
-    if (commandService == null || rbac == null || session.context() == null
+    if (commandService == null
+        || rbac == null
+        || session.context() == null
         || session.context().identity() == null) {
       return;
     }
@@ -136,9 +136,7 @@ public final class ConsoleWebSocketListener implements WebSocketListener {
     }
     CommandResult result =
         commandService.execute(
-            session.context().identity(),
-            (String) commandValue,
-            (String) confirmationValue);
+            session.context().identity(), (String) commandValue, (String) confirmationValue);
     publisher.sendCommandResult(session, requestId, result);
   }
 

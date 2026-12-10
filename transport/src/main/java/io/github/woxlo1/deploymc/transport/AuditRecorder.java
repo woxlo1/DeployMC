@@ -1,7 +1,7 @@
 package io.github.woxlo1.deploymc.transport;
 
-import io.github.woxlo1.deploymc.core.audit.AuditActor;
 import io.github.woxlo1.deploymc.core.audit.AuditActions;
+import io.github.woxlo1.deploymc.core.audit.AuditActor;
 import io.github.woxlo1.deploymc.core.audit.AuditEvent;
 import io.github.woxlo1.deploymc.core.audit.AuditException;
 import io.github.woxlo1.deploymc.core.audit.AuditQuery;

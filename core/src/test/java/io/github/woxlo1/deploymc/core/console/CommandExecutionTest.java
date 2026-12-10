@@ -129,8 +129,7 @@ class CommandExecutionTest {
 
     assertEquals(CommandOutcome.EXECUTED, service.execute(USER_1, "say one", null).outcome());
     assertEquals(CommandOutcome.EXECUTED, service.execute(USER_1, "say two", null).outcome());
-    assertEquals(
-        CommandOutcome.RATE_LIMITED, service.execute(USER_1, "say three", null).outcome());
+    assertEquals(CommandOutcome.RATE_LIMITED, service.execute(USER_1, "say three", null).outcome());
     assertEquals(CommandOutcome.EXECUTED, service.execute(USER_2, "say one", null).outcome());
 
     clock.advance(60_000L);

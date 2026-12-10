@@ -253,8 +253,7 @@ public final class FakePlatformAdapter implements PlatformAdapter {
         throw new IllegalArgumentException("command must not be empty");
       }
       dispatched.add(command);
-      return io.github.woxlo1.deploymc.core.console.ConsoleCommandService.CommandDispatch
-          .EXECUTED;
+      return io.github.woxlo1.deploymc.core.console.ConsoleCommandService.CommandDispatch.EXECUTED;
     }
 
     /** Delivers a line to every current subscriber. */

@@ -140,8 +140,7 @@ class ConsoleWebSocketListenerTest {
             publisher, commandService(dispatched), RbacTestSupport.permitAll());
     TestWebSocketSession session = new TestWebSocketSession();
 
-    listener.onText(
-        session, commandFrame("say hi", null));
+    listener.onText(session, commandFrame("say hi", null));
 
     assertEquals(Collections.singletonList("say hi"), dispatched);
     assertEquals(1, session.sent().size());
@@ -173,9 +172,7 @@ class ConsoleWebSocketListenerTest {
     ConsoleCommandService commands =
         new ConsoleCommandService(
             CommandPolicy.of(
-                Collections.singletonList("*"),
-                null,
-                Collections.singletonList("whitelist *")),
+                Collections.singletonList("*"), null, Collections.singletonList("whitelist *")),
             new CommandRateLimiter(100, 10, CLOCK),
             new CommandConfirmationStore(CLOCK, new java.security.SecureRandom()),
             command -> {
@@ -195,8 +192,7 @@ class ConsoleWebSocketListenerTest {
     assertNotNull(token);
 
     listener.onText(session, commandFrame("whitelist add Steve", token));
-    assertEquals(
-        "EXECUTED", payload(AuditJson.parseObject(session.sent().get(1))).get("status"));
+    assertEquals("EXECUTED", payload(AuditJson.parseObject(session.sent().get(1))).get("status"));
     assertEquals(Collections.singletonList("whitelist add Steve"), dispatched);
   }
 
