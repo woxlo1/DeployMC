@@ -1,9 +1,8 @@
 package io.github.woxlo1.deploymc.core.console;
 
+import io.github.woxlo1.deploymc.core.auth.Identity;
 import java.util.Locale;
 import java.util.Objects;
-
-import io.github.woxlo1.deploymc.core.auth.Identity;
 
 /**
  * Command execution boundary: hard unsafe guard, per-identity rate limit, host command policy,

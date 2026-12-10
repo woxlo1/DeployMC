@@ -302,8 +302,7 @@ public final class BukkitPlatformAdapter implements PlatformAdapter {
         // The platform exposes the dispatch boolean only on the main thread.
         boolean handled = server.dispatchCommand(server.getConsoleSender(), copy);
         return handled
-            ? io.github.woxlo1.deploymc.core.console.ConsoleCommandService.CommandDispatch
-                .EXECUTED
+            ? io.github.woxlo1.deploymc.core.console.ConsoleCommandService.CommandDispatch.EXECUTED
             : io.github.woxlo1.deploymc.core.console.ConsoleCommandService.CommandDispatch
                 .NOT_FOUND;
       }
@@ -314,8 +313,7 @@ public final class BukkitPlatformAdapter implements PlatformAdapter {
               server.dispatchCommand(server.getConsoleSender(), copy);
             }
           });
-      return io.github.woxlo1.deploymc.core.console.ConsoleCommandService.CommandDispatch
-          .SCHEDULED;
+      return io.github.woxlo1.deploymc.core.console.ConsoleCommandService.CommandDispatch.SCHEDULED;
     }
   }
 

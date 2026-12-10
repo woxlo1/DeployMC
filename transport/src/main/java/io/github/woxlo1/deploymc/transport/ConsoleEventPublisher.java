@@ -1,7 +1,7 @@
 package io.github.woxlo1.deploymc.transport;
 
-import io.github.woxlo1.deploymc.core.console.FilterEvent;
 import io.github.woxlo1.deploymc.core.console.CommandResult;
+import io.github.woxlo1.deploymc.core.console.FilterEvent;
 import io.github.woxlo1.deploymc.core.console.LogFilter;
 import io.github.woxlo1.deploymc.core.console.LogQuery;
 import io.github.woxlo1.deploymc.core.console.LogQueryResult;

@@ -4,6 +4,7 @@ import io.github.woxlo1.deploymc.core.console.CommandResult;
 import io.github.woxlo1.deploymc.core.log.CapturedLogRecord;
 import java.time.Instant;
 import java.util.Objects;
+
 /**
  * Closed AsyncAPI console events: {@code console.line}, {@code console.gap}, and the {@code
  * server.notice} pong. Payloads are bounded and never carry raw file contents, tokens, or host
@@ -133,10 +134,7 @@ public final class ConsoleEvent {
 
   /** The result of one console command attempt, addressed to the client request id. */
   public static ConsoleEvent commandResult(String requestId, CommandResult result) {
-    if (requestId == null
-        || requestId.length() < 8
-        || requestId.length() > 128
-        || result == null) {
+    if (requestId == null || requestId.length() < 8 || requestId.length() > 128 || result == null) {
       throw new IllegalArgumentException("command result");
     }
     return new ConsoleEvent(
@@ -225,10 +223,7 @@ public final class ConsoleEvent {
       payload.append("{\"requestId\":\"").append(escape(requestId)).append('"');
       payload.append(",\"status\":\"").append(escape(status)).append('"');
       if (confirmationToken != null) {
-        payload
-            .append(",\"confirmationToken\":\"")
-            .append(escape(confirmationToken))
-            .append('"');
+        payload.append(",\"confirmationToken\":\"").append(escape(confirmationToken)).append('"');
       }
       if (detail != null && !detail.isEmpty()) {
         payload.append(",\"detail\":\"").append(escape(detail)).append('"');
