@@ -245,6 +245,20 @@ export class WebSocketClient {
     }
   }
 
+  /**
+   * Sends one already-bounded control frame built by a channel helper.
+   *
+   * @returns false when the socket is not open, so callers never assume delivery
+   */
+  sendFrame(frame: string): boolean {
+    const socket = this.socket;
+    if (socket === null || socket.readyState !== OPEN || typeof frame !== 'string') {
+      return false;
+    }
+    socket.send(frame);
+    return true;
+  }
+
   connect(): void {
     if (this.state === 'connecting' || this.state === 'connected' || this.state === 'backoff') {
       return;
