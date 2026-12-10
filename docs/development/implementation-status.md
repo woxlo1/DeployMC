@@ -2059,3 +2059,15 @@ Not implemented: the REST command route, the in-game command, the Web console in
 
 Evidence: PR #309 and PR #310 all required checks PASS; post-merge for `06f4632`: CI `48493302914`, CodeQL `48493302871`, Scorecard `48493302918`; local `git fetch origin main`, commitlint, `node tools/build/verify-all.cjs` 8/8 PASS, `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache`, `git diff --check`, `node tools/i18n/check`; Java 894 tests (0 failures, 0 errors, 2 skipped), Web 40 files / 250 tests. Server-free; no running server, browser, WebSocket peer, or production Paper; no cross-version parity while D-001 is open. `listfiles.txt` untouched; D-001/D-002 unchanged; no release or support tier.
 
+## WP-6.5 Console UI (issue #85)
+
+WP-6.5 merged in PR #312 at `4d38764`; this final evidence PR closes issue #85.
+
+Web console adds `web/src/console/ansi.ts` (bounded SGR parser into text runs with fixed class tokens; every other escape sequence is stripped; no markup is produced), `filters.ts` (level/logger/text/regex model, bounded and validated presets in local storage, invalid or unsafe regexes match nothing), `records.ts` (deduplicating client buffer with 5,000-record / 8 MiB caps, newest-record retention, gap accounting, export formatting), and `history.ts` (bounded command history with prefix suggestions).
+
+`ConsolePanel` renders the console route: a fixed-row virtualized log list over the console WebSocket channel with ANSI styling, level/logger/text/regex filters, saved presets, pause/resume auto-scroll, stack-trace folding, selection with copy and export, gap notices, command input with history suggestions and the one-time confirmation round trip, and an explicit unavailable state after a fatal close. `WebSocketClient.sendFrame` sends already-bounded channel frames only while the socket is open. The `console.line` transport event appends the formatted throwable to the bounded message because the AsyncAPI payload has no throwable field.
+
+The Web budget was recalibrated to the measured 115953-byte total, 59912-byte largest chunk, and 5456712-byte JAR (total budget 125000, largest-chunk budget 65000, JAR budget unchanged). A CodeQL alert on a deliberately catastrophic regex in a test was removed by constructing the pattern at runtime instead of suppressing the alert.
+
+Evidence: PR #312 all required checks PASS; post-merge CI `48504892669`, CodeQL `48504892613`, Scorecard `48504892626`; local `git fetch origin main`, commitlint, `node tools/build/verify-all.cjs` 8/8 PASS, `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache`, `git diff --check`, `node tools/i18n/check`; Java 895 tests (0 failures, 0 errors, 2 skipped), Web 45 files / 340 tests including the axe sweep. One full Web run hit the pre-existing `DoctorPanel` Japanese-label timing flake and passed on rerun. Server-free and jsdom-only; no real browser, running server, or WebSocket peer; manual screen-reader rows remain NOT RUN; no cross-version parity while D-001 is open. `listfiles.txt` untouched; D-001/D-002 unchanged; no release or support tier.
+
