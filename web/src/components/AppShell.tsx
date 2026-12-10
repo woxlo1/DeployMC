@@ -13,7 +13,7 @@ import { useToast } from '../toast/context';
 import { DeploymentPanel } from './DeploymentPanel';
 import { DoctorPanel } from './DoctorPanel';
 import { ErrorBoundary } from './ErrorBoundary';
-import { EventStatus } from './EventStatus';
+import { ConsolePanel } from './ConsolePanel';
 import { FileExplorer } from './FileExplorer';
 import { IdentityPanel } from './IdentityPanel';
 import { PlaceholderView } from './PlaceholderView';
@@ -290,8 +290,9 @@ export function AppShell({
                 />
               ) : undefined}
               {location.route.id === 'console' ? (
-                <EventStatus
+                <ConsolePanel
                   t={t}
+                  socketFactory={socketFactory}
                   onFatal={(code) => {
                     if (code === 4401) {
                       auth.reportUnauthorized();
