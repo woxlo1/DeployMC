@@ -4,7 +4,7 @@
  * Regenerate with: npm run generate:web-client --prefix tools/spec
  */
 export const API_SPEC_VERSION = "0.1.0" as const;
-export const API_SPEC_SHA256 = "0959cd1bd7506c5568f3cb5af822a1bf8a749dbff1fe075194d89b2e3e0cad9e" as const;
+export const API_SPEC_SHA256 = "2ab2cfedd3fd8360fdb98ad802db9bde1038e47149eb66d0bf0a2830c667b226" as const;
 export const API_OPERATION_IDS: readonly ApiOperationId[] = ["acknowledgeSafeState", "cancelDeployment", "createDeployment", "createFileEntry", "deleteFileEntry", "diffSnapshots", "exportAudit", "getCurrentIdentity", "getDoctorReport", "getHealth", "getMetrics", "getReadiness", "getServer", "getSnapshot", "getSnapshotContent", "listDeployments", "listFiles", "listSnapshots", "moveFileEntry", "pruneSnapshots", "queryAudit", "readDeployment", "readFileContent", "restoreSnapshot", "rollbackDeployment", "uploadFileContent", "validateDeploymentArtifact", "validateFileContent", "verifyAudit", "writeFileContent"];
 export type ApiOperationId = "acknowledgeSafeState" | "cancelDeployment" | "createDeployment" | "createFileEntry" | "deleteFileEntry" | "diffSnapshots" | "exportAudit" | "getCurrentIdentity" | "getDoctorReport" | "getHealth" | "getMetrics" | "getReadiness" | "getServer" | "getSnapshot" | "getSnapshotContent" | "listDeployments" | "listFiles" | "listSnapshots" | "moveFileEntry" | "pruneSnapshots" | "queryAudit" | "readDeployment" | "readFileContent" | "restoreSnapshot" | "rollbackDeployment" | "uploadFileContent" | "validateDeploymentArtifact" | "validateFileContent" | "verifyAudit" | "writeFileContent";
 
