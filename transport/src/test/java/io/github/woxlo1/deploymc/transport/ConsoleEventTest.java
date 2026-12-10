@@ -42,6 +42,26 @@ class ConsoleEventTest {
   }
 
   @Test
+  void lineIncludesTheThrowableTextInTheBoundedMessage() {
+    ConsoleEvent event =
+        ConsoleEvent.line(
+            CapturedLogRecord.of(
+                1000L,
+                "ERROR",
+                "logger",
+                "thread",
+                "boom",
+                "java.lang.IllegalStateException: bad\n\tat Example.run(Example.java:1)",
+                Collections.emptyList()));
+    Map<String, Object> payload =
+        object(AuditJson.parseObject(event.toEnvelopeJson("evt-00000001", 0, AT)).get("payload"));
+    String message = (String) payload.get("message");
+    assertTrue(message.contains("boom"));
+    assertTrue(message.contains("java.lang.IllegalStateException: bad"));
+    assertTrue(message.contains("Example.run"));
+  }
+
+  @Test
   void shortLineIsNotMarkedTruncated() {
     ConsoleEvent event =
         ConsoleEvent.line(
