@@ -1,4 +1,4 @@
-﻿# Implementation Status
+# Implementation Status
 
 Last updated: 2026-12-05 (Phase 0 WP-0.6/WP-0.2, Phase 1 WP-1.1-WP-1.9, Phase 2 WP-2.1-WP-2.5,
 all merged WP-2.6 specification and adapter stages; issues #47-#55 closed. PR #168 merged the
@@ -2071,3 +2071,11 @@ The Web budget was recalibrated to the measured 115953-byte total, 59912-byte la
 
 Evidence: PR #312 all required checks PASS; post-merge CI `48504892669`, CodeQL `48504892613`, Scorecard `48504892626`; local `git fetch origin main`, commitlint, `node tools/build/verify-all.cjs` 8/8 PASS, `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache`, `git diff --check`, `node tools/i18n/check`; Java 895 tests (0 failures, 0 errors, 2 skipped), Web 45 files / 340 tests including the axe sweep. One full Web run hit the pre-existing `DoctorPanel` Japanese-label timing flake and passed on rerun. Server-free and jsdom-only; no real browser, running server, or WebSocket peer; manual screen-reader rows remain NOT RUN; no cross-version parity while D-001 is open. `listfiles.txt` untouched; D-001/D-002 unchanged; no release or support tier.
 
+
+## WP-6.6 Load and robustness tests (issue #86)
+
+WP-6.6 merged in PR #314 at `1749cb4`; this final evidence PR closes issue #86.
+
+Server-free smoke tests, not benchmarks or soak evidence. `LogFloodTest` floods the bounded ring buffer with 50,000 records and asserts the record and byte caps, dropped count, newest sequence, a working filtered query, and six-level index bounds. `ConsoleChannelLoadTest` proves the console publisher never blocks on 200 always-full clients while 20,000 records are produced. `WebSocketRobustnessTest` sends six malformed WebSocket frames (unmasked, binary, invalid UTF-8, huge declared length, reserved opcode, random bytes) and verifies the transport still answers `/healthz` and accepts a new upgrade, then runs 30 reconnect cycles under a per-identity cap of one to prove slot release. Web `load.test.ts` floods the client buffer with 100,000 entries and checks caps, retention, ids, and the oversized-entry case; `reconnect-storm.test.ts` drives 100 failed cycles and checks the attempt limit, maximum backoff, one pending reconnect, and disconnect cancellation. Elapsed-time assertions are documented smoke bounds; no CPU, allocation, heap, or GC measurement is taken. `docs/development/load-robustness.md` records the matrix.
+
+Evidence: PR #314 all required checks PASS; post-merge CI `48510995291`, CodeQL `48510995219`, Scorecard `48510995183`; local `git fetch origin main`, commitlint, `node tools/build/verify-all.cjs` 8/8 PASS, `.\gradlew.bat spotlessCheck --console=plain --no-configuration-cache`, `git diff --check`; Java 900 tests (0 failures, 0 errors, 2 skipped), Web 47 files / 344 tests. Server-free; no running server, real WebSocket peer, real browser, sustained soak, or profiler; the malformed-frame corpus is a fixed six frames, not coverage-guided fuzzing; no cross-version parity while D-001 is open. `listfiles.txt` untouched; D-001/D-002 unchanged; no release or support tier.
