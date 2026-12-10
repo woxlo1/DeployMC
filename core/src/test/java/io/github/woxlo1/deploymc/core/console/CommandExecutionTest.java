@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.woxlo1.deploymc.core.auth.Identity;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -19,6 +20,14 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class CommandExecutionTest {
+
+  private static final Identity USER_1 = identity("user-1");
+  private static final Identity USER_2 = identity("user-2");
+  private static final Identity OTHER_USER = identity("other-user");
+
+  private static Identity identity(String id) {
+    return new Identity(id, id, "session", false, Collections.<String>emptyList());
+  }
 
   @Test
   void policyEvaluationOrderIsDenyThenConfirmThenAllow() {
@@ -61,7 +70,7 @@ class CommandExecutionTest {
     ConsoleCommandService service =
         service(CommandPolicy.of(Collections.singletonList("*"), null, null), dispatcher, audit);
 
-    CommandResult result = service.execute("user-1", "stop", null);
+    CommandResult result = service.execute(USER_1, "stop", null);
 
     assertEquals(CommandOutcome.UNSAFE, result.outcome());
     assertTrue(dispatcher.commands.isEmpty());
@@ -81,30 +90,30 @@ class CommandExecutionTest {
             dispatcher,
             new RecordingAudit());
 
-    CommandResult required = service.execute("user-1", "whitelist add Steve", null);
+    CommandResult required = service.execute(USER_1, "whitelist add Steve", null);
     assertEquals(CommandOutcome.CONFIRMATION_REQUIRED, required.outcome());
     String token = required.confirmationToken();
     assertNotNull(token);
 
     assertEquals(
-        CommandOutcome.EXECUTED, service.execute("user-1", "whitelist add Steve", token).outcome());
+        CommandOutcome.EXECUTED, service.execute(USER_1, "whitelist add Steve", token).outcome());
     assertEquals(Collections.singletonList("whitelist add Steve"), dispatcher.commands);
     assertEquals(
         CommandOutcome.CONFIRMATION_INVALID,
-        service.execute("user-1", "whitelist add Steve", token).outcome());
+        service.execute(USER_1, "whitelist add Steve", token).outcome());
 
-    String bound = service.execute("user-1", "whitelist add Steve", null).confirmationToken();
+    String bound = service.execute(USER_1, "whitelist add Steve", null).confirmationToken();
     assertEquals(
         CommandOutcome.CONFIRMATION_INVALID,
-        service.execute("other-user", "whitelist add Steve", bound).outcome());
+        service.execute(OTHER_USER, "whitelist add Steve", bound).outcome());
     assertEquals(
-        CommandOutcome.EXECUTED, service.execute("user-1", "whitelist add Steve", bound).outcome());
+        CommandOutcome.EXECUTED, service.execute(USER_1, "whitelist add Steve", bound).outcome());
 
-    String expiring = service.execute("user-1", "whitelist add Steve", null).confirmationToken();
+    String expiring = service.execute(USER_1, "whitelist add Steve", null).confirmationToken();
     clock.advance(CommandConfirmationStore.TTL_MILLIS + 1L);
     assertEquals(
         CommandOutcome.CONFIRMATION_INVALID,
-        service.execute("user-1", "whitelist add Steve", expiring).outcome());
+        service.execute(USER_1, "whitelist add Steve", expiring).outcome());
   }
 
   @Test
@@ -118,14 +127,14 @@ class CommandExecutionTest {
             new RecordingDispatcher(),
             new RecordingAudit());
 
-    assertEquals(CommandOutcome.EXECUTED, service.execute("user-1", "say one", null).outcome());
-    assertEquals(CommandOutcome.EXECUTED, service.execute("user-1", "say two", null).outcome());
+    assertEquals(CommandOutcome.EXECUTED, service.execute(USER_1, "say one", null).outcome());
+    assertEquals(CommandOutcome.EXECUTED, service.execute(USER_1, "say two", null).outcome());
     assertEquals(
-        CommandOutcome.RATE_LIMITED, service.execute("user-1", "say three", null).outcome());
-    assertEquals(CommandOutcome.EXECUTED, service.execute("user-2", "say one", null).outcome());
+        CommandOutcome.RATE_LIMITED, service.execute(USER_1, "say three", null).outcome());
+    assertEquals(CommandOutcome.EXECUTED, service.execute(USER_2, "say one", null).outcome());
 
     clock.advance(60_000L);
-    assertEquals(CommandOutcome.EXECUTED, service.execute("user-1", "say four", null).outcome());
+    assertEquals(CommandOutcome.EXECUTED, service.execute(USER_1, "say four", null).outcome());
   }
 
   @Test
@@ -138,13 +147,13 @@ class CommandExecutionTest {
             new RecordingAudit());
 
     dispatcher.results.add(ConsoleCommandService.CommandDispatch.NOT_FOUND);
-    assertEquals(CommandOutcome.FAILED, service.execute("user-1", "say one", null).outcome());
+    assertEquals(CommandOutcome.FAILED, service.execute(USER_1, "say one", null).outcome());
     dispatcher.results.add(ConsoleCommandService.CommandDispatch.REJECTED);
-    assertEquals(CommandOutcome.FAILED, service.execute("user-1", "say two", null).outcome());
+    assertEquals(CommandOutcome.FAILED, service.execute(USER_1, "say two", null).outcome());
     dispatcher.results.add(ConsoleCommandService.CommandDispatch.SCHEDULED);
-    assertEquals(CommandOutcome.SCHEDULED, service.execute("user-1", "say three", null).outcome());
+    assertEquals(CommandOutcome.SCHEDULED, service.execute(USER_1, "say three", null).outcome());
     dispatcher.failure = true;
-    assertEquals(CommandOutcome.FAILED, service.execute("user-1", "say four", null).outcome());
+    assertEquals(CommandOutcome.FAILED, service.execute(USER_1, "say four", null).outcome());
   }
 
   @Test
@@ -156,8 +165,8 @@ class CommandExecutionTest {
             new RecordingDispatcher(),
             audit);
 
-    CommandResult denied = service.execute("user-1", "op Steve", null);
-    CommandResult executed = service.execute("user-1", "say secret-value", null);
+    CommandResult denied = service.execute(USER_1, "op Steve", null);
+    CommandResult executed = service.execute(USER_1, "say secret-value", null);
 
     assertEquals(CommandOutcome.DENIED, denied.outcome());
     assertEquals(CommandOutcome.EXECUTED, executed.outcome());
@@ -215,7 +224,7 @@ class CommandExecutionTest {
     private final List<CommandOutcome> outcomes = new ArrayList<CommandOutcome>();
 
     @Override
-    public void record(String identityId, String command, CommandOutcome outcome) {
+    public void record(Identity identity, String command, CommandOutcome outcome) {
       outcomes.add(outcome);
     }
   }

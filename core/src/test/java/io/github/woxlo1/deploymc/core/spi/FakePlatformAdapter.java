@@ -247,11 +247,14 @@ public final class FakePlatformAdapter implements PlatformAdapter {
     }
 
     @Override
-    public void dispatchCommand(String command) {
+    public io.github.woxlo1.deploymc.core.console.ConsoleCommandService.CommandDispatch
+        dispatchCommand(String command) {
       if (command == null || command.trim().isEmpty()) {
         throw new IllegalArgumentException("command must not be empty");
       }
       dispatched.add(command);
+      return io.github.woxlo1.deploymc.core.console.ConsoleCommandService.CommandDispatch
+          .EXECUTED;
     }
 
     /** Delivers a line to every current subscriber. */
