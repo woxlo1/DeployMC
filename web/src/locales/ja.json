@@ -146,6 +146,7 @@
   "events.channel.presence": "プレゼンス",
   "events.type.console.line": "コンソール行",
   "events.type.console.gap": "コンソールの欠落",
+  "events.type.console.command.result": "コンソールコマンド結果",
   "events.type.events.gap": "イベントの欠落",
   "events.type.deployment.state": "配備ステータス",
   "events.type.file.changed": "ファイル変更",

@@ -21,6 +21,7 @@ const CHANNEL_LABEL_KEYS: Readonly<Record<EventChannel, string>> = {
 const TYPE_LABEL_KEYS: Readonly<Record<ServerEventType, string>> = {
   'console.line': EVENT_KEYS.typeConsoleLine,
   'console.gap': EVENT_KEYS.typeConsoleGap,
+  'console.command.result': EVENT_KEYS.typeConsoleCommandResult,
   'events.gap': EVENT_KEYS.typeEventsGap,
   'deployment.state': EVENT_KEYS.typeDeploymentState,
   'file.changed': EVENT_KEYS.typeFileChanged,

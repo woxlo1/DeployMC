@@ -1,6 +1,7 @@
 package io.github.woxlo1.deploymc.transport;
 
 import io.github.woxlo1.deploymc.core.console.FilterEvent;
+import io.github.woxlo1.deploymc.core.console.CommandResult;
 import io.github.woxlo1.deploymc.core.console.LogFilter;
 import io.github.woxlo1.deploymc.core.console.LogQuery;
 import io.github.woxlo1.deploymc.core.console.LogQueryResult;
@@ -133,6 +134,15 @@ public final class ConsoleEventPublisher implements LogSink {
       return false;
     }
     return send(session, ConsoleEvent.pong());
+  }
+
+  /** Sends one command result to the requesting session; false when the send failed. */
+  public synchronized boolean sendCommandResult(
+      WebSocketSession session, String requestId, CommandResult result) {
+    if (session == null || requestId == null || result == null) {
+      return false;
+    }
+    return send(session, ConsoleEvent.commandResult(requestId, result));
   }
 
   private boolean send(WebSocketSession session, ConsoleEvent event) {

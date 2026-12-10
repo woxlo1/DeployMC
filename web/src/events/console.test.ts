@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { WS_PROTOCOL_VERSION } from '../api/generated-events';
 import {
+  consoleCommandFrame,
+  parseConsoleCommandResultEvent,
   parseConsoleGapEvent,
   parseConsoleLineEvent,
   subscribeConsoleFrame,
@@ -33,6 +35,21 @@ function gapEvent(
     protocolVersion: WS_PROTOCOL_VERSION,
     timestamp: '2026-12-09T05:00:01Z',
     payload: { dropped: 3, ...payload },
+    ...envelope,
+  });
+}
+
+function commandResultEvent(
+  payload: Record<string, unknown> = {},
+  envelope: Record<string, unknown> = {},
+): string {
+  return JSON.stringify({
+    id: 'evt_console_cmd_0001',
+    type: 'console.command.result',
+    sequence: 3,
+    protocolVersion: WS_PROTOCOL_VERSION,
+    timestamp: '2026-12-09T05:00:02Z',
+    payload: { requestId: 'request_0001', status: 'EXECUTED', ...payload },
     ...envelope,
   });
 }
@@ -212,5 +229,166 @@ describe('parseConsoleGapEvent', () => {
     expect(parseConsoleGapEvent(gapEvent({}, { timestamp: '2026-12-09' }))).toBeNull();
     expect(parseConsoleGapEvent(gapEvent({}, { extra: true }))).toBeNull();
     expect(parseConsoleGapEvent(gapEvent({ extra: 1 }))).toBeNull();
+  });
+});
+
+describe('consoleCommandFrame', () => {
+  it('builds a command frame without confirmation', () => {
+    expect(JSON.parse(consoleCommandFrame('request_0001', 'say hello'))).toEqual({
+      type: 'console.command',
+      id: 'request_0001',
+      command: 'say hello',
+    });
+  });
+
+  it('includes the confirmation token only when provided', () => {
+    const token = 'a'.repeat(64);
+    expect(JSON.parse(consoleCommandFrame('request_0001', 'stop', token))).toEqual({
+      type: 'console.command',
+      id: 'request_0001',
+      command: 'stop',
+      confirmation: token,
+    });
+    expect(JSON.parse(consoleCommandFrame('request_0001', 'stop'))).not.toHaveProperty(
+      'confirmation',
+    );
+  });
+});
+
+describe('parseConsoleCommandResultEvent', () => {
+  it('accepts a minimal result', () => {
+    expect(parseConsoleCommandResultEvent(commandResultEvent())).toEqual({
+      id: 'evt_console_cmd_0001',
+      type: 'console.command.result',
+      sequence: 3,
+      protocolVersion: WS_PROTOCOL_VERSION,
+      timestamp: '2026-12-09T05:00:02Z',
+      payload: { requestId: 'request_0001', status: 'EXECUTED' },
+    });
+  });
+
+  it('accepts every status in the closed enum', () => {
+    const statuses = [
+      'EXECUTED',
+      'SCHEDULED',
+      'FAILED',
+      'DENIED',
+      'UNSAFE',
+      'RATE_LIMITED',
+      'CONFIRMATION_REQUIRED',
+      'CONFIRMATION_INVALID',
+      'INVALID',
+    ] as const;
+    for (const status of statuses) {
+      expect(parseConsoleCommandResultEvent(commandResultEvent({ status }))?.payload.status).toBe(
+        status,
+      );
+    }
+  });
+
+  it('preserves optional confirmationToken and detail only when present', () => {
+    const token = 'b'.repeat(64);
+    const parsed = parseConsoleCommandResultEvent(
+      commandResultEvent({
+        status: 'CONFIRMATION_REQUIRED',
+        confirmationToken: token,
+        detail: 'confirm to continue',
+      }),
+    );
+    expect(parsed?.payload).toEqual({
+      requestId: 'request_0001',
+      status: 'CONFIRMATION_REQUIRED',
+      confirmationToken: token,
+      detail: 'confirm to continue',
+    });
+
+    const minimal = parseConsoleCommandResultEvent(commandResultEvent());
+    expect(minimal?.payload).not.toHaveProperty('confirmationToken');
+    expect(minimal?.payload).not.toHaveProperty('detail');
+  });
+
+  it('accepts requestId and detail at their AsyncAPI bounds', () => {
+    const parsed = parseConsoleCommandResultEvent(
+      commandResultEvent({ requestId: 'r'.repeat(128), detail: 'd'.repeat(256) }),
+    );
+    expect(parsed?.payload.requestId).toHaveLength(128);
+    expect(parsed?.payload.detail).toHaveLength(256);
+    expect(
+      parseConsoleCommandResultEvent(commandResultEvent({ requestId: 'r'.repeat(8) }))?.payload
+        .requestId,
+    ).toHaveLength(8);
+  });
+
+  it('rejects invalid requestId values', () => {
+    expect(
+      parseConsoleCommandResultEvent(commandResultEvent({ requestId: 'r'.repeat(7) })),
+    ).toBeNull();
+    expect(
+      parseConsoleCommandResultEvent(commandResultEvent({ requestId: 'r'.repeat(129) })),
+    ).toBeNull();
+    expect(parseConsoleCommandResultEvent(commandResultEvent({ requestId: undefined }))).toBeNull();
+    expect(parseConsoleCommandResultEvent(commandResultEvent({ requestId: 42 }))).toBeNull();
+  });
+
+  it('rejects unknown statuses', () => {
+    expect(parseConsoleCommandResultEvent(commandResultEvent({ status: 'OK' }))).toBeNull();
+    expect(parseConsoleCommandResultEvent(commandResultEvent({ status: 'executed' }))).toBeNull();
+    expect(parseConsoleCommandResultEvent(commandResultEvent({ status: undefined }))).toBeNull();
+    expect(parseConsoleCommandResultEvent(commandResultEvent({ status: 1 }))).toBeNull();
+  });
+
+  it('rejects invalid confirmation tokens', () => {
+    expect(
+      parseConsoleCommandResultEvent(commandResultEvent({ confirmationToken: 'A'.repeat(64) })),
+    ).toBeNull();
+    expect(
+      parseConsoleCommandResultEvent(commandResultEvent({ confirmationToken: 'a'.repeat(63) })),
+    ).toBeNull();
+    expect(
+      parseConsoleCommandResultEvent(commandResultEvent({ confirmationToken: 'a'.repeat(65) })),
+    ).toBeNull();
+    expect(
+      parseConsoleCommandResultEvent(commandResultEvent({ confirmationToken: 'g'.repeat(64) })),
+    ).toBeNull();
+    expect(
+      parseConsoleCommandResultEvent(commandResultEvent({ confirmationToken: null })),
+    ).toBeNull();
+  });
+
+  it('rejects oversized or invalid detail', () => {
+    expect(
+      parseConsoleCommandResultEvent(commandResultEvent({ detail: 'd'.repeat(257) })),
+    ).toBeNull();
+    expect(parseConsoleCommandResultEvent(commandResultEvent({ detail: 5 }))).toBeNull();
+  });
+
+  it('rejects unknown payload fields', () => {
+    expect(parseConsoleCommandResultEvent(commandResultEvent({ command: 'say hi' }))).toBeNull();
+  });
+
+  it('rejects invalid envelope fields', () => {
+    expect(
+      parseConsoleCommandResultEvent(commandResultEvent({}, { protocolVersion: '2' })),
+    ).toBeNull();
+    expect(parseConsoleCommandResultEvent(commandResultEvent({}, { id: '' }))).toBeNull();
+    expect(parseConsoleCommandResultEvent(commandResultEvent({}, { id: 7 }))).toBeNull();
+    expect(parseConsoleCommandResultEvent(commandResultEvent({}, { sequence: -1 }))).toBeNull();
+    expect(parseConsoleCommandResultEvent(commandResultEvent({}, { sequence: 1.5 }))).toBeNull();
+    expect(
+      parseConsoleCommandResultEvent(commandResultEvent({}, { timestamp: '2026-12-09' })),
+    ).toBeNull();
+    expect(
+      parseConsoleCommandResultEvent(commandResultEvent({}, { type: 'console.line' })),
+    ).toBeNull();
+    expect(parseConsoleCommandResultEvent(commandResultEvent({}, { extra: true }))).toBeNull();
+    expect(parseConsoleCommandResultEvent(commandResultEvent({}, { payload: null }))).toBeNull();
+  });
+
+  it('rejects malformed and non-object frames', () => {
+    expect(parseConsoleCommandResultEvent('')).toBeNull();
+    expect(parseConsoleCommandResultEvent('not json')).toBeNull();
+    expect(parseConsoleCommandResultEvent('null')).toBeNull();
+    expect(parseConsoleCommandResultEvent('[]')).toBeNull();
+    expect(parseConsoleCommandResultEvent('"console.command.result"')).toBeNull();
   });
 });

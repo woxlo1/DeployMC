@@ -1,14 +1,23 @@
 package io.github.woxlo1.deploymc.transport;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.woxlo1.deploymc.core.audit.AuditJson;
+import io.github.woxlo1.deploymc.core.console.CommandConfirmationStore;
+import io.github.woxlo1.deploymc.core.console.CommandPolicy;
+import io.github.woxlo1.deploymc.core.console.CommandRateLimiter;
+import io.github.woxlo1.deploymc.core.console.ConsoleCommandService;
 import io.github.woxlo1.deploymc.core.console.LogRingBuffer;
 import io.github.woxlo1.deploymc.core.log.CapturedLogRecord;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class ConsoleWebSocketListenerTest {
@@ -120,6 +129,100 @@ class ConsoleWebSocketListenerTest {
     deployments.unsubscribe(session);
     console.accept(record("ERROR", "again"));
     assertTrue(session.sent().get(2).contains("\"sequence\":2"));
+  }
+
+  @Test
+  void consoleCommandRunsThroughTheServiceAndReturnsAResult() {
+    ConsoleEventPublisher publisher = publisher(RbacTestSupport.permitAll());
+    final List<String> dispatched = new ArrayList<String>();
+    ConsoleWebSocketListener listener =
+        new ConsoleWebSocketListener(
+            publisher, commandService(dispatched), RbacTestSupport.permitAll());
+    TestWebSocketSession session = new TestWebSocketSession();
+
+    listener.onText(
+        session, commandFrame("say hi", null));
+
+    assertEquals(Collections.singletonList("say hi"), dispatched);
+    assertEquals(1, session.sent().size());
+    assertTrue(session.sent().get(0).contains("\"type\":\"console.command.result\""));
+    assertTrue(session.sent().get(0).contains("\"requestId\":\"cmd-00000001\""));
+    assertTrue(session.sent().get(0).contains("\"status\":\"EXECUTED\""));
+  }
+
+  @Test
+  void consoleCommandIsDeniedWithoutTheCommandPermission() {
+    ConsoleEventPublisher publisher = publisher(RbacTestSupport.permitAll());
+    final List<String> dispatched = new ArrayList<String>();
+    ConsoleWebSocketListener listener =
+        new ConsoleWebSocketListener(
+            publisher, commandService(dispatched), RbacTestSupport.denyAll());
+    TestWebSocketSession session = new TestWebSocketSession();
+
+    listener.onText(session, commandFrame("say hi", null));
+
+    assertTrue(dispatched.isEmpty());
+    assertEquals(1, session.sent().size());
+    assertTrue(session.sent().get(0).contains("\"status\":\"DENIED\""));
+  }
+
+  @Test
+  void consoleCommandConfirmationTokenIsRoundTripped() throws Exception {
+    ConsoleEventPublisher publisher = publisher(RbacTestSupport.permitAll());
+    final List<String> dispatched = new ArrayList<String>();
+    ConsoleCommandService commands =
+        new ConsoleCommandService(
+            CommandPolicy.of(
+                Collections.singletonList("*"),
+                null,
+                Collections.singletonList("whitelist *")),
+            new CommandRateLimiter(100, 10, CLOCK),
+            new CommandConfirmationStore(CLOCK, new java.security.SecureRandom()),
+            command -> {
+              dispatched.add(command);
+              return ConsoleCommandService.CommandDispatch.EXECUTED;
+            },
+            (identity, command, outcome) -> {});
+    ConsoleWebSocketListener listener =
+        new ConsoleWebSocketListener(publisher, commands, RbacTestSupport.permitAll());
+    TestWebSocketSession session = new TestWebSocketSession();
+
+    listener.onText(session, commandFrame("whitelist add Steve", null));
+    Map<String, Object> required = AuditJson.parseObject(session.sent().get(0));
+    Map<String, Object> requiredPayload = payload(required);
+    assertEquals("CONFIRMATION_REQUIRED", requiredPayload.get("status"));
+    String token = (String) requiredPayload.get("confirmationToken");
+    assertNotNull(token);
+
+    listener.onText(session, commandFrame("whitelist add Steve", token));
+    assertEquals(
+        "EXECUTED", payload(AuditJson.parseObject(session.sent().get(1))).get("status"));
+    assertEquals(Collections.singletonList("whitelist add Steve"), dispatched);
+  }
+
+  private static ConsoleCommandService commandService(final List<String> dispatched) {
+    return new ConsoleCommandService(
+        CommandPolicy.of(Collections.singletonList("*"), null, null),
+        new CommandRateLimiter(100, 10, CLOCK),
+        new CommandConfirmationStore(CLOCK, new java.security.SecureRandom()),
+        command -> {
+          dispatched.add(command);
+          return ConsoleCommandService.CommandDispatch.EXECUTED;
+        },
+        (identity, command, outcome) -> {});
+  }
+
+  private static String commandFrame(String command, String confirmation) {
+    return "{\"type\":\"console.command\",\"id\":\"cmd-00000001\",\"command\":\""
+        + command.replace("\"", "\\\"")
+        + "\""
+        + (confirmation == null ? "" : ",\"confirmation\":\"" + confirmation + "\"")
+        + "}";
+  }
+
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> payload(Map<String, Object> envelope) {
+    return (Map<String, Object>) envelope.get("payload");
   }
 
   private static ConsoleEventPublisher publisher(

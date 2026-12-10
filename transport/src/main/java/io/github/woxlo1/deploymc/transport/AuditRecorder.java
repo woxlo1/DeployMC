@@ -1,6 +1,7 @@
 package io.github.woxlo1.deploymc.transport;
 
 import io.github.woxlo1.deploymc.core.audit.AuditActor;
+import io.github.woxlo1.deploymc.core.audit.AuditActions;
 import io.github.woxlo1.deploymc.core.audit.AuditEvent;
 import io.github.woxlo1.deploymc.core.audit.AuditException;
 import io.github.woxlo1.deploymc.core.audit.AuditQuery;
@@ -9,6 +10,7 @@ import io.github.woxlo1.deploymc.core.audit.AuditResult;
 import io.github.woxlo1.deploymc.core.audit.AuditStore;
 import io.github.woxlo1.deploymc.core.audit.AuditTarget;
 import io.github.woxlo1.deploymc.core.auth.Identity;
+import io.github.woxlo1.deploymc.core.console.CommandOutcome;
 import io.github.woxlo1.deploymc.core.rbac.RbacEvaluator;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -138,6 +140,39 @@ public final class AuditRecorder {
             .target(target)
             .result(AuditResult.DENIED)
             .requestId(request == null ? null : request.id())
+            .details(details)
+            .build());
+  }
+
+  /** Records one console command attempt for an authenticated identity. */
+  public void consoleCommand(Identity identity, String command, CommandOutcome outcome)
+      throws AuditException {
+    if (store == null) {
+      return;
+    }
+    Map<String, Object> details = new LinkedHashMap<String, Object>();
+    details.put("command", command);
+    details.put("outcome", outcome.name());
+    AuditResult result;
+    if (outcome.success()) {
+      result = AuditResult.SUCCESS;
+    } else if (outcome == CommandOutcome.DENIED
+        || outcome == CommandOutcome.UNSAFE
+        || outcome == CommandOutcome.RATE_LIMITED) {
+      result = AuditResult.DENIED;
+    } else {
+      result = AuditResult.FAILED;
+    }
+    store.append(
+        AuditEvent.builder()
+            .timestamp(java.time.Clock.systemUTC().instant())
+            .actor(
+                identity == null
+                    ? AuditActor.system()
+                    : AuditActor.fromIdentity(identity, evaluator, null))
+            .action(AuditActions.CONSOLE_COMMAND)
+            .target(AuditTarget.path("console"))
+            .result(result)
             .details(details)
             .build());
   }

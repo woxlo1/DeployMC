@@ -401,6 +401,7 @@ export const EVENT_KEYS = {
   channelPresence: 'events.channel.presence',
   typeConsoleLine: 'events.type.console.line',
   typeConsoleGap: 'events.type.console.gap',
+  typeConsoleCommandResult: 'events.type.console.command.result',
   typeEventsGap: 'events.type.events.gap',
   typeDeploymentState: 'events.type.deployment.state',
   typeFileChanged: 'events.type.file.changed',
