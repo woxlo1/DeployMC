@@ -72,6 +72,11 @@ under Part 39.3.
 ## Current version and milestone
 
 - Build version: `0.1.0-SNAPSHOT`.
+- Release strategy (owner decision, 2026-12-10): intermediate version numbers in the master
+  specification roadmap (for example `v0.6.0` and `v0.7.0`) are planning milestones only. No
+  intermediate tag or GitHub Release will be published; the first public release is `v1.0.0`,
+  gated by the PART 17 acceptance criteria, [v1 checklist](v1-checklist.md), and release gates
+  #127-#130.
 - Foundation milestone: `0.1.0` (Phase 0) is complete. WP-0.7 was verified as already delivered
   by PR #18, and WP-0.10 was completed by PR #132; both issues were closed on 2026-11-18.
 - Active milestone: `0.2.0` (Phase 1). WP-1.3 (issue #43), the HTTP/WebSocket transport decision
