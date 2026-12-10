@@ -290,13 +290,23 @@ public final class BukkitPlatformAdapter implements PlatformAdapter {
     }
 
     @Override
-    public void dispatchCommand(String command) {
+    public io.github.woxlo1.deploymc.core.console.ConsoleCommandService.CommandDispatch
+        dispatchCommand(String command) {
       Objects.requireNonNull(command, "command");
       if (command.trim().isEmpty()) {
         throw new IllegalArgumentException("command must not be empty");
       }
       ensureOpen();
       final String copy = command;
+      if (server.isPrimaryThread()) {
+        // The platform exposes the dispatch boolean only on the main thread.
+        boolean handled = server.dispatchCommand(server.getConsoleSender(), copy);
+        return handled
+            ? io.github.woxlo1.deploymc.core.console.ConsoleCommandService.CommandDispatch
+                .EXECUTED
+            : io.github.woxlo1.deploymc.core.console.ConsoleCommandService.CommandDispatch
+                .NOT_FOUND;
+      }
       scheduler.runGlobal(
           new Runnable() {
             @Override
@@ -304,6 +314,8 @@ public final class BukkitPlatformAdapter implements PlatformAdapter {
               server.dispatchCommand(server.getConsoleSender(), copy);
             }
           });
+      return io.github.woxlo1.deploymc.core.console.ConsoleCommandService.CommandDispatch
+          .SCHEDULED;
     }
   }
 

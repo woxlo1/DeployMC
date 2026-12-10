@@ -3,6 +3,8 @@ package io.github.woxlo1.deploymc.core.console;
 import java.util.Locale;
 import java.util.Objects;
 
+import io.github.woxlo1.deploymc.core.auth.Identity;
+
 /**
  * Command execution boundary: hard unsafe guard, per-identity rate limit, host command policy,
  * one-time confirmation for dangerous commands, platform dispatch, and an audit callback for every
@@ -25,7 +27,7 @@ public final class ConsoleCommandService {
 
   /** Records every attempt. The host adapter writes a durable audit record. */
   public interface CommandAudit {
-    void record(String identityId, String command, CommandOutcome outcome);
+    void record(Identity identity, String command, CommandOutcome outcome);
   }
 
   private final CommandPolicy policy;
@@ -47,36 +49,38 @@ public final class ConsoleCommandService {
     this.audit = Objects.requireNonNull(audit, "audit");
   }
 
-  public CommandResult execute(String identityId, String command, String confirmationToken) {
-    if (identityId == null
-        || identityId.isEmpty()
+  public CommandResult execute(Identity identity, String command, String confirmationToken) {
+    if (identity == null
+        || identity.id() == null
+        || identity.id().isEmpty()
         || command == null
         || CommandPolicy.clean(command).isEmpty()
         || command.length() > CommandPolicy.MAX_COMMAND_LENGTH) {
-      return finish(identityId, command, CommandOutcome.INVALID, "invalid command");
+      return finish(identity, command, CommandOutcome.INVALID, "invalid command");
     }
+    String identityId = identity.id();
     if (UnsafeCommandGuard.isUnsafe(command)) {
-      return finish(identityId, command, CommandOutcome.UNSAFE, "command is blocked");
+      return finish(identity, command, CommandOutcome.UNSAFE, "command is blocked");
     }
     if (!rateLimiter.tryAcquire(identityId)) {
-      return finish(identityId, command, CommandOutcome.RATE_LIMITED, "too many commands");
+      return finish(identity, command, CommandOutcome.RATE_LIMITED, "too many commands");
     }
 
     CommandPolicy.Decision decision = policy.decide(command);
     if (decision == CommandPolicy.Decision.DENY) {
-      return finish(identityId, command, CommandOutcome.DENIED, "command is not allowed");
+      return finish(identity, command, CommandOutcome.DENIED, "command is not allowed");
     }
     if (decision == CommandPolicy.Decision.CONFIRM) {
       if (confirmationToken == null) {
         String token = confirmations.issue(identityId, command);
-        audit.record(identityId, command, CommandOutcome.CONFIRMATION_REQUIRED);
+        audit.record(identity, command, CommandOutcome.CONFIRMATION_REQUIRED);
         return CommandResult.confirmationRequired(token);
       }
       CommandConfirmationStore.Status status =
           confirmations.consume(confirmationToken, identityId, command);
       if (status != CommandConfirmationStore.Status.CONFIRMED) {
         return finish(
-            identityId,
+            identity,
             command,
             CommandOutcome.CONFIRMATION_INVALID,
             "confirmation " + status.name().toLowerCase(Locale.ROOT));
@@ -87,23 +91,23 @@ public final class ConsoleCommandService {
     try {
       dispatch = dispatcher.dispatch(CommandPolicy.clean(command));
     } catch (RuntimeException failure) {
-      return finish(identityId, command, CommandOutcome.FAILED, "dispatch failed");
+      return finish(identity, command, CommandOutcome.FAILED, "dispatch failed");
     }
     if (dispatch == CommandDispatch.EXECUTED) {
-      return finish(identityId, command, CommandOutcome.EXECUTED, "executed");
+      return finish(identity, command, CommandOutcome.EXECUTED, "executed");
     }
     if (dispatch == CommandDispatch.SCHEDULED) {
-      return finish(identityId, command, CommandOutcome.SCHEDULED, "scheduled");
+      return finish(identity, command, CommandOutcome.SCHEDULED, "scheduled");
     }
     if (dispatch == CommandDispatch.NOT_FOUND) {
-      return finish(identityId, command, CommandOutcome.FAILED, "command not found");
+      return finish(identity, command, CommandOutcome.FAILED, "command not found");
     }
-    return finish(identityId, command, CommandOutcome.FAILED, "dispatch rejected");
+    return finish(identity, command, CommandOutcome.FAILED, "dispatch rejected");
   }
 
   private CommandResult finish(
-      String identityId, String command, CommandOutcome outcome, String detail) {
-    audit.record(identityId, command, outcome);
+      Identity identity, String command, CommandOutcome outcome, String detail) {
+    audit.record(identity, command, outcome);
     return CommandResult.of(outcome, detail);
   }
 }

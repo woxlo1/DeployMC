@@ -99,7 +99,9 @@ class FakePlatformAdapterTest {
   void consoleRecordsCommandsAndRejectsEmptyInput() {
     FakePlatformAdapter adapter = FakePlatformAdapter.create(ROOT);
 
-    adapter.console().dispatchCommand("say hello");
+    assertEquals(
+        io.github.woxlo1.deploymc.core.console.ConsoleCommandService.CommandDispatch.EXECUTED,
+        adapter.console().dispatchCommand("say hello"));
 
     assertEquals(Collections.singletonList("say hello"), adapter.console().dispatchedCommands());
     assertThrows(IllegalArgumentException.class, () -> adapter.console().dispatchCommand("  "));
