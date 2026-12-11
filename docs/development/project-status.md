@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-10 (WP-6.5 console UI and WP-6.6 load and robustness tests merged). GitHub merge evidence below was verified
+Last updated: 2026-12-11 (WP-7.1 API v1 consolidation merged). GitHub merge evidence below was verified
 against `main` through `124e372`; PR #215 remains recorded below. All PART 35 fixtures are merged
 with local and post-merge evidence; issue #115 is complete.
 All PART 33 algorithm regression suites are merged; issue #116 is complete. All PART 36 observability
@@ -61,7 +61,7 @@ filter language in PR #305 at `dac0dac`; this final evidence PR closes issue #82
 `933719a` and its WebSocket, Bukkit, and host wiring in PR #310 at `06f4632`; this final evidence PR
 closes issue #84. WP-6.5 merged the console UI in PR #312 at `4d38764`; this final evidence PR
 closes issue #85. WP-6.6 merged load and robustness tests in PR #314 at `1749cb4`; this final
-evidence PR closes issue #86.
+evidence PR closes issue #86. WP-7.1 merged its API consolidation stages in PR #317, #318, #319, #320, #321, and #322; this final evidence PR closes issue #87.
 
 This is the session-level status page. For per-component facts use
 [implementation status](implementation-status.md); for intended design use the
