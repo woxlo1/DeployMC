@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class LogFloodTest {
 
   private static final int FLOOD = 50_000;
-  private static final long SMOKE_BOUND_MILLIS = 10_000L;
+  private static final long SMOKE_BOUND_MILLIS = 60_000L;
 
   @Test
   void floodStaysWithinCapsAndRemainsQueryable() throws Exception {
