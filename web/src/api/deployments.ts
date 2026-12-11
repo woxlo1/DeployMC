@@ -30,6 +30,9 @@ export const MAX_ARTIFACT_BYTES = 67_108_864;
 /** Matches `BundleLimits.MAX_MANIFEST_BYTES`. */
 export const MAX_BUNDLE_BYTES = 1_048_576;
 export const MAX_DEPLOYMENTS = 1_000;
+/** Matches the deployment list maximum in `openapi.yaml`. */
+export const DEPLOYMENT_PAGE_LIMIT = 500;
+const MAX_CURSOR_LENGTH = 512;
 export const MAX_MANIFEST_ITEMS = 1_000;
 export const MAX_HISTORY_ENTRIES = 500;
 export const MAX_FINDINGS = 200;
@@ -493,8 +496,15 @@ export function parseDeploymentRecord(value: unknown): DeploymentRecord | null {
 export function parseDeploymentList(value: unknown): DeploymentList | null {
   if (
     !isRecord(value) ||
-    !hasExactFields(value, new Set(['items'])) ||
+    !hasOnlyFields(value, new Set(['items', 'nextCursor'])) ||
     !boundedArray(value.items, 0, MAX_DEPLOYMENTS)
+  ) {
+    return null;
+  }
+  if (
+    value.nextCursor !== undefined &&
+    value.nextCursor !== null &&
+    !boundedText(value.nextCursor, MAX_CURSOR_LENGTH)
   ) {
     return null;
   }
@@ -506,7 +516,9 @@ export function parseDeploymentList(value: unknown): DeploymentList | null {
     }
     items.push(parsed);
   }
-  return { items };
+  return value.nextCursor === undefined
+    ? { items }
+    : { items, nextCursor: value.nextCursor as string | null };
 }
 
 /** Parses `DeploymentRollbackAck`; `UNKNOWN` is reported as-is and never as success. */
@@ -852,24 +864,45 @@ function serializeCreateBody(body: DeploymentCreateBody): string {
   });
 }
 
-/** Lists bounded deployment records. */
+/** Lists bounded deployment records, following opaque cursors up to `MAX_DEPLOYMENTS`. */
 export async function listDeployments(
   token: string,
   signal?: AbortSignal,
 ): Promise<DeploymentList> {
-  const response = await apiClient.request<DeploymentList>('listDeployments', {
-    token,
-    ...(signal === undefined ? {} : { signal }),
-    validator: (value): value is DeploymentList => parseDeploymentList(value) !== null,
-  });
-  const parsed = parseDeploymentList(response.data);
-  if (parsed === null) {
-    throw new ApiRequestError('invalid-response', {
-      status: response.status,
-      requestId: response.requestId,
+  const items: DeploymentRecord[] = [];
+  let cursor: string | null = null;
+  do {
+    const params: Readonly<Record<string, ApiParameterValue>> =
+      cursor === null ? { limit: DEPLOYMENT_PAGE_LIMIT } : { cursor, limit: DEPLOYMENT_PAGE_LIMIT };
+    const response = await apiClient.request<DeploymentList>('listDeployments', {
+      token,
+      params,
+      ...(signal === undefined ? {} : { signal }),
+      validator: (value): value is DeploymentList => parseDeploymentList(value) !== null,
     });
-  }
-  return parsed;
+    const parsed = parseDeploymentList(response.data);
+    if (parsed === null) {
+      throw new ApiRequestError('invalid-response', {
+        status: response.status,
+        requestId: response.requestId,
+      });
+    }
+    for (const item of parsed.items) {
+      if (items.length === MAX_DEPLOYMENTS) {
+        return { items };
+      }
+      items.push(item);
+    }
+    const next = parsed.nextCursor ?? null;
+    if (next !== null && next === cursor) {
+      throw new ApiRequestError('invalid-response', {
+        status: response.status,
+        requestId: response.requestId,
+      });
+    }
+    cursor = next;
+  } while (cursor !== null && items.length < MAX_DEPLOYMENTS);
+  return { items };
 }
 
 /** Reads one deployment record by its opaque id. */

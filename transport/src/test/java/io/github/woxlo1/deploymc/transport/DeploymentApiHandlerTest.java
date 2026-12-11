@@ -1,19 +1,28 @@
 package io.github.woxlo1.deploymc.transport;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.woxlo1.deploymc.core.auth.Identity;
 import io.github.woxlo1.deploymc.core.deploy.DeploymentBeginRequest;
 import io.github.woxlo1.deploymc.core.deploy.DeploymentCoordinator;
 import io.github.woxlo1.deploymc.core.deploy.DeploymentOperation;
+import io.github.woxlo1.deploymc.core.deploy.DeploymentRecord;
 import io.github.woxlo1.deploymc.core.deploy.DeploymentSource;
 import io.github.woxlo1.deploymc.core.rbac.RbacEvaluator;
 import io.github.woxlo1.deploymc.core.sandbox.SandboxAccessMode;
 import io.github.woxlo1.deploymc.core.sandbox.SandboxResolver;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -130,6 +139,150 @@ class DeploymentApiHandlerTest {
 
     assertEquals(400, response.status());
     assertTrue(body(response).contains("\"code\":\"request.invalid\""), body(response));
+  }
+
+  @Test
+  void listOrdersNewestFirstAndUsesTheDefaultPage() throws Exception {
+    DeploymentApiHandler handler = handler(RbacTestSupport.permitAll());
+    String oldest = persist("dep-00000000000000000000000000000001", 100L);
+    String middle = persist("dep-00000000000000000000000000000002", 200L);
+    String newest = persist("dep-00000000000000000000000000000003", 300L);
+
+    HttpResponse response =
+        handler.handle(request("GET", DeploymentApiHandler.PREFIX, new byte[0]));
+
+    assertEquals(200, response.status());
+    String body = body(response);
+    assertTrue(body.indexOf(newest) < body.indexOf(middle), body);
+    assertTrue(body.indexOf(middle) < body.indexOf(oldest), body);
+    assertEquals(3, itemCount(body));
+    assertTrue(body.endsWith("\"nextCursor\":null}"), body);
+  }
+
+  @Test
+  void listCursorRoundTripsWithoutDuplicates() throws Exception {
+    DeploymentApiHandler handler = handler(RbacTestSupport.permitAll());
+    Set<String> expected = new HashSet<String>();
+    expected.add(persist("dep-00000000000000000000000000000011", 100L));
+    expected.add(persist("dep-00000000000000000000000000000012", 200L));
+    expected.add(persist("dep-00000000000000000000000000000013", 300L));
+
+    HttpResponse firstPage =
+        handler.handle(request("GET", DeploymentApiHandler.PREFIX, "limit=2", new byte[0]));
+    assertEquals(200, firstPage.status());
+    String cursor = nextCursor(firstPage);
+    assertNotNull(cursor, body(firstPage));
+
+    HttpResponse secondPage =
+        handler.handle(
+            request(
+                "GET", DeploymentApiHandler.PREFIX, "cursor=" + cursor + "&limit=2", new byte[0]));
+    assertEquals(200, secondPage.status());
+    assertNull(nextCursor(secondPage), body(secondPage));
+
+    Set<String> seen = new HashSet<String>();
+    seen.addAll(itemIds(firstPage));
+    seen.addAll(itemIds(secondPage));
+    assertEquals(expected, seen);
+  }
+
+  @Test
+  void listRejectsMalformedCursor() throws Exception {
+    DeploymentApiHandler handler = handler(RbacTestSupport.permitAll());
+    persist("dep-00000000000000000000000000000021", 100L);
+
+    HttpResponse response =
+        handler.handle(
+            request("GET", DeploymentApiHandler.PREFIX, "cursor=not-a-valid-cursor", new byte[0]));
+
+    assertEquals(400, response.status());
+    assertTrue(body(response).contains("\"code\":\"request.invalid-cursor\""), body(response));
+  }
+
+  @Test
+  void listRejectsCursorFromADifferentLimit() throws Exception {
+    DeploymentApiHandler handler = handler(RbacTestSupport.permitAll());
+    persist("dep-00000000000000000000000000000031", 100L);
+    persist("dep-00000000000000000000000000000032", 200L);
+    HttpResponse firstPage =
+        handler.handle(request("GET", DeploymentApiHandler.PREFIX, "limit=1", new byte[0]));
+    String cursor = nextCursor(firstPage);
+    assertNotNull(cursor, body(firstPage));
+
+    HttpResponse response =
+        handler.handle(
+            request(
+                "GET", DeploymentApiHandler.PREFIX, "cursor=" + cursor + "&limit=2", new byte[0]));
+
+    assertEquals(400, response.status());
+    assertTrue(body(response).contains("\"code\":\"request.invalid-cursor\""), body(response));
+  }
+
+  @Test
+  void listRejectsNonPositiveLimit() throws Exception {
+    DeploymentApiHandler handler = handler(RbacTestSupport.permitAll());
+
+    HttpResponse response =
+        handler.handle(request("GET", DeploymentApiHandler.PREFIX, "limit=0", new byte[0]));
+
+    assertEquals(400, response.status());
+    assertTrue(body(response).contains("\"code\":\"request.invalid\""), body(response));
+  }
+
+  @Test
+  void listClampsLimitAboveTheMaximum() throws Exception {
+    DeploymentApiHandler handler = handler(RbacTestSupport.permitAll());
+    persist("dep-00000000000000000000000000000041", 100L);
+    persist("dep-00000000000000000000000000000042", 200L);
+
+    HttpResponse response =
+        handler.handle(request("GET", DeploymentApiHandler.PREFIX, "limit=10000", new byte[0]));
+
+    assertEquals(200, response.status());
+    assertEquals(2, itemCount(body(response)));
+    assertTrue(body(response).endsWith("\"nextCursor\":null}"), body(response));
+  }
+
+  private String persist(String id, long epochSeconds) throws Exception {
+    DeploymentOperation operation =
+        DeploymentOperation.of(
+            resolver.resolve("plugins/example.jar", SandboxAccessMode.WRITE),
+            resolver.rootIdentity(),
+            "jar",
+            "example",
+            SHA,
+            true);
+    DeploymentRecord record =
+        DeploymentRecord.create(
+            id,
+            "key-" + id,
+            SHA,
+            "owner",
+            DeploymentSource.UI,
+            Instant.ofEpochSecond(epochSeconds),
+            Collections.singletonList(operation));
+    Files.write(
+        root.resolve("deployments").resolve("transactions").resolve(id + ".json"),
+        record.toJsonBytes());
+    return id;
+  }
+
+  private static int itemCount(String body) {
+    return body.split("\"schemaVersion\":", -1).length - 1;
+  }
+
+  private static Set<String> itemIds(HttpResponse response) {
+    Set<String> ids = new HashSet<String>();
+    Matcher matcher = Pattern.compile("\"id\":\"(dep-[0-9a-f]{32})\"").matcher(body(response));
+    while (matcher.find()) {
+      ids.add(matcher.group(1));
+    }
+    return ids;
+  }
+
+  private static String nextCursor(HttpResponse response) {
+    Matcher matcher = Pattern.compile("\"nextCursor\":\"([^\"]+)\"").matcher(body(response));
+    return matcher.find() ? matcher.group(1) : null;
   }
 
   private DeploymentApiHandler handler(RbacEvaluator rbac) {
@@ -295,11 +448,15 @@ class DeploymentApiHandlerTest {
   }
 
   private HttpRequest request(String method, String path, byte[] body) {
+    return request(method, path, "", body);
+  }
+
+  private HttpRequest request(String method, String path, String query, byte[] body) {
     return new HttpRequest(
         "req-1",
         method,
         path,
-        "",
+        query,
         Collections.<String, java.util.List<String>>emptyMap(),
         body,
         new Identity("actor-1", "Actor", "token", false, Collections.<String>emptyList()));

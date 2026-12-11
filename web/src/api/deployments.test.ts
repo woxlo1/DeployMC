@@ -133,7 +133,7 @@ describe('deployment REST boundary', () => {
     expect(list.items).toHaveLength(1);
     expect(list.items[0]).toMatchObject({ id: DEPLOYMENT_ID, state: 'CREATED' });
     const [url, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('/api/v1/deployments');
+    expect(url).toBe('/api/v1/deployments?limit=500');
     expect((init.headers as Headers).get('Authorization')).toBe(`Bearer ${TOKEN}`);
 
     fetchImpl.mockResolvedValueOnce(
@@ -142,6 +142,24 @@ describe('deployment REST boundary', () => {
     await expect(listDeployments(TOKEN)).rejects.toMatchObject({
       reason: 'invalid-response',
     });
+  });
+
+  it('follows nextCursor until the last page', async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ items: [record()], nextCursor: 'cursor-1' }))
+      .mockResolvedValueOnce(
+        jsonResponse({ items: [record({ id: `dep-${'2'.repeat(32)}` })], nextCursor: null }),
+      );
+    vi.stubGlobal('fetch', fetchImpl);
+
+    const list = await listDeployments(TOKEN);
+
+    expect(list.items).toHaveLength(2);
+    const [firstUrl] = fetchImpl.mock.calls[0] as [string, RequestInit];
+    const [secondUrl] = fetchImpl.mock.calls[1] as [string, RequestInit];
+    expect(firstUrl).toBe('/api/v1/deployments?limit=500');
+    expect(secondUrl).toBe('/api/v1/deployments?cursor=cursor-1&limit=500');
   });
 
   it('reads only the requested deployment id', async () => {
@@ -391,6 +409,16 @@ describe('deployment guards and event payload', () => {
 
   it('rejects a list with extra or missing record fields', () => {
     expect(parseDeploymentList({ items: [] })).toEqual({ items: [] });
+    expect(parseDeploymentList({ items: [], nextCursor: null })).toEqual({
+      items: [],
+      nextCursor: null,
+    });
+    expect(parseDeploymentList({ items: [], nextCursor: 'cursor-1' })).toEqual({
+      items: [],
+      nextCursor: 'cursor-1',
+    });
+    expect(parseDeploymentList({ items: [], nextCursor: 42 })).toBeNull();
+    expect(parseDeploymentList({ items: [], nextCursor: '' })).toBeNull();
     expect(parseDeploymentList({ items: [], extra: true })).toBeNull();
     expect(parseDeploymentList({ items: [{ ...record(), extra: true }] })).toBeNull();
   });

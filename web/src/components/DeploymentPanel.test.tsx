@@ -142,7 +142,7 @@ function stubRoutes(routes: readonly StubRoute[]) {
 function listRoute(items: readonly unknown[]): StubRoute {
   return {
     method: 'GET',
-    match: (url) => url === '/api/v1/deployments',
+    match: (url) => url === '/api/v1/deployments' || url.startsWith('/api/v1/deployments?'),
     respond: () => jsonResponse({ items }),
   };
 }
@@ -246,7 +246,7 @@ describe('DeploymentPanel', () => {
     stubRoutes([
       {
         method: 'GET',
-        match: (url) => url === '/api/v1/deployments',
+        match: (url) => url === '/api/v1/deployments' || url.startsWith('/api/v1/deployments?'),
         respond: () => problemResponse(501, 'NOT_IMPLEMENTED'),
       },
     ]);
