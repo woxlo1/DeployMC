@@ -5,8 +5,16 @@ import io.github.woxlo1.deploymc.core.deploy.DeploymentException;
 import io.github.woxlo1.deploymc.core.deploy.DeploymentRecord;
 import io.github.woxlo1.deploymc.core.deploy.DeploymentState;
 import io.github.woxlo1.deploymc.core.rbac.RbacEvaluator;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /** Authenticated minimal deployment REST boundary. No target writes; no unknown success. */
@@ -422,22 +430,135 @@ public class DeploymentApiHandler implements HttpHandler {
     if (!allowed(request, PERMISSION_READ)) {
       return problem(request, 403, "rbac.denied");
     }
-    List<String> json = new ArrayList<String>();
+    int limit;
+    int offset = 0;
     try {
-      for (DeploymentRecord record : coordinator.list()) {
-        json.add(record.toJson());
+      Map<String, String> query = query(request.query());
+      limit = intQuery(query, "limit", DEFAULT_LIST_LIMIT, 1, MAX_LIST_LIMIT);
+      String cursor = optionalQuery(query, "cursor", MAX_CURSOR_LENGTH);
+      if (cursor != null) {
+        offset = decodeCursor(cursor, limit);
       }
+    } catch (RequestProblem invalid) {
+      return problem(request, invalid.status(), invalid.code());
+    }
+    List<DeploymentRecord> records;
+    try {
+      records = new ArrayList<DeploymentRecord>(coordinator.list());
     } catch (DeploymentException failure) {
       return deploymentProblem(request, failure);
     }
+    Collections.sort(records, NEWEST_FIRST);
+    int start = (int) Math.min((long) records.size(), (long) offset);
+    int end = (int) Math.min((long) records.size(), (long) offset + (long) limit);
+    List<DeploymentRecord> page = records.subList(start, end);
+    String nextCursor = end < records.size() ? encodeCursor(limit, end) : null;
     StringBuilder body = new StringBuilder("{\"items\":[");
-    for (int index = 0; index < json.size(); index++) {
+    for (int index = 0; index < page.size(); index++) {
       if (index > 0) {
         body.append(',');
       }
-      body.append(json.get(index));
+      body.append(page.get(index).toJson());
     }
-    return HttpResponse.json(200, body.append("]}").toString());
+    body.append("],\"nextCursor\":");
+    body.append(nextCursor == null ? "null" : "\"" + escape(nextCursor) + "\"");
+    return HttpResponse.json(200, body.append('}').toString());
+  }
+
+  private static final int DEFAULT_LIST_LIMIT = 50;
+  private static final int MAX_LIST_LIMIT = 500;
+  private static final int MAX_CURSOR_LENGTH = 512;
+  private static final String CURSOR_SCOPE = "deployments";
+
+  /** Stable list order: newest created time first, then ascending opaque id. */
+  private static final Comparator<DeploymentRecord> NEWEST_FIRST =
+      new Comparator<DeploymentRecord>() {
+        @Override
+        public int compare(DeploymentRecord first, DeploymentRecord second) {
+          int byCreated = second.createdAt().compareTo(first.createdAt());
+          return byCreated != 0 ? byCreated : first.id().compareTo(second.id());
+        }
+      };
+
+  private static String optionalQuery(Map<String, String> query, String name, int maximum)
+      throws RequestProblem {
+    String value = query.get(name);
+    if (value != null && value.length() > maximum) {
+      throw RequestProblem.invalid();
+    }
+    return value;
+  }
+
+  private static int intQuery(
+      Map<String, String> query, String name, int fallback, int minimum, int maximum)
+      throws RequestProblem {
+    String value = query.get(name);
+    if (value == null) {
+      return fallback;
+    }
+    try {
+      int number = Integer.parseInt(value);
+      if (number < minimum) {
+        throw RequestProblem.invalid();
+      }
+      return Math.min(number, maximum);
+    } catch (NumberFormatException invalid) {
+      throw RequestProblem.invalid();
+    }
+  }
+
+  private static String encodeCursor(int limit, int offset) {
+    String payload = CURSOR_SCOPE + '\u0000' + limit + '\u0000' + offset;
+    byte[] payloadBytes = payload.getBytes(StandardCharsets.UTF_8);
+    byte[] encoded = new byte[8 + payloadBytes.length];
+    System.arraycopy(digest(payloadBytes), 0, encoded, 0, 8);
+    System.arraycopy(payloadBytes, 0, encoded, 8, payloadBytes.length);
+    return Base64.getUrlEncoder().withoutPadding().encodeToString(encoded);
+  }
+
+  private static int decodeCursor(String cursor, int limit) throws RequestProblem {
+    if (cursor.isEmpty() || cursor.length() > MAX_CURSOR_LENGTH) {
+      throw RequestProblem.invalidCursor();
+    }
+    byte[] encoded;
+    try {
+      encoded = Base64.getUrlDecoder().decode(cursor);
+    } catch (IllegalArgumentException invalid) {
+      throw RequestProblem.invalidCursor();
+    }
+    if (encoded.length < 9) {
+      throw RequestProblem.invalidCursor();
+    }
+    byte[] payload = Arrays.copyOfRange(encoded, 8, encoded.length);
+    byte[] digest = digest(payload);
+    for (int index = 0; index < 8; index++) {
+      if (digest[index] != encoded[index]) {
+        throw RequestProblem.invalidCursor();
+      }
+    }
+    String[] parts = new String(payload, StandardCharsets.UTF_8).split("\\u0000", -1);
+    if (parts.length != 3
+        || !parts[0].equals(CURSOR_SCOPE)
+        || !parts[1].equals(String.valueOf(limit))) {
+      throw RequestProblem.invalidCursor();
+    }
+    try {
+      int offset = Integer.parseInt(parts[2]);
+      if (offset < 0) {
+        throw RequestProblem.invalidCursor();
+      }
+      return offset;
+    } catch (NumberFormatException invalid) {
+      throw RequestProblem.invalidCursor();
+    }
+  }
+
+  private static byte[] digest(byte[] input) {
+    try {
+      return Arrays.copyOf(MessageDigest.getInstance("SHA-256").digest(input), 8);
+    } catch (NoSuchAlgorithmException impossible) {
+      throw new IllegalStateException(impossible);
+    }
   }
 
   private HttpResponse read(HttpRequest request, String id) {

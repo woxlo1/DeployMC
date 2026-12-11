@@ -18,10 +18,16 @@ for at least one minor release, and is listed here before removal.
   `console.command.result`, `deployment.state`, `file.changed`, `presence.changed`,
   `server.notice`, and `events.gap` events.
 - `console.command` client message for bounded command execution with one-time confirmation.
+- `GET /api/v1/deployments` accepts optional `cursor` and `limit` query parameters and returns
+  `nextCursor` in `DeploymentList`. Records are ordered newest first by creation time, then by
+  opaque id, and a malformed cursor is `request.invalid-cursor`.
 
 ### Changed
 
-- None.
+- Deployment operations document the shared `429 TooManyRequests` response and the
+  `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` headers the transport emits.
+- Removed the unused `Idempotency-Key` header parameter component. `POST /api/v1/deployments`
+  carries `idempotencyKey` and `idempotencyFingerprint` in the request body.
 
 ### Deprecated
 

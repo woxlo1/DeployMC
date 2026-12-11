@@ -198,8 +198,9 @@ Errors follow RFC 9457 Problem Details with DeployMC extensions:
 - Existing files require `If-Match` with the current ETag/revision. A missing precondition
   is an error, not a blind overwrite.
 - A stale revision returns `412` with the current revision and, when useful, a diff.
-- Deployment creation accepts an `Idempotency-Key`. Repeating the same key returns the
-  existing deployment; a different payload with the same key is a conflict.
+- Deployment creation is idempotent through the `idempotencyKey` and
+  `idempotencyFingerprint` request-body fields. Repeating the same key returns the existing
+  deployment; a different payload with the same key is a conflict.
 - Snapshots and restores follow the same precondition rules where they target a path.
 - Long-running operations return a resource with a state; clients poll or subscribe
   rather than holding a request open indefinitely.

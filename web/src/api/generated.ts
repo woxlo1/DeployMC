@@ -4,7 +4,7 @@
  * Regenerate with: npm run generate:web-client --prefix tools/spec
  */
 export const API_SPEC_VERSION = "0.1.0" as const;
-export const API_SPEC_SHA256 = "2ab2cfedd3fd8360fdb98ad802db9bde1038e47149eb66d0bf0a2830c667b226" as const;
+export const API_SPEC_SHA256 = "b1058187a7b8eed5ade80ec9443b3c5b039e580b452c14e1a76fff73df321703" as const;
 export const API_OPERATION_IDS: readonly ApiOperationId[] = ["acknowledgeSafeState", "cancelDeployment", "createDeployment", "createFileEntry", "deleteFileEntry", "diffSnapshots", "exportAudit", "getCurrentIdentity", "getDoctorReport", "getHealth", "getMetrics", "getReadiness", "getServer", "getSnapshot", "getSnapshotContent", "listDeployments", "listFiles", "listSnapshots", "moveFileEntry", "pruneSnapshots", "queryAudit", "readDeployment", "readFileContent", "restoreSnapshot", "rollbackDeployment", "uploadFileContent", "validateDeploymentArtifact", "validateFileContent", "verifyAudit", "writeFileContent"];
 export type ApiOperationId = "acknowledgeSafeState" | "cancelDeployment" | "createDeployment" | "createFileEntry" | "deleteFileEntry" | "diffSnapshots" | "exportAudit" | "getCurrentIdentity" | "getDoctorReport" | "getHealth" | "getMetrics" | "getReadiness" | "getServer" | "getSnapshot" | "getSnapshotContent" | "listDeployments" | "listFiles" | "listSnapshots" | "moveFileEntry" | "pruneSnapshots" | "queryAudit" | "readDeployment" | "readFileContent" | "restoreSnapshot" | "rollbackDeployment" | "uploadFileContent" | "validateDeploymentArtifact" | "validateFileContent" | "verifyAudit" | "writeFileContent";
 
@@ -37,7 +37,7 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     hasRequestBody: true,
     successStatuses: [200],
     successSchema: "DeploymentSafeStateAck",
-    errorStatuses: [400, 401, 403, 409, 501],
+    errorStatuses: [400, 401, 403, 409, 429, 501],
     authenticated: true,
   },
   cancelDeployment: {
@@ -49,7 +49,7 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     hasRequestBody: false,
     successStatuses: [200],
     successSchema: "DeploymentRecord",
-    errorStatuses: [401, 403, 409],
+    errorStatuses: [401, 403, 409, 429],
     authenticated: true,
   },
   createDeployment: {
@@ -61,7 +61,7 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     hasRequestBody: true,
     successStatuses: [200, 201],
     successSchema: "DeploymentRecord",
-    errorStatuses: [400, 401, 403, 409],
+    errorStatuses: [400, 401, 403, 409, 429],
     authenticated: true,
   },
   createFileEntry: {
@@ -213,11 +213,11 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     method: "GET",
     path: "/api/v1/deployments",
     tag: "Deployments",
-    parameters: [],
+    parameters: [{ name: "cursor", in: "query", required: false }, { name: "limit", in: "query", required: false }],
     hasRequestBody: false,
     successStatuses: [200],
     successSchema: "DeploymentList",
-    errorStatuses: [401, 403],
+    errorStatuses: [400, 401, 403, 429],
     authenticated: true,
   },
   listFiles: {
@@ -289,7 +289,7 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     hasRequestBody: false,
     successStatuses: [200],
     successSchema: "DeploymentRecord",
-    errorStatuses: [401, 403, 404],
+    errorStatuses: [401, 403, 404, 429],
     authenticated: true,
   },
   readFileContent: {
@@ -325,7 +325,7 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     hasRequestBody: false,
     successStatuses: [200],
     successSchema: "DeploymentRollbackAck",
-    errorStatuses: [401, 403, 409, 501],
+    errorStatuses: [401, 403, 409, 429, 501],
     authenticated: true,
   },
   uploadFileContent: {
@@ -349,7 +349,7 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     hasRequestBody: true,
     successStatuses: [200],
     successSchema: "DeploymentArtifactValidation",
-    errorStatuses: [400, 401, 403, 413, 415],
+    errorStatuses: [400, 401, 403, 413, 415, 429],
     authenticated: true,
   },
   validateFileContent: {
@@ -522,6 +522,7 @@ export interface DeploymentRecord {
 }
 export interface DeploymentList {
   readonly items: readonly DeploymentRecord[];
+  readonly nextCursor?: string | null;
 }
 export interface DeploymentRollbackAck {
   readonly status: "RESTORING" | "RESTORED" | "RESTARTING" | "RESTART_PENDING" | "VERIFYING" | "ROLLED_BACK" | "ROLLBACK_FAILED" | "SAFE_STATE" | "UNKNOWN";
