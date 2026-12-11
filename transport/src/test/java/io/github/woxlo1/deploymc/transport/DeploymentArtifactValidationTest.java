@@ -122,7 +122,7 @@ class DeploymentArtifactValidationTest {
                     "{\"version\":1}".getBytes(StandardCharsets.UTF_8)));
 
     assertEquals(422, response.status());
-    assertTrue(body(response).contains("\"code\":\"BUNDLE_INVALID\""));
+    assertTrue(body(response).contains("\"code\":\"deployments.bundle-invalid\""));
   }
 
   @Test

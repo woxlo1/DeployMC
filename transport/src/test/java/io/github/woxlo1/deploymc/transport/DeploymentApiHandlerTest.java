@@ -50,7 +50,7 @@ class DeploymentApiHandlerTest {
         handler.handle(
             request("POST", DeploymentApiHandler.PREFIX + "/whatever/rollback", new byte[0]));
     assertEquals(403, response.status());
-    assertTrue(body(response).contains("\"code\":\"RBAC_DENIED\""));
+    assertTrue(body(response).contains("\"code\":\"rbac.denied\""));
   }
 
   @Test
@@ -64,7 +64,7 @@ class DeploymentApiHandlerTest {
                 DeploymentApiHandler.PREFIX + "/whatever/safe-state/acknowledge",
                 new byte[0]));
     assertEquals(501, response.status());
-    assertTrue(body(response).contains("\"code\":\"NOT_IMPLEMENTED\""));
+    assertTrue(body(response).contains("\"code\":\"internal.not-implemented\""));
   }
 
   @Test
@@ -76,7 +76,60 @@ class DeploymentApiHandlerTest {
         handler.handle(
             request("POST", DeploymentApiHandler.PREFIX + "/" + id + "/rollback", new byte[0]));
     assertEquals(409, response.status());
-    assertTrue(body(response).contains("\"code\":\"INVALID_TRANSITION\""));
+    assertTrue(body(response).contains("\"code\":\"deployments.invalid-state\""));
+  }
+
+  @Test
+  void cancelOfUnknownDeploymentReturns404NotFound() throws Exception {
+    DeploymentApiHandler handler = handler(RbacTestSupport.permitAll());
+
+    HttpResponse response =
+        handler.handle(
+            request(
+                "POST",
+                DeploymentApiHandler.PREFIX + "/dep-00000000000000000000000000000000/cancel",
+                new byte[0]));
+
+    assertEquals(404, response.status());
+    assertTrue(body(response).contains("\"code\":\"deployments.not-found\""), body(response));
+  }
+
+  @Test
+  void createMapsIdempotencyConflictTo409() throws Exception {
+    DeploymentApiHandler handler = handler(RbacTestSupport.permitAll());
+    begin(handler);
+    String differentFingerprint =
+        "1111111111111111111111111111111111111111111111111111111111111111";
+    String json =
+        "{\"idempotencyKey\":\"key-1\",\"idempotencyFingerprint\":\""
+            + differentFingerprint
+            + "\",\"manifest\":[{\"path\":\"plugins/example.jar\",\"kind\":\"jar\","
+            + "\"artifactId\":\"example\",\"expectedSha256\":\""
+            + SHA
+            + "\",\"idempotent\":true}]}";
+
+    HttpResponse response =
+        handler.handle(
+            request("POST", DeploymentApiHandler.PREFIX, json.getBytes(StandardCharsets.UTF_8)));
+
+    assertEquals(409, response.status());
+    assertTrue(
+        body(response).contains("\"code\":\"deployments.idempotency-conflict\""), body(response));
+  }
+
+  @Test
+  void createWithMalformedBodyReturns400RequestInvalid() throws Exception {
+    DeploymentApiHandler handler = handler(RbacTestSupport.permitAll());
+
+    HttpResponse response =
+        handler.handle(
+            request(
+                "POST",
+                DeploymentApiHandler.PREFIX,
+                "{\"idempotencyKey\":\"only-a-key\"}".getBytes(StandardCharsets.UTF_8)));
+
+    assertEquals(400, response.status());
+    assertTrue(body(response).contains("\"code\":\"request.invalid\""), body(response));
   }
 
   private DeploymentApiHandler handler(RbacEvaluator rbac) {

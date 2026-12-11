@@ -117,7 +117,7 @@ public class DeploymentApiHandler implements HttpHandler {
   public HttpResponse handle(HttpRequest request) throws Exception {
     String method = request.method().toUpperCase(java.util.Locale.ROOT);
     if (request.context().identity() == null) {
-      return problem(request, 401, "UNAUTHENTICATED");
+      return problem(request, 401, "auth.required");
     }
     if (request.path().equals(PREFIX) || request.path().equals(PREFIX + "/")) {
       if ("GET".equals(method)) {
@@ -126,24 +126,24 @@ public class DeploymentApiHandler implements HttpHandler {
       if ("POST".equals(method)) {
         return create(request);
       }
-      return problem(request, 405, "METHOD_NOT_ALLOWED");
+      return problem(request, 405, "request.method-not-allowed");
     }
     if (request.path().equals(PREFIX + "/validate")) {
       if ("POST".equals(method)) {
         return validateArtifact(request);
       }
-      return problem(request, 405, "METHOD_NOT_ALLOWED");
+      return problem(request, 405, "request.method-not-allowed");
     }
     String id = deploymentId(request.path());
     if (id == null || id.isEmpty()) {
-      return problem(request, 400, "INVALID_REQUEST");
+      return problem(request, 400, "request.invalid");
     }
     String suffix = request.path().substring((PREFIX + "/" + id).length());
     if (suffix.isEmpty() || suffix.equals("/")) {
       if ("GET".equals(method)) {
         return read(request, id);
       }
-      return problem(request, 405, "METHOD_NOT_ALLOWED");
+      return problem(request, 405, "request.method-not-allowed");
     }
     if (suffix.equals("/cancel") && "POST".equals(method)) {
       return cancel(request, id);
@@ -154,12 +154,12 @@ public class DeploymentApiHandler implements HttpHandler {
     if (suffix.equals("/safe-state/acknowledge") && "POST".equals(method)) {
       return acknowledgeSafeState(request, id);
     }
-    return problem(request, 501, "NOT_IMPLEMENTED");
+    return problem(request, 501, "internal.not-implemented");
   }
 
   private HttpResponse create(HttpRequest request) {
     if (!allowed(request, PERMISSION_CREATE)) {
-      return problem(request, 403, "RBAC_DENIED");
+      return problem(request, 403, "rbac.denied");
     }
     try {
       io.github.woxlo1.deploymc.core.config.YamlValue body =
@@ -175,11 +175,11 @@ public class DeploymentApiHandler implements HttpHandler {
               ? io.github.woxlo1.deploymc.core.deploy.DeploymentSource.UI
               : io.github.woxlo1.deploymc.core.deploy.DeploymentSource.parse(sourceRaw);
       if (source == null) {
-        return problem(request, 400, "INVALID_REQUEST");
+        return problem(request, 400, "request.invalid");
       }
       io.github.woxlo1.deploymc.core.config.YamlValue manifest = body.get("manifest");
       if (manifest == null || !manifest.isArray()) {
-        return problem(request, 400, "INVALID_REQUEST");
+        return problem(request, 400, "request.invalid");
       }
       java.util.List<io.github.woxlo1.deploymc.core.deploy.DeploymentOperation> operations =
           new java.util.ArrayList<io.github.woxlo1.deploymc.core.deploy.DeploymentOperation>();
@@ -201,11 +201,11 @@ public class DeploymentApiHandler implements HttpHandler {
     } catch (RequestProblem invalid) {
       return problem(request, invalid.status(), invalid.code());
     } catch (io.github.woxlo1.deploymc.core.sandbox.SandboxRejectionException invalid) {
-      return problem(request, 400, invalid.code().name());
+      return sandboxProblem(request, invalid);
     } catch (io.github.woxlo1.deploymc.core.deploy.DeploymentException failure) {
-      return problem(request, 409, failure.code());
+      return deploymentProblem(request, failure);
     } catch (RuntimeException invalid) {
-      return problem(request, 400, "INVALID_REQUEST");
+      return problem(request, 400, "request.invalid");
     }
   }
 
@@ -214,7 +214,7 @@ public class DeploymentApiHandler implements HttpHandler {
 
   private HttpResponse validateArtifact(HttpRequest request) {
     if (!allowed(request, PERMISSION_CREATE)) {
-      return problem(request, 403, "RBAC_DENIED");
+      return problem(request, 403, "rbac.denied");
     }
     String contentType = request.header("content-type");
     if (contentType == null
@@ -253,7 +253,7 @@ public class DeploymentApiHandler implements HttpHandler {
             io.github.woxlo1.deploymc.core.bundle.BundleManifest.parse(body);
         return HttpResponse.json(200, bundleValidationJson(filename, body, manifest));
       } catch (DeploymentException invalid) {
-        return problem(request, 422, "BUNDLE_INVALID");
+        return problem(request, 422, "deployments.bundle-invalid");
       }
     }
     return problem(request, 400, "request.invalid");
@@ -420,7 +420,7 @@ public class DeploymentApiHandler implements HttpHandler {
 
   private HttpResponse list(HttpRequest request) {
     if (!allowed(request, PERMISSION_READ)) {
-      return problem(request, 403, "RBAC_DENIED");
+      return problem(request, 403, "rbac.denied");
     }
     List<String> json = new ArrayList<String>();
     try {
@@ -428,7 +428,7 @@ public class DeploymentApiHandler implements HttpHandler {
         json.add(record.toJson());
       }
     } catch (DeploymentException failure) {
-      return problem(request, 500, "UNKNOWN");
+      return deploymentProblem(request, failure);
     }
     StringBuilder body = new StringBuilder("{\"items\":[");
     for (int index = 0; index < json.size(); index++) {
@@ -442,29 +442,30 @@ public class DeploymentApiHandler implements HttpHandler {
 
   private HttpResponse read(HttpRequest request, String id) {
     if (!allowed(request, PERMISSION_READ)) {
-      return problem(request, 403, "RBAC_DENIED");
+      return problem(request, 403, "rbac.denied");
     }
     try {
       DeploymentRecord record = coordinator.read(id);
       if (record == null || record.state() == null) {
-        return problem(request, 404, "UNKNOWN");
+        return problem(request, 404, "deployments.not-found");
       }
       return HttpResponse.json(200, record.toJson());
     } catch (DeploymentException failure) {
-      return problem(request, 404, "UNKNOWN");
+      return deploymentProblem(request, failure);
     }
   }
 
   private HttpResponse cancel(HttpRequest request, String id) {
     if (!allowed(request, PERMISSION_CANCEL)) {
-      return problem(request, 403, "RBAC_DENIED");
+      return problem(request, 403, "rbac.denied");
     }
     try {
       DeploymentRecord current = coordinator.read(id);
-      if (current == null
-          || current.state() == DeploymentState.SAFE_STATE
-          || current.targetWritesOccurred()) {
-        return problem(request, 409, "NOT_CANCELLABLE");
+      if (current == null || current.state() == null) {
+        return problem(request, 404, "deployments.not-found");
+      }
+      if (current.state() == DeploymentState.SAFE_STATE || current.targetWritesOccurred()) {
+        return problem(request, 409, "deployments.invalid-state");
       }
       DeploymentRecord next =
           coordinator.transition(
@@ -472,37 +473,37 @@ public class DeploymentApiHandler implements HttpHandler {
       publishTransition(current.state(), next);
       return HttpResponse.json(200, next.toJson());
     } catch (DeploymentException failure) {
-      return problem(request, 409, "NOT_CANCELLABLE");
+      return deploymentProblem(request, failure);
     }
   }
 
   private HttpResponse rollback(HttpRequest request, String id) {
     if (!allowed(request, PERMISSION_ROLLBACK)) {
-      return problem(request, 403, "RBAC_DENIED");
+      return problem(request, 403, "rbac.denied");
     }
     try {
       DeploymentRecord current = readCurrent(id);
       if (current == null || current.state() == null) {
-        return problem(request, 409, "INVALID_TRANSITION");
+        return problem(request, 404, "deployments.not-found");
       }
       DeploymentState state = current.state();
       // SAFE_STATE is terminal; it requires human safe-state acknowledgment, not rollback.
       if (state == DeploymentState.SAFE_STATE) {
-        return problem(request, 409, "INVALID_TRANSITION");
+        return problem(request, 409, "deployments.invalid-state");
       }
       if (state != DeploymentState.FAILED && state != DeploymentState.ROLLING_BACK) {
-        return problem(request, 409, "INVALID_TRANSITION");
+        return problem(request, 409, "deployments.invalid-state");
       }
       if (!current.targetWritesOccurred()) {
-        return problem(request, 409, "INVALID_TRANSITION");
+        return problem(request, 409, "deployments.invalid-state");
       }
       if (rollbackService == null || rollbackRestart == null || verificationEngine == null) {
-        return problem(request, 501, "NOT_IMPLEMENTED");
+        return problem(request, 501, "internal.not-implemented");
       }
       io.github.woxlo1.deploymc.core.rollback.RollbackPlan plan = rollbackPlan(current);
       if (plan == null) {
         // No snapshot source is wired to construct a valid RollbackPlan; never claim success.
-        return problem(request, 501, "NOT_IMPLEMENTED");
+        return problem(request, 501, "internal.not-implemented");
       }
       io.github.woxlo1.deploymc.core.rollback.RollbackResult result =
           rollbackService.rollback(plan, rollbackRestart, verificationEngine, 30L);
@@ -513,9 +514,9 @@ public class DeploymentApiHandler implements HttpHandler {
       }
       return HttpResponse.json(200, "{\"status\":\"" + escape(result.status().name()) + "\"}");
     } catch (DeploymentException failure) {
-      return problem(request, 404, "UNKNOWN");
+      return deploymentProblem(request, failure);
     } catch (Exception failure) {
-      return problem(request, 500, "ROLLBACK_FAILED");
+      return problem(request, 500, "deployments.rollback-failed");
     }
   }
 
@@ -560,10 +561,10 @@ public class DeploymentApiHandler implements HttpHandler {
 
   private HttpResponse acknowledgeSafeState(HttpRequest request, String id) {
     if (!allowed(request, PERMISSION_ROLLBACK)) {
-      return problem(request, 403, "RBAC_DENIED");
+      return problem(request, 403, "rbac.denied");
     }
     if (safeStateService == null) {
-      return problem(request, 501, "NOT_IMPLEMENTED");
+      return problem(request, 501, "internal.not-implemented");
     }
     try {
       io.github.woxlo1.deploymc.core.config.YamlValue body =
@@ -592,9 +593,9 @@ public class DeploymentApiHandler implements HttpHandler {
     } catch (RequestProblem invalid) {
       return problem(request, invalid.status(), invalid.code());
     } catch (io.github.woxlo1.deploymc.core.rollback.SafeStateException failure) {
-      return problem(request, 409, "SAFE_STATE");
+      return problem(request, 409, "deployments.recovery-blocked");
     } catch (DeploymentException failure) {
-      return problem(request, 404, "UNKNOWN");
+      return deploymentProblem(request, failure);
     }
   }
 
@@ -637,6 +638,65 @@ public class DeploymentApiHandler implements HttpHandler {
     String rest = path.substring((PREFIX + "/").length());
     int slash = rest.indexOf('/');
     return slash < 0 ? rest : rest.substring(0, slash);
+  }
+
+  /**
+   * Maps a deployment failure code to its catalogued HTTP status. An unrecognized code is never
+   * turned into a success or a default 409: it fails closed as {@code server.internal} (500).
+   */
+  private static HttpResponse deploymentProblem(HttpRequest request, DeploymentException failure) {
+    String code = failure == null ? null : failure.code();
+    int status = deploymentStatus(code);
+    if (status < 0) {
+      return problem(request, 500, "server.internal");
+    }
+    return problem(request, status, code);
+  }
+
+  private static int deploymentStatus(String code) {
+    if (code == null) {
+      return -1;
+    }
+    switch (code) {
+      case "deployments.not-found":
+        return 404;
+      case "deployments.busy":
+      case "deployments.invalid-state":
+      case "deployments.idempotency-conflict":
+      case "deployments.approval-required":
+      case "deployments.verification-failed":
+      case "deployments.restart-unsupported":
+      case "deployments.hash-mismatch":
+      case "deployments.application-unsupported":
+      case "deployments.data-folder-protected":
+      case "deployments.bundle-conflict":
+      case "deployments.bundle-not-atomic":
+      case "deployments.recovery-blocked":
+        return 409;
+      case "deployments.validation-failed":
+      case "deployments.artifact-invalid":
+      case "deployments.bundle-invalid":
+      case "deployments.staging-invalid":
+        return 422;
+      case "request.invalid":
+        return 400;
+      case "deployments.record-corrupt":
+      case "deployments.rollback-failed":
+      case "deployments.rollback-incomplete":
+        return 500;
+      default:
+        return -1;
+    }
+  }
+
+  private static HttpResponse sandboxProblem(
+      HttpRequest request,
+      io.github.woxlo1.deploymc.core.sandbox.SandboxRejectionException rejection) {
+    if (rejection.code()
+        == io.github.woxlo1.deploymc.core.sandbox.SandboxErrorCode.SANDBOX_PROTECTED) {
+      return problem(request, 403, "files.protected");
+    }
+    return problem(request, 400, "files.path-rejected");
   }
 
   private static HttpResponse problem(HttpRequest request, int status, String code) {
