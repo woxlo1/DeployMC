@@ -191,7 +191,7 @@ class TokenAuthenticatorTest {
     assertEquals(
         AuthenticationFailure.INTERNAL_ERROR,
         authenticator.authenticate(TestRequests.bearer(token)).failure());
-    assertEquals("internal.error", AuthenticationFailure.INTERNAL_ERROR.code());
+    assertEquals("server.internal", AuthenticationFailure.INTERNAL_ERROR.code());
   }
 
   @Test

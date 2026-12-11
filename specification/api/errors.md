@@ -345,7 +345,7 @@ has not run the validator.
 
 | Code | HTTP | Retryable | Meaning |
 |---|---|---|---|
-| `internal.error` | 500 | yes | Unexpected failure. The request id correlates to the server log. |
+| `internal.error` | 500 | yes | **Reserved.** Not returned by product code; `server.internal` is the canonical internal-error code. |
 | `internal.not-implemented` | 501 | no | The operation is defined but not implemented in this build. |
 
 ## Stability rules

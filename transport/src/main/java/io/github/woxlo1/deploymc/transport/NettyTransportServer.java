@@ -92,7 +92,7 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
   private static final int WEBSOCKET_PERMISSION_REVOKED = 4403;
   private static final String PERMISSION_REVOKED_REASON = "rbac.permission-revoked";
   private static final String FORBIDDEN = "forbidden";
-  private static final String INTERNAL_ERROR = "internal_error";
+  private static final String INTERNAL_ERROR = "server.internal";
   private static final String TRANSPORT_ERROR = "transport_error";
   private static final String HEALTHZ = "/healthz";
   private static final String READYZ = "/readyz";
@@ -855,8 +855,8 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
       return HttpResponse.problem(
           HttpResponseStatus.INTERNAL_SERVER_ERROR.code(),
           failure.code(),
-          messages.format(MessageKeys.INTERNAL_ERROR_TITLE),
-          messages.format(MessageKeys.INTERNAL_ERROR_DETAIL),
+          messages.format(MessageKeys.SERVER_INTERNAL_TITLE),
+          messages.format(MessageKeys.SERVER_INTERNAL_DETAIL),
           requestId,
           true,
           Collections.<HttpResponse.ProblemIssue>emptyList());

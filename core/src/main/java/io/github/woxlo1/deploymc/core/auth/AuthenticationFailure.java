@@ -10,7 +10,7 @@ public enum AuthenticationFailure {
   JWKS_UNAVAILABLE("auth.jwks-unavailable"),
   ONE_TIME_CONSUMED("auth.one-time-consumed"),
   ONE_TIME_EXPIRED("auth.one-time-expired"),
-  INTERNAL_ERROR("internal.error");
+  INTERNAL_ERROR("server.internal");
 
   private final String code;
 

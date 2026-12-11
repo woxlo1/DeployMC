@@ -54,7 +54,14 @@ public final class MetricsHandler implements HttpHandler {
   public HttpResponse handle(HttpRequest request) {
     Objects.requireNonNull(request, "request");
     if (!PATH.equals(request.path())) {
-      return TransportProblems.metricsNotFound(request.id(), messages);
+      return TransportProblems.problem(
+          400,
+          TransportProblems.REQUEST_INVALID_CODE,
+          MessageKeys.REQUEST_INVALID_TITLE,
+          MessageKeys.REQUEST_INVALID_DETAIL,
+          request.id(),
+          messages,
+          false);
     }
     if (!"GET".equals(request.method())) {
       return TransportProblems.problem(

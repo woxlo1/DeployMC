@@ -11,11 +11,9 @@ final class TransportProblems {
   static final String RATE_LIMITED_CODE = "auth.rate-limited";
   static final String LOCKED_OUT_CODE = "auth.locked-out";
   static final String SERVER_BUSY_CODE = "server.busy";
-  static final String METRICS_FORBIDDEN_CODE = "metrics.forbidden";
   static final String AUTHORIZATION_DENIED_CODE = AuthorizationDeniedException.DEFAULT_CODE;
   static final String TOKEN_SCOPE_EXCEEDED_CODE = "rbac.token-scope-exceeded";
   static final String PATH_DENIED_CODE = "rbac.path-denied";
-  static final String METRICS_NOT_FOUND_CODE = "metrics.not-found";
   static final String AUDIT_UNAVAILABLE_CODE = AuditException.Code.UNAVAILABLE.problemCode();
   static final String AUDIT_WRITE_FAILED_CODE = AuditException.Code.WRITE_FAILED.problemCode();
   static final String AUDIT_EXPORT_LIMIT_CODE = AuditException.Code.EXPORT_LIMIT.problemCode();
@@ -99,17 +97,6 @@ final class TransportProblems {
     return response.withHeader(RETRY_AFTER, "1");
   }
 
-  static HttpResponse metricsForbidden(String requestId, TransportMessages messages) {
-    return problem(
-        403,
-        METRICS_FORBIDDEN_CODE,
-        MessageKeys.METRICS_FORBIDDEN_TITLE,
-        MessageKeys.METRICS_FORBIDDEN_DETAIL,
-        requestId,
-        messages,
-        false);
-  }
-
   /** Uniform 403 for authorization denials. No permission, path, or identity detail is included. */
   static HttpResponse authorizationDenied(String requestId, TransportMessages messages) {
     return authorizationDenied(requestId, AUTHORIZATION_DENIED_CODE, messages);
@@ -133,17 +120,6 @@ final class TransportProblems {
       detailKey = MessageKeys.AUTH_DENIED_DETAIL;
     }
     return problem(403, code, titleKey, detailKey, requestId, messages, false);
-  }
-
-  static HttpResponse metricsNotFound(String requestId, TransportMessages messages) {
-    return problem(
-        404,
-        METRICS_NOT_FOUND_CODE,
-        MessageKeys.METRICS_NOT_FOUND_TITLE,
-        MessageKeys.METRICS_NOT_FOUND_DETAIL,
-        requestId,
-        messages,
-        false);
   }
 
   /** Maps a fail-closed core audit exception to its catalogued Problem Details. */

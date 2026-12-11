@@ -97,7 +97,7 @@ exception message.
 `revoke` writes `revokedAt` durably. Revocation is checked before expiry; when both
 apply, the closed `auth.revoked` code wins. `lastUsedAt` is persisted at most once per
 minute per token to bound writes; a failure to persist it fails the request closed with
-the retryable `internal.error` code. Metadata writes use a temporary file, a re-read of
+the retryable `server.internal` code. Metadata writes use a temporary file, a re-read of
 the target record, and an atomic replace. A collision or any I/O failure fails closed
 rather than overwriting a concurrent change.
 
