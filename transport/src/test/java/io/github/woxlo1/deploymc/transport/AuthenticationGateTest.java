@@ -242,7 +242,7 @@ class AuthenticationGateTest {
       String response = rawRequest(server.port(), "GET", "/api/v1/server", null);
 
       assertTrue(response.startsWith("HTTP/1.1 500 Internal Server Error"), response);
-      assertTrue(response.contains("\"code\":\"internal.error\""), response);
+      assertTrue(response.contains("\"code\":\"server.internal\""), response);
       assertTrue(response.contains("\"retryable\":true"), response);
       assertFalse(response.toLowerCase(Locale.ROOT).contains("www-authenticate"), response);
     } finally {

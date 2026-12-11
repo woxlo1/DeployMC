@@ -31,14 +31,14 @@ class MetricsHandlerTest {
   }
 
   @Test
-  void returns404ForAnyOtherPath() {
+  void returns400ForAnyOtherPath() {
     HttpResponse response =
         new MetricsHandler(new MetricsRegistry(), "server.read", RbacTestSupport.permitAll())
             .handle(request("GET", "/api/v1/server", identity(true)));
 
-    assertEquals(404, response.status());
+    assertEquals(400, response.status());
     assertEquals("req-117", firstHeader(response, "x-request-id"));
-    assertTrue(body(response).contains("metrics.not-found"));
+    assertTrue(body(response).contains("request.invalid"));
   }
 
   @Test
@@ -93,8 +93,8 @@ class MetricsHandlerTest {
 
     HttpResponse response = handler.handle(request("GET", "/api/v1/server", identity(true)));
 
-    assertEquals(404, response.status());
-    assertTrue(body(response).contains("メトリクス"));
+    assertEquals(400, response.status());
+    assertTrue(body(response).contains("リクエスト"));
   }
 
   private static Identity identity(boolean adminEquivalent) {

@@ -20,10 +20,6 @@ public final class MessageKeys {
   public static final String AUTH_LOCKED_OUT_DETAIL = "problem.auth.locked-out.detail";
   public static final String SERVER_BUSY_TITLE = "problem.server.busy.title";
   public static final String SERVER_BUSY_DETAIL = "problem.server.busy.detail";
-  public static final String METRICS_FORBIDDEN_TITLE = "problem.metrics.forbidden.title";
-  public static final String METRICS_FORBIDDEN_DETAIL = "problem.metrics.forbidden.detail";
-  public static final String METRICS_NOT_FOUND_TITLE = "problem.metrics.not-found.title";
-  public static final String METRICS_NOT_FOUND_DETAIL = "problem.metrics.not-found.detail";
   public static final String AUTH_REQUIRED_TITLE = "problem.auth.required.title";
   public static final String AUTH_REQUIRED_DETAIL = "problem.auth.required.detail";
   public static final String AUTH_INVALID_TITLE = "problem.auth.invalid.title";
@@ -41,8 +37,6 @@ public final class MessageKeys {
       "problem.auth.one-time-consumed.detail";
   public static final String AUTH_ONE_TIME_EXPIRED_TITLE = "problem.auth.one-time-expired.title";
   public static final String AUTH_ONE_TIME_EXPIRED_DETAIL = "problem.auth.one-time-expired.detail";
-  public static final String INTERNAL_ERROR_TITLE = "problem.internal.error.title";
-  public static final String INTERNAL_ERROR_DETAIL = "problem.internal.error.detail";
   public static final String AUTH_DENIED_TITLE = "problem.rbac.denied.title";
   public static final String AUTH_DENIED_DETAIL = "problem.rbac.denied.detail";
   public static final String RBAC_TOKEN_SCOPE_EXCEEDED_TITLE =
