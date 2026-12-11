@@ -895,9 +895,10 @@ public final class FileApiHandler implements HttpHandler {
     switch (reason) {
       case PATH_REJECTED:
       case NOT_DIRECTORY:
-      case INVALID_RANGE:
       case INVALID_OPERATION:
         return 400;
+      case INVALID_RANGE:
+        return 416;
       case PROTECTED:
         return 403;
       case NOT_FOUND:
