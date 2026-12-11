@@ -13,7 +13,7 @@ npm run lint
 npm test
 ```
 
-`npm run lint` runs six independent checks:
+`npm run lint` runs eight independent checks:
 
 | Check | Tool | Target |
 |---|---|---|
@@ -23,6 +23,8 @@ npm test
 | `lint:state-machine` | local script using `yaml` | the normative YAML block in `specification/deployment/state-machine.md` |
 | `lint:staging` | local script using `yaml` | the normative YAML block in `specification/deployment/staging.md` |
 | `lint:bundle` | local script using `yaml` | the normative YAML block in `specification/deployment/bundle.md` |
+| `lint:breaking` | local script using `yaml` | `specification/api/openapi.yaml` against `specification/api/baseline/openapi.yaml` |
+| `lint:error-catalog` | local script | `specification/api/errors.md` against `specification/api/openapi.yaml` |
 
 `npm test` runs `node:test` cases for the local checkers and both Web generators, including
 negative cases such as an invalid or empty AsyncAPI document, an undefined role reference, an
