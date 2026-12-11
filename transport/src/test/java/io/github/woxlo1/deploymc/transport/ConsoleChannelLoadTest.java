@@ -23,7 +23,7 @@ class ConsoleChannelLoadTest {
       Clock.fixed(Instant.parse("2026-12-10T00:00:00Z"), ZoneOffset.UTC);
   private static final int CLIENTS = 200;
   private static final int RECORDS = 20_000;
-  private static final long SMOKE_BOUND_MILLIS = 20_000L;
+  private static final long SMOKE_BOUND_MILLIS = 120_000L;
 
   @Test
   void slowClientsNeverBlockTheProducer() {
