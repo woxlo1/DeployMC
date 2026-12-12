@@ -87,7 +87,8 @@ the [platform SPI](docs/architecture/platform-spi.md),
 [architecture decision records](docs/adr/README.md), and the security posture is described in the
 [finalized threat model](specification/security/threat-model.md). Operators should start with the
 [security guide](docs/guides/security.md) and the
-[secure deployment contract](specification/security/secure-deployment.md).
+[secure deployment contract](specification/security/secure-deployment.md). Webhook consumers should
+read the [webhook signature guide](docs/guides/webhooks.md) before processing deliveries.
 
 Normative specification skeletons live under [`specification/`](specification/): the
 [REST API](specification/api/openapi.yaml), [WebSocket API](specification/api/asyncapi.yaml),
