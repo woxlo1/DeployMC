@@ -40,6 +40,11 @@ for at least one minor release, and is listed here before removal.
   API module (`api/`). It covers service registration, extension interfaces, binary-compatibility
   rules, Javadoc and example requirements, and an implemented/not-implemented table. It does not
   change the HTTP or WebSocket API, and the surfaces it describes are not implemented yet.
+- Java API v1 quality gates: `:api:javadoc` now runs with `-Xdoclint:all` and `-Werror`, and
+  `:api:apiSignatureCheck` compares the compiled public surface against a reviewed baseline
+  signature file because no previous API artifact has been released. A compiling sample plugin with
+  tests lives in `examples/java-api-plugin/`. See `api/README.md`. No HTTP or WebSocket operation
+  changed.
 
 ### Deprecated
 
