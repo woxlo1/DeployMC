@@ -89,6 +89,28 @@ class RbacGateTest {
   }
 
   @Test
+  void webhookRoutesRequireTheManagePermission() {
+    RbacGate manager = new RbacGate(RbacTestSupport.permitting("webhooks.manage"));
+    assertTrue(manager.authorize(request("GET", "/api/v1/webhooks", "", user(ACTOR))).allowed());
+    assertTrue(
+        manager
+            .authorize(request("POST", "/api/v1/webhooks/wh_test/test", "", user(ACTOR)))
+            .allowed());
+    assertTrue(
+        manager
+            .authorize(request("DELETE", "/api/v1/webhooks/wh_test", "", user(ACTOR)))
+            .allowed());
+    assertTrue(
+        manager
+            .authorize(request("GET", "/api/v1/webhooks/wh_test/deliveries", "", user(ACTOR)))
+            .allowed());
+    assertDenied(manager.authorize(request("GET", "/api/v1/webhooks", "", null)));
+
+    RbacGate deployments = new RbacGate(RbacTestSupport.permitting("deployments.read"));
+    assertDenied(deployments.authorize(request("GET", "/api/v1/webhooks", "", user(ACTOR))));
+  }
+
+  @Test
   void routesWithoutExtraPermissionDoNotConsultTheCallerPolicy() {
     RbacGate denyAll = new RbacGate(RbacTestSupport.denyAll());
     AuthorizationDecision health = denyAll.authorize(request("GET", "/healthz", "", null));

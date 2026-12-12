@@ -32,6 +32,7 @@ public final class RbacGate {
   public static final String PERMISSION_DEPLOYMENTS_CREATE = "deployments.create";
   public static final String PERMISSION_DEPLOYMENTS_CANCEL = "deployments.cancel";
   public static final String PERMISSION_DEPLOYMENTS_ROLLBACK = "deployments.rollback";
+  public static final String PERMISSION_WEBHOOKS_MANAGE = "webhooks.manage";
   public static final String PERMISSION_CONSOLE_READ = "console.read";
   public static final String PERMISSION_AUDIT_READ = "audit.read";
   public static final String PERMISSION_AUDIT_EXPORT = "audit.export";
@@ -97,6 +98,8 @@ public final class RbacGate {
         return authorizeSnapshots(request);
       case DEPLOYMENTS:
         return authorizeDeployments(request);
+      case WEBHOOKS:
+        return evaluator.authorize(context, PERMISSION_WEBHOOKS_MANAGE, null);
       case AUDIT:
         return authorizeAudit(request);
       case METRICS:

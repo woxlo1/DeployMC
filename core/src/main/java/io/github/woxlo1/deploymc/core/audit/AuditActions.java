@@ -18,6 +18,8 @@ public final class AuditActions {
   public static final String TOKENS_CREATE = "tokens.create";
   public static final String TOKENS_REVOKE = "tokens.revoke";
   public static final String CONFIG_RELOAD = "config.reload";
+  public static final String WEBHOOKS_REGISTER = "webhooks.register";
+  public static final String WEBHOOKS_DELIVER = "webhooks.deliver";
   public static final String AUDIT_READ = "audit.read";
   public static final String AUDIT_ROTATE = "audit.rotate";
   public static final String AUDIT_ANCHOR = "audit.anchor";
