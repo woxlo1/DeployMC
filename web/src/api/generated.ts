@@ -4,9 +4,9 @@
  * Regenerate with: npm run generate:web-client --prefix tools/spec
  */
 export const API_SPEC_VERSION = "0.1.0" as const;
-export const API_SPEC_SHA256 = "b1058187a7b8eed5ade80ec9443b3c5b039e580b452c14e1a76fff73df321703" as const;
-export const API_OPERATION_IDS: readonly ApiOperationId[] = ["acknowledgeSafeState", "cancelDeployment", "createDeployment", "createFileEntry", "deleteFileEntry", "diffSnapshots", "exportAudit", "getCurrentIdentity", "getDoctorReport", "getHealth", "getMetrics", "getReadiness", "getServer", "getSnapshot", "getSnapshotContent", "listDeployments", "listFiles", "listSnapshots", "moveFileEntry", "pruneSnapshots", "queryAudit", "readDeployment", "readFileContent", "restoreSnapshot", "rollbackDeployment", "uploadFileContent", "validateDeploymentArtifact", "validateFileContent", "verifyAudit", "writeFileContent"];
-export type ApiOperationId = "acknowledgeSafeState" | "cancelDeployment" | "createDeployment" | "createFileEntry" | "deleteFileEntry" | "diffSnapshots" | "exportAudit" | "getCurrentIdentity" | "getDoctorReport" | "getHealth" | "getMetrics" | "getReadiness" | "getServer" | "getSnapshot" | "getSnapshotContent" | "listDeployments" | "listFiles" | "listSnapshots" | "moveFileEntry" | "pruneSnapshots" | "queryAudit" | "readDeployment" | "readFileContent" | "restoreSnapshot" | "rollbackDeployment" | "uploadFileContent" | "validateDeploymentArtifact" | "validateFileContent" | "verifyAudit" | "writeFileContent";
+export const API_SPEC_SHA256 = "762f5cd72bdcecba1edcdfe3306d11fbf0c6e6f587c96a5ec5c165ab90cd9493" as const;
+export const API_OPERATION_IDS: readonly ApiOperationId[] = ["acknowledgeSafeState", "cancelDeployment", "createDeployment", "createFileEntry", "createWebhook", "deleteFileEntry", "deleteWebhook", "diffSnapshots", "exportAudit", "getCurrentIdentity", "getDoctorReport", "getHealth", "getMetrics", "getReadiness", "getServer", "getSnapshot", "getSnapshotContent", "listDeployments", "listFiles", "listSnapshots", "listWebhookDeliveries", "listWebhooks", "moveFileEntry", "pruneSnapshots", "queryAudit", "readDeployment", "readFileContent", "restoreSnapshot", "rollbackDeployment", "testWebhook", "uploadFileContent", "validateDeploymentArtifact", "validateFileContent", "verifyAudit", "writeFileContent"];
+export type ApiOperationId = "acknowledgeSafeState" | "cancelDeployment" | "createDeployment" | "createFileEntry" | "createWebhook" | "deleteFileEntry" | "deleteWebhook" | "diffSnapshots" | "exportAudit" | "getCurrentIdentity" | "getDoctorReport" | "getHealth" | "getMetrics" | "getReadiness" | "getServer" | "getSnapshot" | "getSnapshotContent" | "listDeployments" | "listFiles" | "listSnapshots" | "listWebhookDeliveries" | "listWebhooks" | "moveFileEntry" | "pruneSnapshots" | "queryAudit" | "readDeployment" | "readFileContent" | "restoreSnapshot" | "rollbackDeployment" | "testWebhook" | "uploadFileContent" | "validateDeploymentArtifact" | "validateFileContent" | "verifyAudit" | "writeFileContent";
 
 export interface ApiParameterDescriptor {
   readonly name: string;
@@ -76,6 +76,18 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     errorStatuses: [400, 401, 403, 404, 409, 413, 415, 422, 429, 500, 503],
     authenticated: true,
   },
+  createWebhook: {
+    operationId: "createWebhook",
+    method: "POST",
+    path: "/api/v1/webhooks",
+    tag: "Webhooks",
+    parameters: [],
+    hasRequestBody: true,
+    successStatuses: [201],
+    successSchema: "WebhookRegistrationCreated",
+    errorStatuses: [400, 401, 403, 422, 429],
+    authenticated: true,
+  },
   deleteFileEntry: {
     operationId: "deleteFileEntry",
     method: "DELETE",
@@ -86,6 +98,18 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     successStatuses: [204],
     successSchema: null,
     errorStatuses: [400, 401, 403, 404, 409, 412, 413, 428, 429, 500, 503],
+    authenticated: true,
+  },
+  deleteWebhook: {
+    operationId: "deleteWebhook",
+    method: "DELETE",
+    path: "/api/v1/webhooks/{id}",
+    tag: "Webhooks",
+    parameters: [{ name: "id", in: "path", required: true }],
+    hasRequestBody: false,
+    successStatuses: [204],
+    successSchema: null,
+    errorStatuses: [401, 403, 404, 429],
     authenticated: true,
   },
   diffSnapshots: {
@@ -244,6 +268,30 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     errorStatuses: [400, 401, 403, 429, 500, 503],
     authenticated: true,
   },
+  listWebhookDeliveries: {
+    operationId: "listWebhookDeliveries",
+    method: "GET",
+    path: "/api/v1/webhooks/{id}/deliveries",
+    tag: "Webhooks",
+    parameters: [{ name: "id", in: "path", required: true }, { name: "cursor", in: "query", required: false }, { name: "limit", in: "query", required: false }],
+    hasRequestBody: false,
+    successStatuses: [200],
+    successSchema: "WebhookDeliveryList",
+    errorStatuses: [400, 401, 403, 404, 429],
+    authenticated: true,
+  },
+  listWebhooks: {
+    operationId: "listWebhooks",
+    method: "GET",
+    path: "/api/v1/webhooks",
+    tag: "Webhooks",
+    parameters: [{ name: "cursor", in: "query", required: false }, { name: "limit", in: "query", required: false }],
+    hasRequestBody: false,
+    successStatuses: [200],
+    successSchema: "WebhookRegistrationList",
+    errorStatuses: [400, 401, 403, 429],
+    authenticated: true,
+  },
   moveFileEntry: {
     operationId: "moveFileEntry",
     method: "POST",
@@ -328,6 +376,18 @@ export const API_OPERATIONS: Readonly<Record<ApiOperationId, ApiOperationDescrip
     errorStatuses: [401, 403, 409, 429, 501],
     authenticated: true,
   },
+  testWebhook: {
+    operationId: "testWebhook",
+    method: "POST",
+    path: "/api/v1/webhooks/{id}/test",
+    tag: "Webhooks",
+    parameters: [{ name: "id", in: "path", required: true }],
+    hasRequestBody: false,
+    successStatuses: [200],
+    successSchema: "WebhookTestResult",
+    errorStatuses: [401, 403, 404, 409, 429, 503],
+    authenticated: true,
+  },
   uploadFileContent: {
     operationId: "uploadFileContent",
     method: "POST",
@@ -397,7 +457,9 @@ export interface ApiSuccessSchemaMap {
   readonly cancelDeployment: "DeploymentRecord";
   readonly createDeployment: "DeploymentRecord";
   readonly createFileEntry: "FileWriteResult";
+  readonly createWebhook: "WebhookRegistrationCreated";
   readonly deleteFileEntry: null;
+  readonly deleteWebhook: null;
   readonly diffSnapshots: "SnapshotDiff";
   readonly exportAudit: null;
   readonly getCurrentIdentity: "MeResponse";
@@ -411,6 +473,8 @@ export interface ApiSuccessSchemaMap {
   readonly listDeployments: "DeploymentList";
   readonly listFiles: "FileList";
   readonly listSnapshots: "SnapshotList";
+  readonly listWebhookDeliveries: "WebhookDeliveryList";
+  readonly listWebhooks: "WebhookRegistrationList";
   readonly moveFileEntry: "FileEntry";
   readonly pruneSnapshots: "RetentionReport";
   readonly queryAudit: "AuditQueryResult";
@@ -418,6 +482,7 @@ export interface ApiSuccessSchemaMap {
   readonly readFileContent: null;
   readonly restoreSnapshot: "RestoreResult";
   readonly rollbackDeployment: "DeploymentRollbackAck";
+  readonly testWebhook: "WebhookTestResult";
   readonly uploadFileContent: "FileWriteResult";
   readonly validateDeploymentArtifact: "DeploymentArtifactValidation";
   readonly validateFileContent: "ValidationResponse";
@@ -904,6 +969,54 @@ export interface AuditVerificationReport {
   readonly latestAnchor: AuditRecord | null;
   readonly limitations: readonly string[];
 }
+export type WebhookEventType = "deployment.state" | "file.changed" | "snapshot.created" | "snapshot.restored" | "auth.denied" | "server.restarting";
+export type WebhookEventTypes = readonly WebhookEventType[];
+export interface WebhookRegistrationSummary {
+  readonly id: string;
+  readonly url: string;
+  readonly events: WebhookEventTypes;
+  readonly enabled: boolean;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+export interface WebhookRegistrationList {
+  readonly items: readonly WebhookRegistrationSummary[];
+  readonly nextCursor: string | null;
+  readonly total: number;
+}
+export interface WebhookRegistrationCreate {
+  readonly url: string;
+  readonly events: WebhookEventTypes;
+  readonly enabled?: boolean;
+}
+export interface WebhookRegistrationCreated {
+  readonly id: string;
+  readonly url: string;
+  readonly events: WebhookEventTypes;
+  readonly enabled: boolean;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly secret: string;
+}
+export interface WebhookDeliverySummary {
+  readonly id: string;
+  readonly webhookId: string;
+  readonly eventId: string;
+  readonly state: "PENDING" | "DELIVERED" | "FAILED" | "DEAD_LETTER";
+  readonly attempts: number;
+  readonly lastStatusCode: number;
+  readonly failureCode: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly nextAttemptAt: string;
+  readonly redeliveryOf?: string;
+}
+export type WebhookTestResult = WebhookDeliverySummary;
+export interface WebhookDeliveryList {
+  readonly items: readonly WebhookDeliverySummary[];
+  readonly nextCursor: string | null;
+  readonly total: number;
+}
 
 export interface ApiComponents {
   readonly RestartMode: RestartMode;
@@ -979,6 +1092,15 @@ export interface ApiComponents {
   readonly AuditVerificationFailure: AuditVerificationFailure;
   readonly AuditVerificationWarning: AuditVerificationWarning;
   readonly AuditVerificationReport: AuditVerificationReport;
+  readonly WebhookEventType: WebhookEventType;
+  readonly WebhookEventTypes: WebhookEventTypes;
+  readonly WebhookRegistrationSummary: WebhookRegistrationSummary;
+  readonly WebhookRegistrationList: WebhookRegistrationList;
+  readonly WebhookRegistrationCreate: WebhookRegistrationCreate;
+  readonly WebhookRegistrationCreated: WebhookRegistrationCreated;
+  readonly WebhookDeliverySummary: WebhookDeliverySummary;
+  readonly WebhookTestResult: WebhookTestResult;
+  readonly WebhookDeliveryList: WebhookDeliveryList;
 }
 
 export type ApiComponentName = keyof ApiComponents;
