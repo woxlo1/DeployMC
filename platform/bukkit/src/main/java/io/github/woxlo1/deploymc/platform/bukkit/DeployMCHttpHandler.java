@@ -14,6 +14,7 @@ public final class DeployMCHttpHandler implements HttpHandler {
   private static final String FILE_API_PREFIX = "/api/v1/files";
   private static final String SNAPSHOT_API_PREFIX = "/api/v1/snapshots";
   private static final String DEPLOYMENT_API_PREFIX = "/api/v1/deployments";
+  private static final String WEBHOOK_API_PREFIX = "/api/v1/webhooks";
   private static final String DOCTOR_PATH = DoctorHandler.PATH;
   private static final String ME_PATH = "/api/v1/me";
   private static final String AUDIT_PATH = AuditApiHandler.PATH;
@@ -28,6 +29,7 @@ public final class DeployMCHttpHandler implements HttpHandler {
   private final HttpHandler me;
   private final HttpHandler audit;
   private final HttpHandler deployments;
+  private final HttpHandler webhooks;
   private final HttpHandler assets;
 
   public DeployMCHttpHandler(HttpHandler api) {
@@ -74,6 +76,18 @@ public final class DeployMCHttpHandler implements HttpHandler {
       HttpHandler me,
       HttpHandler audit,
       HttpHandler deployments) {
+    this(api, files, snapshots, doctor, me, audit, deployments, null);
+  }
+
+  public DeployMCHttpHandler(
+      HttpHandler api,
+      HttpHandler files,
+      HttpHandler snapshots,
+      HttpHandler doctor,
+      HttpHandler me,
+      HttpHandler audit,
+      HttpHandler deployments,
+      HttpHandler webhooks) {
     this.api = Objects.requireNonNull(api, "api");
     this.files = files;
     this.snapshots = snapshots;
@@ -81,6 +95,7 @@ public final class DeployMCHttpHandler implements HttpHandler {
     this.me = me;
     this.audit = audit;
     this.deployments = deployments;
+    this.webhooks = webhooks;
     this.assets = new StaticAssetHandler(api);
   }
 
@@ -102,6 +117,9 @@ public final class DeployMCHttpHandler implements HttpHandler {
     }
     if (isDeploymentApiPath(path) && deployments != null) {
       return deployments.handle(request);
+    }
+    if (isWebhookApiPath(path) && webhooks != null) {
+      return webhooks.handle(request);
     }
     if (ME_PATH.equals(path) && me != null) {
       return me.handle(request);
@@ -125,6 +143,10 @@ public final class DeployMCHttpHandler implements HttpHandler {
 
   private static boolean isDeploymentApiPath(String path) {
     return DEPLOYMENT_API_PREFIX.equals(path) || path.startsWith(DEPLOYMENT_API_PREFIX + "/");
+  }
+
+  private static boolean isWebhookApiPath(String path) {
+    return WEBHOOK_API_PREFIX.equals(path) || path.startsWith(WEBHOOK_API_PREFIX + "/");
   }
 
   private static boolean isAuditPath(String path) {

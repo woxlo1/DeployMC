@@ -86,6 +86,24 @@ class DeployMCHttpHandlerTest {
   }
 
   @Test
+  void delegatesWebhookApiPathsToTheWebhookHandler() throws Exception {
+    HttpHandler api =
+        request -> {
+          throw new AssertionError("webhook routes must not reach the general API handler");
+        };
+    HttpHandler webhooks = request -> HttpResponse.json(200, "{\"webhooks\":true}");
+    DeployMCHttpHandler handler =
+        new DeployMCHttpHandler(api, null, null, null, null, null, null, webhooks);
+
+    assertEquals(200, handler.handle(request("/api/v1/webhooks")).status());
+    assertEquals(
+        "{\"webhooks\":true}",
+        new String(
+            handler.handle(request("/api/v1/webhooks/wh_test/test")).body(),
+            StandardCharsets.UTF_8));
+  }
+
+  @Test
   void delegatesDoctorPathBeforeTheGeneralApiHandler() throws Exception {
     HttpHandler api =
         request -> {

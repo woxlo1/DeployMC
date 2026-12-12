@@ -172,6 +172,9 @@ public final class DeployMCPlugin extends JavaPlugin {
               webSocketSequences,
               created.console(),
               createdFileApi.auditRecorder());
+      WebhookRuntime webhooks =
+          WebhookRuntime.create(
+              getDataFolder().toPath(), view, evaluator, createdFileApi.auditRecorder(), locale);
       createdDoctor =
           DoctorRuntime.create(
               createdConfigManager,
@@ -194,7 +197,8 @@ public final class DeployMCPlugin extends JavaPlugin {
                   new DoctorHandler(createdDoctor, messages, evaluator),
                   new MeHandler(evaluator, transportMessages),
                   new AuditApiHandler(createdAuditStore, createdFileApi.auditRecorder(), locale),
-                  createdDeployments.handler()),
+                  createdDeployments.handler(),
+                  webhooks.handler()),
               new CompositeWebSocketListener(
                   createdDeployments.websocketListener(),
                   createdConsole == null ? null : createdConsole.websocketListener()),
