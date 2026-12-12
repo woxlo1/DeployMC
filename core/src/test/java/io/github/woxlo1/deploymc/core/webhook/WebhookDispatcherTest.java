@@ -89,6 +89,25 @@ class WebhookDispatcherTest {
   }
 
   @Test
+  void preservesTheRedeliveryLinkAcrossRetries() throws Exception {
+    FakeSender sender = new FakeSender();
+    sender.results.add(SendResult.failed(503));
+    sender.results.add(SendResult.delivered(200));
+    MutableClock clock = new MutableClock(START);
+    WebhookDispatcher dispatcher = dispatcher(sender, store(), clock, false);
+
+    WebhookDelivery first =
+        dispatcher.dispatch(registration(PUBLIC_TARGET), event(), DELIVERY_ID, OTHER_DELIVERY_ID);
+    assertEquals(OTHER_DELIVERY_ID, first.redeliveryOf());
+    assertEquals(WebhookDelivery.State.FAILED, first.state());
+
+    clock.advance(Duration.ofSeconds(30));
+    WebhookDelivery second = dispatcher.dispatch(registration(PUBLIC_TARGET), event(), DELIVERY_ID);
+    assertEquals(OTHER_DELIVERY_ID, second.redeliveryOf());
+    assertEquals(WebhookDelivery.State.DELIVERED, second.state());
+  }
+
+  @Test
   void skipsUntilTheNextAttemptTime() throws Exception {
     FakeSender sender = new FakeSender();
     sender.results.add(SendResult.failed(500));

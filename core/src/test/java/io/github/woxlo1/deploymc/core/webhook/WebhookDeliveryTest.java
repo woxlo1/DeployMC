@@ -1,6 +1,7 @@
 package io.github.woxlo1.deploymc.core.webhook;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.github.woxlo1.deploymc.core.audit.AuditJson;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 class WebhookDeliveryTest {
 
   private static final String DELIVERY_ID = "dlv_0123456789abcdefghijklmnop";
+  private static final String ORIGINAL_ID = "dlv_abcdefghijklmnopqrstuvwxyz";
   private static final String WEBHOOK_ID = "wh_0123456789abcdefghijklmnop";
   private static final String EVENT_ID = "evt_0123456789abcdefghijklmnop";
   private static final String TIMESTAMP = "2026-12-12T00:00:00Z";
@@ -53,6 +55,73 @@ class WebhookDeliveryTest {
             INSTANT,
             INSTANT);
     assertEquals(firstStatus.toJson(), WebhookDelivery.parse(firstStatus.toJsonBytes()).toJson());
+  }
+
+  @Test
+  void roundTripsTheOptionalRedeliveryLink() {
+    WebhookDelivery original =
+        WebhookDelivery.create(
+            ORIGINAL_ID,
+            WEBHOOK_ID,
+            EVENT_ID,
+            WebhookDelivery.State.FAILED,
+            1,
+            500,
+            "webhooks.failed",
+            INSTANT,
+            INSTANT,
+            INSTANT);
+    WebhookDelivery redelivery =
+        WebhookDelivery.create(
+            DELIVERY_ID,
+            WEBHOOK_ID,
+            EVENT_ID,
+            WebhookDelivery.State.FAILED,
+            0,
+            0,
+            "",
+            INSTANT,
+            INSTANT,
+            INSTANT,
+            ORIGINAL_ID);
+    assertNull(original.redeliveryOf());
+    assertEquals(ORIGINAL_ID, redelivery.redeliveryOf());
+    assertEquals(original.toJson(), WebhookDelivery.parse(original.toJsonBytes()).toJson());
+    assertEquals(redelivery.toJson(), WebhookDelivery.parse(redelivery.toJsonBytes()).toJson());
+  }
+
+  @Test
+  void createRejectsInvalidRedeliveryLinks() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            WebhookDelivery.create(
+                DELIVERY_ID,
+                WEBHOOK_ID,
+                EVENT_ID,
+                WebhookDelivery.State.FAILED,
+                0,
+                0,
+                "",
+                INSTANT,
+                INSTANT,
+                INSTANT,
+                DELIVERY_ID));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            WebhookDelivery.create(
+                DELIVERY_ID,
+                WEBHOOK_ID,
+                EVENT_ID,
+                WebhookDelivery.State.FAILED,
+                0,
+                0,
+                "",
+                INSTANT,
+                INSTANT,
+                INSTANT,
+                "dlv_short"));
   }
 
   @Test
@@ -192,6 +261,14 @@ class WebhookDeliveryTest {
 
     values = values();
     values.put("nextAttemptAt", Long.valueOf(0L));
+    assertRejected(values);
+
+    values = values();
+    values.put("redeliveryOf", "dlv_short");
+    assertRejected(values);
+
+    values = values();
+    values.put("redeliveryOf", DELIVERY_ID);
     assertRejected(values);
 
     values = values();

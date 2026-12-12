@@ -78,10 +78,28 @@ public final class WebhookDispatcher {
   public WebhookDelivery dispatch(
       WebhookRegistration registration, WebhookEvent event, String deliveryId)
       throws WebhookDispatchException {
+    return dispatch(registration, event, deliveryId, null);
+  }
+
+  /**
+   * Attempts delivery and records the new delivery as a redelivery of {@code redeliveryOf}.
+   *
+   * <p>An existing record keeps the link it was created with: retrying a redelivery through the
+   * three-argument overload never drops or changes it, and passing a different link for an existing
+   * id fails closed.
+   */
+  public WebhookDelivery dispatch(
+      WebhookRegistration registration, WebhookEvent event, String deliveryId, String redeliveryOf)
+      throws WebhookDispatchException {
     Objects.requireNonNull(registration, "registration");
     Objects.requireNonNull(event, "event");
     if (deliveryId == null || !WebhookJson.DELIVERY_ID.matcher(deliveryId).matches()) {
       throw new IllegalArgumentException("invalid delivery id");
+    }
+    if (redeliveryOf != null
+        && (!WebhookJson.DELIVERY_ID.matcher(redeliveryOf).matches()
+            || redeliveryOf.equals(deliveryId))) {
+      throw new IllegalArgumentException("invalid redelivery id");
     }
     if (!registration.events().contains(event.type())) {
       throw new IllegalArgumentException("event type is not subscribed by the webhook");
@@ -95,6 +113,12 @@ public final class WebhookDispatcher {
     WebhookDelivery existing = find(deliveryId);
     if (existing != null) {
       requireSameIdentity(existing, registration, event);
+      if (redeliveryOf != null && !redeliveryOf.equals(existing.redeliveryOf())) {
+        throw new WebhookDispatchException(
+            WebhookDispatchException.Reason.RECORD,
+            "delivery id already belongs to another redelivery chain");
+      }
+      redeliveryOf = existing.redeliveryOf();
       if (existing.state() == WebhookDelivery.State.DELIVERED
           || existing.state() == WebhookDelivery.State.DEAD_LETTER) {
         return existing;
@@ -107,7 +131,7 @@ public final class WebhookDispatcher {
 
     admit(registration.id(), deliveryId);
     try {
-      return attempt(registration, event, deliveryId, existing, now);
+      return attempt(registration, event, deliveryId, existing, now, redeliveryOf);
     } finally {
       release(registration.id(), deliveryId);
     }
@@ -118,7 +142,8 @@ public final class WebhookDispatcher {
       WebhookEvent event,
       String deliveryId,
       WebhookDelivery existing,
-      Instant now)
+      Instant now,
+      String redeliveryOf)
       throws WebhookDispatchException {
     int attempts = existing == null ? 0 : existing.attempts();
     int attempt = attempts + 1;
@@ -144,7 +169,8 @@ public final class WebhookDispatcher {
               FAILURE_SSRF,
               createdAt,
               now,
-              now);
+              now,
+              redeliveryOf);
       return delivery;
     }
 
@@ -199,7 +225,8 @@ public final class WebhookDispatcher {
         failureCode,
         createdAt,
         now,
-        nextAttemptAt);
+        nextAttemptAt,
+        redeliveryOf);
   }
 
   private WebhookDelivery record(
@@ -213,7 +240,8 @@ public final class WebhookDispatcher {
       String failureCode,
       Instant createdAt,
       Instant updatedAt,
-      Instant nextAttemptAt)
+      Instant nextAttemptAt,
+      String redeliveryOf)
       throws WebhookDispatchException {
     WebhookDelivery delivery =
         WebhookDelivery.create(
@@ -226,7 +254,8 @@ public final class WebhookDispatcher {
             failureCode,
             createdAt,
             updatedAt,
-            nextAttemptAt);
+            nextAttemptAt,
+            redeliveryOf);
     try {
       if (existing == null) {
         store.write(delivery);
