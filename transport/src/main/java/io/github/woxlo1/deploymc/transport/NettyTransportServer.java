@@ -825,6 +825,11 @@ public final class NettyTransportServer implements HttpTransport, WebSocketTrans
     if (endpoint == EndpointClass.AUDIT) {
       return AuditActions.AUDIT_READ;
     }
+    if (endpoint == EndpointClass.WEBHOOKS) {
+      return "POST".equals(method.toUpperCase(Locale.ROOT)) && path.endsWith("/test")
+          ? AuditActions.WEBHOOKS_DELIVER
+          : AuditActions.WEBHOOKS_REGISTER;
+    }
     return AuditActions.AUTH_DENIED;
   }
 

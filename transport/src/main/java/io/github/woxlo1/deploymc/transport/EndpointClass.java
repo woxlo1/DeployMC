@@ -10,6 +10,7 @@ public enum EndpointClass {
   VALIDATION("validation"),
   SNAPSHOTS("snapshots"),
   DEPLOYMENTS("deployments"),
+  WEBHOOKS("webhooks"),
   AUDIT("audit"),
   METRICS("metrics"),
   WEBSOCKET("websocket"),
@@ -79,6 +80,9 @@ public enum EndpointClass {
     }
     if (startsWithSegment(clean, "/api/v1/deployments")) {
       return DEPLOYMENTS;
+    }
+    if (startsWithSegment(clean, "/api/v1/webhooks")) {
+      return WEBHOOKS;
     }
     if (startsWithSegment(clean, "/api/v1/audit")) {
       return AUDIT;

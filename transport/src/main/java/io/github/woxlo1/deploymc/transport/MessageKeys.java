@@ -70,6 +70,21 @@ public final class MessageKeys {
   public static final String REQUEST_PRECONDITION_REQUIRED_DETAIL =
       "problem.request.precondition-required.detail";
 
+  public static final String WEBHOOKS_NOT_FOUND_TITLE = "problem.webhooks.not-found.title";
+  public static final String WEBHOOKS_NOT_FOUND_DETAIL = "problem.webhooks.not-found.detail";
+  public static final String WEBHOOKS_INVALID_TARGET_TITLE =
+      "problem.webhooks.invalid-target.title";
+  public static final String WEBHOOKS_INVALID_TARGET_DETAIL =
+      "problem.webhooks.invalid-target.detail";
+  public static final String WEBHOOKS_DISABLED_TITLE = "problem.webhooks.disabled.title";
+  public static final String WEBHOOKS_DISABLED_DETAIL = "problem.webhooks.disabled.detail";
+  public static final String WEBHOOKS_BUSY_TITLE = "problem.webhooks.busy.title";
+  public static final String WEBHOOKS_BUSY_DETAIL = "problem.webhooks.busy.detail";
+  public static final String WEBHOOKS_STORE_UNAVAILABLE_TITLE =
+      "problem.webhooks.store-unavailable.title";
+  public static final String WEBHOOKS_STORE_UNAVAILABLE_DETAIL =
+      "problem.webhooks.store-unavailable.detail";
+
   public static final String AUDIT_UNAVAILABLE_TITLE = "problem.audit.unavailable.title";
   public static final String AUDIT_UNAVAILABLE_DETAIL = "problem.audit.unavailable.detail";
   public static final String AUDIT_WRITE_FAILED_TITLE = "problem.audit.write-failed.title";

@@ -44,7 +44,8 @@ public enum WebhookEventType {
     return allowedKeys.contains(key);
   }
 
-  static WebhookEventType fromCode(String code) {
+  /** Parses one closed event code; an unknown code is rejected. */
+  public static WebhookEventType fromCode(String code) {
     for (WebhookEventType type : values()) {
       if (type.code.equals(code)) {
         return type;
