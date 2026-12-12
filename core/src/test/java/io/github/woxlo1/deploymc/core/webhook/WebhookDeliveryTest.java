@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class WebhookDeliveryTest {
 
   private static final String DELIVERY_ID = "dlv_0123456789abcdefghijklmnop";
-  private static final String WEBHOOK_ID = "whk_0123456789abcdefghijklmnop";
+  private static final String WEBHOOK_ID = "wh_0123456789abcdefghijklmnop";
   private static final String EVENT_ID = "evt_0123456789abcdefghijklmnop";
   private static final String TIMESTAMP = "2026-12-12T00:00:00Z";
   private static final Instant INSTANT = Instant.parse(TIMESTAMP);

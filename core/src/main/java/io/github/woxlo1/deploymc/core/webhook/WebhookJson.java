@@ -15,7 +15,7 @@ final class WebhookJson {
 
   static final Pattern EVENT_ID = Pattern.compile("evt_[0-9a-z]{26}");
   static final Pattern DELIVERY_ID = Pattern.compile("dlv_[0-9a-z]{26}");
-  static final Pattern WEBHOOK_ID = Pattern.compile("whk_[0-9a-z]{26}");
+  static final Pattern WEBHOOK_ID = Pattern.compile("wh_[0-9a-z]{26}");
   static final Pattern REGISTRATION_ID = Pattern.compile("wh_[0-9a-z]{26}");
 
   private WebhookJson() {}
