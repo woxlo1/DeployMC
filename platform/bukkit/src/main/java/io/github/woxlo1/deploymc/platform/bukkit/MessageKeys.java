@@ -37,6 +37,7 @@ public final class MessageKeys {
       "startup.observability.invalidConfig";
   public static final String STARTUP_RBAC_INVALID = "startup.rbac.invalid";
   public static final String STARTUP_DEPLOYMENTS_FAILED = "startup.deployments.failed";
+  public static final String STARTUP_WEBHOOKS_FAILED = "startup.webhooks.failed";
   public static final String LIFECYCLE_DEPLOYMENTS_STOP_FAILED = "lifecycle.deploymentsStopFailed";
   public static final String LIFECYCLE_CONSOLE_STOP_FAILED = "lifecycle.consoleStopFailed";
   public static final String WARNING_DATA_FOLDER = "warning.dataFolder";
