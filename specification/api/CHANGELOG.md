@@ -34,6 +34,13 @@ for at least one minor release, and is listed here before removal.
 - Removed the unused `Idempotency-Key` header parameter component. `POST /api/v1/deployments`
   carries `idempotencyKey` and `idempotencyFingerprint` in the request body.
 
+### Documentation
+
+- Added `specification/api/java-api.md`, the normative v1 contract for the separate in-process Java
+  API module (`api/`). It covers service registration, extension interfaces, binary-compatibility
+  rules, Javadoc and example requirements, and an implemented/not-implemented table. It does not
+  change the HTTP or WebSocket API, and the surfaces it describes are not implemented yet.
+
 ### Deprecated
 
 - None.
