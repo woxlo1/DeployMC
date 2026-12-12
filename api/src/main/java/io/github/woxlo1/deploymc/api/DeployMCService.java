@@ -21,6 +21,7 @@ public interface DeployMCService {
    * Returns an immutable snapshot of the current server information.
    *
    * @return the information, never {@code null}
+   * @since 1.0.0
    */
   ServerInfo serverInfo();
 
@@ -31,6 +32,7 @@ public interface DeployMCService {
    * ServerInfo#apiVersion()}.
    *
    * @return the version, never {@code null}
+   * @since 1.0.0
    */
   String javaApiVersion();
 
@@ -45,6 +47,7 @@ public interface DeployMCService {
    * @throws IllegalArgumentException if the id is empty, too long, or already registered for this
    *     kind
    * @throws IllegalStateException if the service is closed or the per-kind bound is reached
+   * @since 1.0.0
    */
   ApiRegistration registerPreDeploymentValidator(String id, PreDeploymentValidator validator);
 
@@ -59,6 +62,7 @@ public interface DeployMCService {
    * @throws IllegalArgumentException if the id is empty, too long, or already registered for this
    *     kind
    * @throws IllegalStateException if the service is closed or the per-kind bound is reached
+   * @since 1.0.0
    */
   ApiRegistration registerPostDeploymentHook(String id, PostDeploymentHook hook);
 
@@ -71,6 +75,7 @@ public interface DeployMCService {
    * @throws IllegalArgumentException if the id is invalid or already registered, or the root is
    *     missing or too deep
    * @throws IllegalStateException if the service is closed or the per-kind bound is reached
+   * @since 1.0.0
    */
   ApiRegistration registerConfigSchema(ConfigSchema schema);
 
@@ -86,6 +91,7 @@ public interface DeployMCService {
    * @throws IllegalArgumentException if the id is empty, too long, or already registered for this
    *     kind
    * @throws IllegalStateException if the service is closed or the per-kind bound is reached
+   * @since 1.0.0
    */
   ApiRegistration subscribe(String id, EventFilter filter, EventConsumer consumer);
 }

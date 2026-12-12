@@ -5,7 +5,15 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/** Immutable server information returned by the public API and the Java API. */
+/**
+ * Immutable server information returned by the public API and the Java API.
+ *
+ * <p>The deployment version and the HTTP API version are independent: {@link #apiVersion()} reports
+ * the HTTP API version ({@code v1}) and is not the Java API artifact version. Collections are
+ * copied defensively and returned unmodifiable. Instances are safe to share between threads.
+ *
+ * @since 1.0.0
+ */
 public final class ServerInfo {
 
   private final String deployMcVersion;
@@ -13,6 +21,17 @@ public final class ServerInfo {
   private final PlatformInfo platform;
   private final Map<String, CapabilityState> capabilities;
 
+  /**
+   * Creates server information.
+   *
+   * @param deployMcVersion DeployMC product version
+   * @param apiVersion HTTP API version, for example {@code "v1"}
+   * @param platform current platform description
+   * @param capabilities capability states by name; copied defensively
+   * @throws NullPointerException if an argument, key, or state is {@code null}
+   * @throws IllegalArgumentException if a text value is empty or blank
+   * @since 1.0.0
+   */
   public ServerInfo(
       String deployMcVersion,
       String apiVersion,
@@ -32,23 +51,54 @@ public final class ServerInfo {
     this.capabilities = Collections.unmodifiableMap(copy);
   }
 
+  /**
+   * Returns the DeployMC product version.
+   *
+   * @return the version, never {@code null}
+   * @since 1.0.0
+   */
   public String deployMcVersion() {
     return deployMcVersion;
   }
 
+  /**
+   * Returns the HTTP API version.
+   *
+   * @return the version, never {@code null}
+   * @since 1.0.0
+   */
   public String apiVersion() {
     return apiVersion;
   }
 
+  /**
+   * Returns the platform description.
+   *
+   * @return the platform, never {@code null}
+   * @since 1.0.0
+   */
   public PlatformInfo platform() {
     return platform;
   }
 
+  /**
+   * Returns all reported capability states.
+   *
+   * @return an unmodifiable map, never {@code null}
+   * @since 1.0.0
+   */
   public Map<String, CapabilityState> capabilities() {
     return capabilities;
   }
 
-  /** Returns the capability state, or {@link CapabilityState#UNKNOWN} when it was not reported. */
+  /**
+   * Returns the capability state, or {@link CapabilityState#UNKNOWN} when it was not reported.
+   *
+   * @param key capability name, not {@code null}
+   * @return the reported state, or {@link CapabilityState#UNKNOWN}
+   * @throws NullPointerException if {@code key} is {@code null}
+   * @since 1.0.0
+   */
   public CapabilityState capability(String key) {
     CapabilityState state = capabilities.get(Objects.requireNonNull(key, "key"));
     return state == null ? CapabilityState.UNKNOWN : state;

@@ -34,6 +34,7 @@ public final class CandidateFile {
    * @throws NullPointerException if an argument is {@code null}
    * @throws IllegalArgumentException if the path is not sandbox-relative, the content is too large,
    *     or the revision is malformed
+   * @since 1.0.0
    */
   public CandidateFile(String relativePath, byte[] content, String revision) {
     this.relativePath = Checks.requireSandboxPath(relativePath, "relativePath", MAX_PATH_LENGTH);
@@ -49,6 +50,7 @@ public final class CandidateFile {
    * Returns the sandbox-relative path.
    *
    * @return the path, never {@code null}
+   * @since 1.0.0
    */
   public String relativePath() {
     return relativePath;
@@ -58,6 +60,7 @@ public final class CandidateFile {
    * Returns a defensive copy of the content.
    *
    * @return a new byte array, never {@code null}
+   * @since 1.0.0
    */
   public byte[] content() {
     return Arrays.copyOf(content, content.length);
@@ -67,6 +70,7 @@ public final class CandidateFile {
    * Returns the full-byte revision.
    *
    * @return the revision, never {@code null}
+   * @since 1.0.0
    */
   public String revision() {
     return revision;

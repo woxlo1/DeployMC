@@ -33,6 +33,7 @@ public final class ValidationFinding {
    * @param path sandbox-relative location, or {@code null}
    * @throws NullPointerException if a required argument is {@code null}
    * @throws IllegalArgumentException if a text field is empty, too long, or malformed
+   * @since 1.0.0
    */
   public ValidationFinding(ValidationSeverity severity, String code, String message, String path) {
     this.severity = Objects.requireNonNull(severity, "severity");
@@ -45,6 +46,7 @@ public final class ValidationFinding {
    * Returns the severity.
    *
    * @return the severity, never {@code null}
+   * @since 1.0.0
    */
   public ValidationSeverity severity() {
     return severity;
@@ -54,6 +56,7 @@ public final class ValidationFinding {
    * Returns the stable code.
    *
    * @return the code, never {@code null}
+   * @since 1.0.0
    */
   public String code() {
     return code;
@@ -63,6 +66,7 @@ public final class ValidationFinding {
    * Returns the diagnostic message.
    *
    * @return the message, never {@code null}
+   * @since 1.0.0
    */
   public String message() {
     return message;
@@ -72,6 +76,7 @@ public final class ValidationFinding {
    * Returns the optional sandbox-relative location.
    *
    * @return the path, or {@code null}
+   * @since 1.0.0
    */
   public String path() {
     return path;
@@ -81,6 +86,7 @@ public final class ValidationFinding {
    * Returns whether this finding blocks a deployment.
    *
    * @return {@code true} only for {@link ValidationSeverity#ERROR}
+   * @since 1.0.0
    */
   public boolean blocksDeployment() {
     return severity.blocksDeployment();

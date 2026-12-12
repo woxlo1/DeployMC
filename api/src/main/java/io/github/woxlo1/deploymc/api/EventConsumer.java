@@ -19,6 +19,7 @@ public interface EventConsumer {
    * Handles one event.
    *
    * @param event the delivered event, never {@code null}
+   * @since 1.0.0
    */
   void onEvent(ApiEvent event);
 }

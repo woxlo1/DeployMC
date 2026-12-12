@@ -12,9 +12,13 @@ public interface FileChangedEvent extends ApiEvent {
 
   /** Closed kind of file change. */
   enum Kind {
+    /** The file did not exist before. */
     CREATED,
+    /** The file existed with different content. */
     MODIFIED,
+    /** The file no longer exists. */
     DELETED,
+    /** The file was moved to a different path. */
     MOVED
   }
 
@@ -27,6 +31,7 @@ public interface FileChangedEvent extends ApiEvent {
    * Returns the sandbox-relative path.
    *
    * @return the path, never {@code null}
+   * @since 1.0.0
    */
   String path();
 
@@ -34,6 +39,7 @@ public interface FileChangedEvent extends ApiEvent {
    * Returns the full-byte revision in {@code sha256:<64 lowercase hex>} format.
    *
    * @return the revision, never {@code null}
+   * @since 1.0.0
    */
   String revision();
 
@@ -41,6 +47,7 @@ public interface FileChangedEvent extends ApiEvent {
    * Returns the closed change kind.
    *
    * @return the kind, never {@code null}
+   * @since 1.0.0
    */
   Kind kind();
 
@@ -52,6 +59,7 @@ public interface FileChangedEvent extends ApiEvent {
    * @param kind closed change kind, not {@code null}
    * @param occurredAtEpochMillis UTC epoch milliseconds, not negative
    * @return the event, never {@code null}
+   * @since 1.0.0
    */
   static FileChangedEvent of(String path, String revision, Kind kind, long occurredAtEpochMillis) {
     return new FileChangedEventValue(path, revision, kind, occurredAtEpochMillis);

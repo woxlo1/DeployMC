@@ -15,6 +15,7 @@ public interface ApiEvent {
    * Returns the stable dotted event type, for example {@code "deployment.completed"}.
    *
    * @return the closed registry code, never {@code null}
+   * @since 1.0.0
    */
   String type();
 
@@ -22,6 +23,7 @@ public interface ApiEvent {
    * Returns when the event occurred as UTC epoch milliseconds.
    *
    * @return a non-negative epoch millisecond value
+   * @since 1.0.0
    */
   long occurredAtEpochMillis();
 }

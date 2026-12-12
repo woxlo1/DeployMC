@@ -26,6 +26,7 @@ public interface DeploymentCompletedEvent extends ApiEvent {
    * Returns the opaque deployment id.
    *
    * @return the id, never {@code null}
+   * @since 1.0.0
    */
   String deploymentId();
 
@@ -33,6 +34,7 @@ public interface DeploymentCompletedEvent extends ApiEvent {
    * Returns the terminal outcome.
    *
    * @return the closed terminal state, never {@code null}
+   * @since 1.0.0
    */
   DeploymentOutcomeState state();
 
@@ -40,6 +42,7 @@ public interface DeploymentCompletedEvent extends ApiEvent {
    * Returns sandbox-relative changed paths.
    *
    * @return an unmodifiable list, never {@code null}
+   * @since 1.0.0
    */
   List<String> changedPaths();
 
@@ -51,6 +54,7 @@ public interface DeploymentCompletedEvent extends ApiEvent {
    * @param changedPaths sandbox-relative paths, at most {@value #MAX_CHANGED_PATHS}
    * @param occurredAtEpochMillis UTC epoch milliseconds, not negative
    * @return the event, never {@code null}
+   * @since 1.0.0
    */
   static DeploymentCompletedEvent of(
       String deploymentId,

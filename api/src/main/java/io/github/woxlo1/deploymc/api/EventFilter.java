@@ -26,6 +26,7 @@ public interface EventFilter {
    *
    * @param event the candidate event, never {@code null} in normal delivery
    * @return {@code true} to deliver the event
+   * @since 1.0.0
    */
   boolean accepts(ApiEvent event);
 
@@ -38,6 +39,7 @@ public interface EventFilter {
    * @throws NullPointerException if {@code types} or one of its elements is {@code null}
    * @throws IllegalArgumentException if no type is given, more than {@link #MAX_TYPES} are given,
    *     or a code is not in the closed registry
+   * @since 1.0.0
    */
   static EventFilter ofTypes(String... types) {
     Objects.requireNonNull(types, "types");
@@ -68,6 +70,7 @@ public interface EventFilter {
    * Creates a filter that accepts every non-null event.
    *
    * @return an immutable filter, never {@code null}
+   * @since 1.0.0
    */
   static EventFilter all() {
     return new EventFilter() {
