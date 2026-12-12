@@ -332,6 +332,10 @@ has not run the validator.
 |---|---|---|---|
 | `webhooks.invalid-target` | 422 | no | The target URL is malformed or uses an unsupported scheme. |
 | `webhooks.ssrf-blocked` | 422 | no | The target resolves to a blocked address or redirects to one. |
+| `webhooks.not-found` | 404 | no | The webhook registration id does not exist. |
+| `webhooks.disabled` | 409 | no | The webhook is disabled and cannot send a test event. |
+| `webhooks.busy` | 409 | yes | Another delivery is already in flight for this webhook. |
+| `webhooks.store-unavailable` | 503 | yes | The webhook registration or delivery store could not complete the operation. |
 
 ### Audit
 

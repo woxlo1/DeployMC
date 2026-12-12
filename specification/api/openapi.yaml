@@ -76,6 +76,11 @@ tags:
     description: |
       Authenticated, queryable accountability records with a verifiable hash chain. Audit access is
       itself audited, and the log never contains credentials or file contents.
+  - name: Webhooks
+    description: |
+      Outbound event delivery management. Every route requires webhooks.manage. The signing
+      secret is shown exactly once, in the create response, and never in a listing, delivery
+      record, audit record, or log.
 
 paths:
   /api/v1/deployments:
@@ -369,6 +374,196 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '501': { description: NOT_IMPLEMENTED. }
+  /api/v1/webhooks:
+    get:
+      operationId: listWebhooks
+      tags: [Webhooks]
+      security:
+        - cloudflareAccess: []
+        - bearerAuth: []
+      summary: List webhook registrations
+      description: |
+        Authenticated. Requires webhooks.manage. Registration summaries never include the
+        signing secret. Records are ordered newest first by creation time, then by opaque id,
+        and are paginated with an opaque cursor.
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Bounded webhook registration summaries.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookRegistrationList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: createWebhook
+      tags: [Webhooks]
+      security:
+        - cloudflareAccess: []
+        - bearerAuth: []
+      summary: Create a webhook registration
+      description: |
+        Authenticated. Requires webhooks.manage. The target URL is validated before the
+        registration is stored. The generated signing secret is returned exactly once in this
+        201 response and is never returned by any other operation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookRegistrationCreate'
+      responses:
+        '201':
+          description: Created. The signing secret appears only in this response.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookRegistrationCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/v1/webhooks/{id}:
+    delete:
+      operationId: deleteWebhook
+      tags: [Webhooks]
+      security:
+        - cloudflareAccess: []
+        - bearerAuth: []
+      summary: Delete a webhook registration
+      description: |
+        Authenticated. Requires webhooks.manage. An unknown id is a 404, never a success.
+      parameters:
+        - $ref: '#/components/parameters/WebhookId'
+      responses:
+        '204':
+          description: Deleted.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/v1/webhooks/{id}/test:
+    post:
+      operationId: testWebhook
+      tags: [Webhooks]
+      security:
+        - cloudflareAccess: []
+        - bearerAuth: []
+      summary: Send a test event
+      description: |
+        Authenticated. Requires webhooks.manage. Dispatches one synthetic event of a subscribed
+        type through the bounded delivery pipeline and returns the recorded delivery state.
+        A delivery that was not accepted is reported as its state, never as success.
+      parameters:
+        - $ref: '#/components/parameters/WebhookId'
+      responses:
+        '200':
+          description: Delivery attempt recorded.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookTestResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/webhooks/{id}/deliveries:
+    get:
+      operationId: listWebhookDeliveries
+      tags: [Webhooks]
+      security:
+        - cloudflareAccess: []
+        - bearerAuth: []
+      summary: List webhook deliveries
+      description: |
+        Authenticated. Requires webhooks.manage. Returns delivery records for one registration,
+        newest first, with an opaque cursor bound to the requested limit. A delivery record never
+        contains the signing secret or the payload body.
+      parameters:
+        - $ref: '#/components/parameters/WebhookId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Bounded delivery summaries.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookDeliveryList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /healthz:
     get:
       operationId: getHealth
@@ -1752,6 +1947,17 @@ components:
         minimum: 1
         maximum: 500
         default: 50
+    WebhookId:
+      name: id
+      in: path
+      required: true
+      description: |
+        Opaque webhook registration id. An unknown or syntactically invalid id is
+        reported as `webhooks.not-found` without distinguishing the two cases.
+      schema:
+        type: string
+        pattern: '^wh_[0-9a-z]{26}$'
+        maxLength: 64
     IfMatch:
       name: If-Match
       in: header
@@ -3731,3 +3937,190 @@ components:
           items:
             type: string
             maxLength: 512
+
+    WebhookEventType:
+      type: string
+      enum:
+        - deployment.state
+        - file.changed
+        - snapshot.created
+        - snapshot.restored
+        - auth.denied
+        - server.restarting
+
+    WebhookEventTypes:
+      type: array
+      minItems: 1
+      maxItems: 6
+      uniqueItems: true
+      items:
+        $ref: '#/components/schemas/WebhookEventType'
+
+    WebhookRegistrationSummary:
+      type: object
+      additionalProperties: false
+      description: A registration without its signing secret.
+      required: [id, url, events, enabled, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          pattern: '^wh_[0-9a-z]{26}$'
+          maxLength: 64
+        url:
+          type: string
+          maxLength: 4096
+        events:
+          $ref: '#/components/schemas/WebhookEventTypes'
+        enabled:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    WebhookRegistrationList:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor, total]
+      properties:
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/WebhookRegistrationSummary'
+        nextCursor:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 512
+        total:
+          type: integer
+          minimum: 0
+
+    WebhookRegistrationCreate:
+      type: object
+      additionalProperties: false
+      required: [url, events]
+      properties:
+        url:
+          type: string
+          maxLength: 4096
+          description: |
+            Absolute `http` or `https` URL without user information. Addresses that resolve to
+            private, loopback, link-local, or otherwise non-public ranges are rejected at
+            delivery time unless the host explicitly allows private targets.
+        events:
+          $ref: '#/components/schemas/WebhookEventTypes'
+        enabled:
+          type: boolean
+          default: true
+
+    WebhookRegistrationCreated:
+      type: object
+      additionalProperties: false
+      description: |
+        The created registration plus its one-time signing secret. The secret is never returned
+        by another operation.
+      required: [id, url, events, enabled, createdAt, updatedAt, secret]
+      properties:
+        id:
+          type: string
+          pattern: '^wh_[0-9a-z]{26}$'
+          maxLength: 64
+        url:
+          type: string
+          maxLength: 4096
+        events:
+          $ref: '#/components/schemas/WebhookEventTypes'
+        enabled:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        secret:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+          description: |
+            Lowercase hex of the 32-byte HMAC signing secret. Shown only in this response; it is
+            not retrievable later and never appears in a list, delivery, audit record, or log.
+
+    WebhookDeliverySummary:
+      type: object
+      additionalProperties: false
+      description: One bounded delivery record without payload bytes or signing material.
+      required:
+        - id
+        - webhookId
+        - eventId
+        - state
+        - attempts
+        - lastStatusCode
+        - failureCode
+        - createdAt
+        - updatedAt
+        - nextAttemptAt
+      properties:
+        id:
+          type: string
+          pattern: '^dlv_[0-9a-z]{26}$'
+          maxLength: 64
+        webhookId:
+          type: string
+          pattern: '^wh_[0-9a-z]{26}$'
+          maxLength: 64
+        eventId:
+          type: string
+          pattern: '^evt_[0-9a-z]{26}$'
+          maxLength: 64
+        state:
+          type: string
+          enum: [PENDING, DELIVERED, FAILED, DEAD_LETTER]
+        attempts:
+          type: integer
+          minimum: 0
+          maximum: 5
+        lastStatusCode:
+          type: integer
+          minimum: 0
+          maximum: 599
+        failureCode:
+          type: string
+          maxLength: 64
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        nextAttemptAt:
+          type: string
+          format: date-time
+        redeliveryOf:
+          type: string
+          pattern: '^dlv_[0-9a-z]{26}$'
+          maxLength: 64
+
+    WebhookTestResult:
+      $ref: '#/components/schemas/WebhookDeliverySummary'
+
+    WebhookDeliveryList:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor, total]
+      properties:
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/WebhookDeliverySummary'
+        nextCursor:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 512
+        total:
+          type: integer
+          minimum: 0
