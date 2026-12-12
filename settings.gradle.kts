@@ -8,6 +8,7 @@ include(
     ":platform:standalone",
     ":plugin",
     ":sdk:java",
+    ":examples:java-api-plugin",
     ":tests:fixtures:conflicting-plugin",
     ":tests:fixtures:plugins:deploymc-test-a",
     ":tests:fixtures:plugins:deploymc-test-broken-enable",
