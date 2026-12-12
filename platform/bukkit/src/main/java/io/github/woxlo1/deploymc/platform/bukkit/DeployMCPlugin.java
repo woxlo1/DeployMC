@@ -1,5 +1,7 @@
 package io.github.woxlo1.deploymc.platform.bukkit;
 
+import io.github.woxlo1.deploymc.api.DeployMCApi;
+import io.github.woxlo1.deploymc.api.ServerInfo;
 import io.github.woxlo1.deploymc.core.audit.AuditConfig;
 import io.github.woxlo1.deploymc.core.audit.AuditException;
 import io.github.woxlo1.deploymc.core.audit.AuditStore;
@@ -49,6 +51,7 @@ public final class DeployMCPlugin extends JavaPlugin {
   private AuditStore auditStore;
   private DeploymentRuntime deployments;
   private ConsoleRuntime console;
+  private PublicApiRuntime publicApi;
 
   @Override
   public void onLoad() {
@@ -251,6 +254,33 @@ public final class DeployMCPlugin extends JavaPlugin {
       command.setExecutor(executor);
       command.setTabCompleter(executor);
 
+      PublicApiRuntime createdPublicApi;
+      try {
+        createdPublicApi =
+            PublicApiRuntime.start(
+                this,
+                new ServerInfo(
+                    plan.pluginVersion(),
+                    ServerInfoHandler.API_VERSION,
+                    created.info(),
+                    created.capabilities().asMap()),
+                DeployMCApi.JAVA_API_VERSION);
+      } catch (PublicApiRuntime.StartupFailure failure) {
+        getLogger()
+            .severe(
+                messages.format(
+                    MessageKeys.STARTUP_PUBLIC_API_FAILED,
+                    Collections.singletonMap("reason", failure.reasonCode())));
+        disableAfterFailure(
+            created,
+            createdTransport,
+            createdFileApi,
+            createdAuditStore,
+            createdDeployments,
+            createdConsole);
+        return;
+      }
+
       adapter = created;
       configManager = createdConfigManager;
       transport = createdTransport;
@@ -258,6 +288,7 @@ public final class DeployMCPlugin extends JavaPlugin {
       auditStore = createdAuditStore;
       deployments = createdDeployments;
       console = createdConsole;
+      publicApi = createdPublicApi;
     } catch (StartupConfigurationException exception) {
       getLogger().severe(messages.format(exception.messageKey(), exception.values()));
       disableAfterFailure(
@@ -318,6 +349,8 @@ public final class DeployMCPlugin extends JavaPlugin {
 
   @Override
   public void onDisable() {
+    closePublicApi(publicApi);
+    publicApi = null;
     stopTransport();
     closeConsole(console);
     console = null;
@@ -390,6 +423,21 @@ public final class DeployMCPlugin extends JavaPlugin {
           .severe(
               LocalizedMessages.of(Locale.getDefault())
                   .format(MessageKeys.LIFECYCLE_TRANSPORT_STOP_FAILED, values));
+    }
+  }
+
+  private void closePublicApi(PublicApiRuntime target) {
+    if (target == null) {
+      return;
+    }
+    try {
+      target.close();
+    } catch (RuntimeException exception) {
+      Map<String, String> values = Collections.singletonMap("reason", "unexpected");
+      getLogger()
+          .severe(
+              LocalizedMessages.of(Locale.getDefault())
+                  .format(MessageKeys.LIFECYCLE_PUBLIC_API_STOP_FAILED, values));
     }
   }
 

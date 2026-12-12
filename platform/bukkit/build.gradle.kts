@@ -18,6 +18,7 @@ dependencies {
     compileOnly(libs.spigot.api)
     compileOnly(libs.log4j.api)
     compileOnly(libs.log4j.core)
+    testImplementation(libs.spigot.api)
     testImplementation(libs.log4j.core)
 }
 
