@@ -7,6 +7,7 @@ include(
     ":platform:bukkit",
     ":platform:standalone",
     ":plugin",
+    ":sdk:java",
     ":tests:fixtures:conflicting-plugin",
     ":tests:fixtures:plugins:deploymc-test-a",
     ":tests:fixtures:plugins:deploymc-test-broken-enable",
