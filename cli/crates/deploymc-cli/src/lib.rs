@@ -2,6 +2,8 @@
 
 use clap::{Parser, Subcommand};
 
+pub mod webhook;
+
 pub const CLI_NAME: &str = "deploymc";
 
 /// DeployMC command-line interface (pre-alpha).
