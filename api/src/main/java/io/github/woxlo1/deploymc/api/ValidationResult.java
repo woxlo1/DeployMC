@@ -30,6 +30,7 @@ public final class ValidationResult {
    * @param findings findings, copied defensively
    * @throws NullPointerException if the list or an element is {@code null}
    * @throws IllegalArgumentException if there are more than {@value #MAX_FINDINGS} findings
+   * @since 1.0.0
    */
   public ValidationResult(List<ValidationFinding> findings) {
     Objects.requireNonNull(findings, "findings");
@@ -48,6 +49,7 @@ public final class ValidationResult {
    * Returns an empty successful result.
    *
    * @return the shared empty result, never {@code null}
+   * @since 1.0.0
    */
   public static ValidationResult ok() {
     return OK;
@@ -58,6 +60,7 @@ public final class ValidationResult {
    *
    * @param findings findings, copied defensively
    * @return the result, never {@code null}
+   * @since 1.0.0
    */
   public static ValidationResult of(ValidationFinding... findings) {
     Objects.requireNonNull(findings, "findings");
@@ -68,6 +71,7 @@ public final class ValidationResult {
    * Returns the findings.
    *
    * @return an unmodifiable list, never {@code null}
+   * @since 1.0.0
    */
   public List<ValidationFinding> findings() {
     return findings;
@@ -77,6 +81,7 @@ public final class ValidationResult {
    * Returns whether any finding blocks the deployment.
    *
    * @return {@code true} when an {@link ValidationSeverity#ERROR} finding is present
+   * @since 1.0.0
    */
   public boolean hasErrors() {
     for (ValidationFinding finding : findings) {

@@ -39,6 +39,7 @@ public final class DeploymentOutcome {
    * @param finishedAtEpochMillis UTC epoch milliseconds, not negative
    * @throws NullPointerException if an argument or path is {@code null}
    * @throws IllegalArgumentException if a bound is exceeded or a path is malformed
+   * @since 1.0.0
    */
   public DeploymentOutcome(
       String deploymentId,
@@ -67,6 +68,7 @@ public final class DeploymentOutcome {
    * Returns the opaque deployment id.
    *
    * @return the id, never {@code null}
+   * @since 1.0.0
    */
   public String deploymentId() {
     return deploymentId;
@@ -76,6 +78,7 @@ public final class DeploymentOutcome {
    * Returns the terminal state.
    *
    * @return the state, never {@code null}
+   * @since 1.0.0
    */
   public DeploymentOutcomeState state() {
     return state;
@@ -85,6 +88,7 @@ public final class DeploymentOutcome {
    * Returns the sandbox-relative changed paths.
    *
    * @return an unmodifiable list, never {@code null}
+   * @since 1.0.0
    */
   public List<String> changedPaths() {
     return changedPaths;
@@ -94,6 +98,7 @@ public final class DeploymentOutcome {
    * Returns when the deployment finished.
    *
    * @return UTC epoch milliseconds, not negative
+   * @since 1.0.0
    */
   public long finishedAtEpochMillis() {
     return finishedAtEpochMillis;

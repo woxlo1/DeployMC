@@ -47,6 +47,7 @@ public final class ValidationContext {
    * @param attributes bounded non-secret metadata; copied defensively
    * @throws NullPointerException if an argument or an element is {@code null}
    * @throws IllegalArgumentException if a bound is exceeded or an id is malformed
+   * @since 1.0.0
    */
   public ValidationContext(
       String deploymentId,
@@ -86,6 +87,7 @@ public final class ValidationContext {
    * Returns the opaque deployment id.
    *
    * @return the id, never {@code null}
+   * @since 1.0.0
    */
   public String deploymentId() {
     return deploymentId;
@@ -95,6 +97,7 @@ public final class ValidationContext {
    * Returns the current platform description.
    *
    * @return the platform, never {@code null}
+   * @since 1.0.0
    */
   public PlatformInfo platform() {
     return platform;
@@ -104,6 +107,7 @@ public final class ValidationContext {
    * Returns the candidate files.
    *
    * @return an unmodifiable list, never {@code null}
+   * @since 1.0.0
    */
   public List<CandidateFile> files() {
     return files;
@@ -113,6 +117,7 @@ public final class ValidationContext {
    * Returns the bounded non-secret metadata.
    *
    * @return an unmodifiable map, never {@code null}
+   * @since 1.0.0
    */
   public Map<String, String> attributes() {
     return attributes;

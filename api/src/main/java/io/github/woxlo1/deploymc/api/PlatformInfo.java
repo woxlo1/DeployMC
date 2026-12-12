@@ -2,7 +2,13 @@ package io.github.woxlo1.deploymc.api;
 
 import java.util.Objects;
 
-/** Immutable description of the running server platform. */
+/**
+ * Immutable description of the running server platform.
+ *
+ * <p>All values are non-empty human-readable strings. The type is safe to share between threads.
+ *
+ * @since 1.0.0
+ */
 public final class PlatformInfo {
 
   private final String softwareName;
@@ -11,6 +17,18 @@ public final class PlatformInfo {
   private final String javaVersion;
   private final String operatingSystem;
 
+  /**
+   * Creates a platform description.
+   *
+   * @param softwareName server software name, for example {@code "Paper"}
+   * @param softwareVersion server software version
+   * @param minecraftVersion Minecraft version served by the platform
+   * @param javaVersion Java runtime version
+   * @param operatingSystem operating system description
+   * @throws NullPointerException if an argument is {@code null}
+   * @throws IllegalArgumentException if an argument is empty or blank
+   * @since 1.0.0
+   */
   public PlatformInfo(
       String softwareName,
       String softwareVersion,
@@ -24,22 +42,52 @@ public final class PlatformInfo {
     this.operatingSystem = requireText(operatingSystem, "operatingSystem");
   }
 
+  /**
+   * Returns the server software name.
+   *
+   * @return the name, never {@code null}
+   * @since 1.0.0
+   */
   public String softwareName() {
     return softwareName;
   }
 
+  /**
+   * Returns the server software version.
+   *
+   * @return the version, never {@code null}
+   * @since 1.0.0
+   */
   public String softwareVersion() {
     return softwareVersion;
   }
 
+  /**
+   * Returns the served Minecraft version.
+   *
+   * @return the version, never {@code null}
+   * @since 1.0.0
+   */
   public String minecraftVersion() {
     return minecraftVersion;
   }
 
+  /**
+   * Returns the Java runtime version.
+   *
+   * @return the version, never {@code null}
+   * @since 1.0.0
+   */
   public String javaVersion() {
     return javaVersion;
   }
 
+  /**
+   * Returns the operating system description.
+   *
+   * @return the description, never {@code null}
+   * @since 1.0.0
+   */
   public String operatingSystem() {
     return operatingSystem;
   }

@@ -18,6 +18,7 @@ public interface ApiRegistration extends AutoCloseable {
    * Returns the registration id supplied by the consumer.
    *
    * @return the non-empty id, never {@code null}
+   * @since 1.0.0
    */
   String id();
 
@@ -28,6 +29,7 @@ public interface ApiRegistration extends AutoCloseable {
    * registrations during shutdown.
    *
    * @return {@code true} while the registration is active
+   * @since 1.0.0
    */
   boolean isActive();
 
@@ -36,6 +38,8 @@ public interface ApiRegistration extends AutoCloseable {
    *
    * <p>After it returns, {@link #isActive()} reports {@code false} and the id may be registered
    * again.
+   *
+   * @since 1.0.0
    */
   @Override
   void close();

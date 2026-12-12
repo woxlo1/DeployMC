@@ -15,6 +15,7 @@ public interface ConfigSchema {
    * Returns the namespaced schema id.
    *
    * @return the id, never {@code null}
+   * @since 1.0.0
    */
   String id();
 
@@ -22,6 +23,7 @@ public interface ConfigSchema {
    * Returns the root node.
    *
    * @return the root, never {@code null}
+   * @since 1.0.0
    */
   SchemaNode root();
 }

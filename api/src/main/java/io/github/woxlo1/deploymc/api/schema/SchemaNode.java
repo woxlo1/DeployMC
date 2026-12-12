@@ -69,6 +69,7 @@ public final class SchemaNode {
    *
    * @param type node type, not {@code null}
    * @return a new mutable builder, never {@code null}
+   * @since 1.0.0
    */
   public static Builder builder(SchemaType type) {
     return new Builder(type);
@@ -78,6 +79,7 @@ public final class SchemaNode {
    * Returns the node type.
    *
    * @return the type, never {@code null}
+   * @since 1.0.0
    */
   public SchemaType type() {
     return type;
@@ -87,6 +89,7 @@ public final class SchemaNode {
    * Returns the optional description.
    *
    * @return the description, or {@code null}
+   * @since 1.0.0
    */
   public String description() {
     return description;
@@ -96,6 +99,7 @@ public final class SchemaNode {
    * Returns whether this node is required when it is an object property.
    *
    * @return the required flag
+   * @since 1.0.0
    */
   public boolean required() {
     return required;
@@ -105,6 +109,7 @@ public final class SchemaNode {
    * Returns ordered object properties.
    *
    * @return an unmodifiable map, empty when the type is not {@link SchemaType#OBJECT}
+   * @since 1.0.0
    */
   public Map<String, SchemaNode> properties() {
     return properties;
@@ -114,6 +119,7 @@ public final class SchemaNode {
    * Returns the array item schema.
    *
    * @return the item node, or {@code null} when the type is not {@link SchemaType#ARRAY}
+   * @since 1.0.0
    */
   public SchemaNode items() {
     return items;
@@ -123,6 +129,7 @@ public final class SchemaNode {
    * Returns the enum values.
    *
    * @return an unmodifiable list, empty when the type is not {@link SchemaType#ENUM}
+   * @since 1.0.0
    */
   public List<String> enumValues() {
     return enumValues;
@@ -132,6 +139,7 @@ public final class SchemaNode {
    * Returns the inclusive numeric minimum.
    *
    * @return the minimum, or {@code null}
+   * @since 1.0.0
    */
   public BigDecimal minimum() {
     return minimum;
@@ -141,6 +149,7 @@ public final class SchemaNode {
    * Returns the inclusive numeric maximum.
    *
    * @return the maximum, or {@code null}
+   * @since 1.0.0
    */
   public BigDecimal maximum() {
     return maximum;
@@ -150,6 +159,7 @@ public final class SchemaNode {
    * Returns the inclusive length minimum for strings or array items.
    *
    * @return the minimum, or {@code null}
+   * @since 1.0.0
    */
   public Integer minLength() {
     return minLength;
@@ -159,6 +169,7 @@ public final class SchemaNode {
    * Returns the inclusive length maximum for strings or array items.
    *
    * @return the maximum, or {@code null}
+   * @since 1.0.0
    */
   public Integer maxLength() {
     return maxLength;
@@ -168,6 +179,7 @@ public final class SchemaNode {
    * Returns the depth of this subtree, counting this node as one.
    *
    * @return a value between 1 and {@link #MAX_DEPTH}
+   * @since 1.0.0
    */
   public int depth() {
     return depth;
@@ -258,6 +270,7 @@ public final class SchemaNode {
      * @param value description, at most {@value SchemaNode#MAX_DESCRIPTION_LENGTH} characters, or
      *     {@code null}
      * @return this builder
+     * @since 1.0.0
      */
     public Builder description(String value) {
       this.description =
@@ -272,6 +285,7 @@ public final class SchemaNode {
      *
      * @param value required flag
      * @return this builder
+     * @since 1.0.0
      */
     public Builder required(boolean value) {
       this.required = value;
@@ -285,6 +299,7 @@ public final class SchemaNode {
      * @param node property schema, not {@code null}
      * @return this builder
      * @throws IllegalArgumentException if the name is invalid or already present
+     * @since 1.0.0
      */
     public Builder property(String name, SchemaNode node) {
       String key = Checks.requireText(name, "property name", MAX_PROPERTY_NAME_LENGTH);
@@ -305,6 +320,7 @@ public final class SchemaNode {
      *
      * @param node item schema, not {@code null}
      * @return this builder
+     * @since 1.0.0
      */
     public Builder items(SchemaNode node) {
       this.items = Objects.requireNonNull(node, "node");
@@ -316,6 +332,7 @@ public final class SchemaNode {
      *
      * @param value non-empty value, at most 256 characters
      * @return this builder
+     * @since 1.0.0
      */
     public Builder enumValue(String value) {
       if (enumValues.size() >= MAX_ENUM_VALUES) {
@@ -331,6 +348,7 @@ public final class SchemaNode {
      *
      * @param value minimum, not {@code null}
      * @return this builder
+     * @since 1.0.0
      */
     public Builder minimum(BigDecimal value) {
       this.minimum = Objects.requireNonNull(value, "value");
@@ -342,6 +360,7 @@ public final class SchemaNode {
      *
      * @param value maximum, not {@code null}
      * @return this builder
+     * @since 1.0.0
      */
     public Builder maximum(BigDecimal value) {
       this.maximum = Objects.requireNonNull(value, "value");
@@ -353,6 +372,7 @@ public final class SchemaNode {
      *
      * @param value non-negative minimum
      * @return this builder
+     * @since 1.0.0
      */
     public Builder minLength(int value) {
       if (value < 0) {
@@ -367,6 +387,7 @@ public final class SchemaNode {
      *
      * @param value non-negative maximum
      * @return this builder
+     * @since 1.0.0
      */
     public Builder maxLength(int value) {
       if (value < 0) {
@@ -382,6 +403,7 @@ public final class SchemaNode {
      * @return the node, never {@code null}
      * @throws IllegalArgumentException if members do not match the node type, bounds are
      *     inconsistent, or the subtree is deeper than {@link SchemaNode#MAX_DEPTH}
+     * @since 1.0.0
      */
     public SchemaNode build() {
       validateMembers();

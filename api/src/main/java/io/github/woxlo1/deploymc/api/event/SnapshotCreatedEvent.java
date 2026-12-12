@@ -20,6 +20,7 @@ public interface SnapshotCreatedEvent extends ApiEvent {
    * Returns the opaque snapshot id.
    *
    * @return the id, never {@code null}
+   * @since 1.0.0
    */
   String snapshotId();
 
@@ -27,6 +28,7 @@ public interface SnapshotCreatedEvent extends ApiEvent {
    * Returns the sandbox-relative path the snapshot covers, when the event is path-specific.
    *
    * @return an unmodifiable optional path, never {@code null}
+   * @since 1.0.0
    */
   Optional<String> path();
 
@@ -37,6 +39,7 @@ public interface SnapshotCreatedEvent extends ApiEvent {
    * @param path sandbox-relative path, or {@code null} when the snapshot is not path-specific
    * @param occurredAtEpochMillis UTC epoch milliseconds, not negative
    * @return the event, never {@code null}
+   * @since 1.0.0
    */
   static SnapshotCreatedEvent of(String snapshotId, String path, long occurredAtEpochMillis) {
     return new SnapshotCreatedEventValue(snapshotId, path, occurredAtEpochMillis);

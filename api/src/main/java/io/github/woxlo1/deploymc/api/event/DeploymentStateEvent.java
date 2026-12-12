@@ -19,6 +19,7 @@ public interface DeploymentStateEvent extends ApiEvent {
    * Returns the opaque deployment id.
    *
    * @return the id, never {@code null}
+   * @since 1.0.0
    */
   String deploymentId();
 
@@ -28,6 +29,7 @@ public interface DeploymentStateEvent extends ApiEvent {
    * <p>The value is machine-readable and opaque to consumers other than comparison and display.
    *
    * @return the state name, never {@code null}
+   * @since 1.0.0
    */
   String state();
 
@@ -38,6 +40,7 @@ public interface DeploymentStateEvent extends ApiEvent {
    * @param state current stable state name, at most 64 characters
    * @param occurredAtEpochMillis UTC epoch milliseconds, not negative
    * @return the event, never {@code null}
+   * @since 1.0.0
    */
   static DeploymentStateEvent of(String deploymentId, String state, long occurredAtEpochMillis) {
     return new DeploymentStateEventValue(deploymentId, state, occurredAtEpochMillis);

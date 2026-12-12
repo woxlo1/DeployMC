@@ -19,6 +19,7 @@ public interface ServerRestartingEvent extends ApiEvent {
    * Returns the stable reason code.
    *
    * @return the reason code, never {@code null}
+   * @since 1.0.0
    */
   String reasonCode();
 
@@ -28,6 +29,7 @@ public interface ServerRestartingEvent extends ApiEvent {
    * @param reasonCode stable non-secret reason code, at most 128 characters
    * @param occurredAtEpochMillis UTC epoch milliseconds, not negative
    * @return the event, never {@code null}
+   * @since 1.0.0
    */
   static ServerRestartingEvent of(String reasonCode, long occurredAtEpochMillis) {
     return new ServerRestartingEventValue(reasonCode, occurredAtEpochMillis);

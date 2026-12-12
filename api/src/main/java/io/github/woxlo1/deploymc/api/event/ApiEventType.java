@@ -11,12 +11,19 @@ import java.util.Optional;
  * @since 1.0.0
  */
 public enum ApiEventType {
+  /** A deployment entered a new state. */
   DEPLOYMENT_STATE("deployment.state"),
+  /** A deployment reached a terminal state. */
   DEPLOYMENT_COMPLETED("deployment.completed"),
+  /** A snapshot was created. */
   SNAPSHOT_CREATED("snapshot.created"),
+  /** A snapshot was restored. */
   SNAPSHOT_RESTORED("snapshot.restored"),
+  /** A sandbox file changed. */
   FILE_CHANGED("file.changed"),
+  /** A non-secret server notice was published. */
   SERVER_NOTICE("server.notice"),
+  /** The server is about to restart. */
   SERVER_RESTARTING("server.restarting");
 
   private final String code;
@@ -29,6 +36,7 @@ public enum ApiEventType {
    * Returns the stable dotted code delivered by {@link ApiEvent#type()}.
    *
    * @return the code, never {@code null}
+   * @since 1.0.0
    */
   public String code() {
     return code;
@@ -39,6 +47,7 @@ public enum ApiEventType {
    *
    * @param code candidate code, may be {@code null}
    * @return the matching type, or empty for an unknown or {@code null} code
+   * @since 1.0.0
    */
   public static Optional<ApiEventType> fromCode(String code) {
     if (code == null) {

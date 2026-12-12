@@ -19,6 +19,7 @@ public interface ServerNoticeEvent extends ApiEvent {
    * Returns the stable notice code.
    *
    * @return the code, never {@code null}
+   * @since 1.0.0
    */
   String code();
 
@@ -26,6 +27,7 @@ public interface ServerNoticeEvent extends ApiEvent {
    * Returns bounded English prose for humans.
    *
    * @return the message, never {@code null}
+   * @since 1.0.0
    */
   String message();
 
@@ -36,6 +38,7 @@ public interface ServerNoticeEvent extends ApiEvent {
    * @param message non-secret prose, at most 1024 characters
    * @param occurredAtEpochMillis UTC epoch milliseconds, not negative
    * @return the event, never {@code null}
+   * @since 1.0.0
    */
   static ServerNoticeEvent of(String code, String message, long occurredAtEpochMillis) {
     return new ServerNoticeEventValue(code, message, occurredAtEpochMillis);

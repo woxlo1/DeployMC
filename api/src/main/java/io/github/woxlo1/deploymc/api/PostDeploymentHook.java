@@ -19,6 +19,7 @@ public interface PostDeploymentHook {
    * Observes a finished deployment.
    *
    * @param outcome immutable outcome, never {@code null}
+   * @since 1.0.0
    */
   void afterDeployment(DeploymentOutcome outcome);
 }

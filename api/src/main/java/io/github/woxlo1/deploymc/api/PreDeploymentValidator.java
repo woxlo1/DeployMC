@@ -21,6 +21,7 @@ public interface PreDeploymentValidator {
    *
    * @param context immutable snapshot of the candidate, never {@code null}
    * @return findings; never return {@code null} in a correct implementation
+   * @since 1.0.0
    */
   ValidationResult validate(ValidationContext context);
 }

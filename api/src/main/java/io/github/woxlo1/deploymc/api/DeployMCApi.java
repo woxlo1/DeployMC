@@ -28,6 +28,7 @@ public final class DeployMCApi {
    * placeholder implementation.
    *
    * @return the registered service, or empty
+   * @since 1.0.0
    */
   public static Optional<DeployMCService> service() {
     return ApiServiceLookup.service();
