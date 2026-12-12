@@ -21,6 +21,11 @@ for at least one minor release, and is listed here before removal.
 - `GET /api/v1/deployments` accepts optional `cursor` and `limit` query parameters and returns
   `nextCursor` in `DeploymentList`. Records are ordered newest first by creation time, then by
   opaque id, and a malformed cursor is `request.invalid-cursor`.
+- Webhook management: `GET /api/v1/webhooks`, `POST /api/v1/webhooks`,
+  `DELETE /api/v1/webhooks/{id}`, `POST /api/v1/webhooks/{id}/test`, and
+  `GET /api/v1/webhooks/{id}/deliveries`, all requiring `webhooks.manage`. The registration
+  signing secret is returned exactly once by the create response and never by a listing,
+  delivery record, audit record, or log.
 
 ### Changed
 
