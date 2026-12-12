@@ -48,6 +48,14 @@ public final class WebhookDelivery {
                   "createdAt",
                   "updatedAt",
                   "nextAttemptAt")));
+  private static final Set<String> KEYS_WITH_REDELIVERY;
+
+  static {
+    Set<String> keys = new HashSet<String>(KEYS);
+    keys.add("redeliveryOf");
+    KEYS_WITH_REDELIVERY = Collections.unmodifiableSet(keys);
+  }
+
   private static final Pattern FAILURE_CODE = Pattern.compile("[a-z][a-z0-9._-]{0,63}");
 
   private final String id;
@@ -60,6 +68,7 @@ public final class WebhookDelivery {
   private final Instant createdAt;
   private final Instant updatedAt;
   private final Instant nextAttemptAt;
+  private final String redeliveryOf;
 
   private WebhookDelivery(
       String id,
@@ -71,7 +80,8 @@ public final class WebhookDelivery {
       String failureCode,
       Instant createdAt,
       Instant updatedAt,
-      Instant nextAttemptAt) {
+      Instant nextAttemptAt,
+      String redeliveryOf) {
     this.id = id;
     this.webhookId = webhookId;
     this.eventId = eventId;
@@ -82,6 +92,7 @@ public final class WebhookDelivery {
     this.createdAt = createdAt;
     this.updatedAt = updatedAt;
     this.nextAttemptAt = nextAttemptAt;
+    this.redeliveryOf = redeliveryOf;
   }
 
   /** Creates a validated delivery record. */
@@ -96,6 +107,38 @@ public final class WebhookDelivery {
       Instant createdAt,
       Instant updatedAt,
       Instant nextAttemptAt) {
+    return create(
+        id,
+        webhookId,
+        eventId,
+        state,
+        attempts,
+        lastStatusCode,
+        failureCode,
+        createdAt,
+        updatedAt,
+        nextAttemptAt,
+        null);
+  }
+
+  /**
+   * Creates a validated delivery record, optionally linked to the delivery it re-sends.
+   *
+   * <p>{@code redeliveryOf} is either {@code null} or the bounded id of another delivery. A record
+   * never references itself, and a redelivery keeps the same link for its whole retry lifetime.
+   */
+  public static WebhookDelivery create(
+      String id,
+      String webhookId,
+      String eventId,
+      State state,
+      int attempts,
+      int lastStatusCode,
+      String failureCode,
+      Instant createdAt,
+      Instant updatedAt,
+      Instant nextAttemptAt,
+      String redeliveryOf) {
     if (id == null || !WebhookJson.DELIVERY_ID.matcher(id).matches()) {
       throw WebhookJson.invalid("id");
     }
@@ -114,6 +157,7 @@ public final class WebhookDelivery {
     if (createdAt == null || updatedAt == null || nextAttemptAt == null) {
       throw WebhookJson.invalid("timestamp");
     }
+    requireRedeliveryOf(id, redeliveryOf);
     return new WebhookDelivery(
         id,
         webhookId,
@@ -124,7 +168,8 @@ public final class WebhookDelivery {
         failureCode,
         createdAt,
         updatedAt,
-        nextAttemptAt);
+        nextAttemptAt,
+        redeliveryOf);
   }
 
   /**
@@ -133,7 +178,8 @@ public final class WebhookDelivery {
   public static WebhookDelivery parse(byte[] json) {
     String source = WebhookJson.decode(json, MAX_SERIALIZED_BYTES);
     Map<String, Object> values = AuditJson.parseObject(source);
-    if (!KEYS.equals(values.keySet())) {
+    Set<String> keys = values.keySet();
+    if (!KEYS.equals(keys) && !KEYS_WITH_REDELIVERY.equals(keys)) {
       throw WebhookJson.invalid("keys");
     }
     String id = WebhookJson.requireId(values.get("id"), WebhookJson.DELIVERY_ID, "id");
@@ -155,8 +201,14 @@ public final class WebhookDelivery {
     Instant updatedAt = WebhookJson.requireTimestamp(values.get("updatedAt"), "updatedAt");
     Instant nextAttemptAt =
         WebhookJson.requireTimestamp(values.get("nextAttemptAt"), "nextAttemptAt");
+    String redeliveryOf =
+        keys.contains("redeliveryOf")
+            ? WebhookJson.requireId(
+                values.get("redeliveryOf"), WebhookJson.DELIVERY_ID, "redeliveryOf")
+            : null;
     requireStatusCode(lastStatusCode);
     requireFailureCode(failureCode);
+    requireRedeliveryOf(id, redeliveryOf);
     WebhookJson.requireCanonical(source, values);
     return new WebhookDelivery(
         id,
@@ -168,7 +220,8 @@ public final class WebhookDelivery {
         failureCode,
         createdAt,
         updatedAt,
-        nextAttemptAt);
+        nextAttemptAt,
+        redeliveryOf);
   }
 
   public String id() {
@@ -211,6 +264,16 @@ public final class WebhookDelivery {
     return nextAttemptAt;
   }
 
+  /**
+   * The delivery this record re-sends, or {@code null} for an original delivery.
+   *
+   * <p>Only one record may reference a given original, so following this link from an original
+   * reaches at most one redelivery.
+   */
+  public String redeliveryOf() {
+    return redeliveryOf;
+  }
+
   /** Serializes this record to canonical JSON. */
   public String toJson() {
     Map<String, Object> values = new LinkedHashMap<String, Object>();
@@ -224,6 +287,9 @@ public final class WebhookDelivery {
     values.put("createdAt", createdAt.toString());
     values.put("updatedAt", updatedAt.toString());
     values.put("nextAttemptAt", nextAttemptAt.toString());
+    if (redeliveryOf != null) {
+      values.put("redeliveryOf", redeliveryOf);
+    }
     String json = AuditJson.canonical(values);
     WebhookJson.requireSize(json, MAX_SERIALIZED_BYTES);
     return json;
@@ -249,6 +315,15 @@ public final class WebhookDelivery {
     if (failureCode == null
         || (!failureCode.isEmpty() && !FAILURE_CODE.matcher(failureCode).matches())) {
       throw WebhookJson.invalid("failureCode");
+    }
+  }
+
+  private static void requireRedeliveryOf(String id, String redeliveryOf) {
+    if (redeliveryOf == null) {
+      return;
+    }
+    if (!WebhookJson.DELIVERY_ID.matcher(redeliveryOf).matches() || redeliveryOf.equals(id)) {
+      throw WebhookJson.invalid("redeliveryOf");
     }
   }
 }
