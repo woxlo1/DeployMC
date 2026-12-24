@@ -1,9 +1,11 @@
 # Handoff
 
-Last updated: 2026-12-05. Read [AGENTS.md](../../AGENTS.md) first, then this file and
+Last updated: 2026-12-24. Read [AGENTS.md](../../AGENTS.md) first, then this file and
 [project status](project-status.md).
 
 ## What was just done
+
+- WP-7.3 implementation merged in PRs #331, #333, #334, and #335. This final evidence PR updates the status pages and closes issue #89 on merge. Java 8 public extension contracts, registry, Bukkit ServicesManager lifecycle, bounded validator/hook/event pipelines, doclint, a checked-in `javap -public -s` signature gate, and `examples/java-api-plugin/` exist. The signature gate is not japicmp, and Maven Central plumbing/dry-run remains blocked by D-003. Product deployment/host paths do not invoke the pipelines; no running-server, Bukkit-mock, browser, E2E, full-integration, or in-game evidence exists. Next issue in order is #90, subject to owner direction.
 
 - Issue #88 WP-7.2 webhooks is complete with this final evidence PR. PRs #324-#330 added Java 8 `core.webhook` (SSRF-safe target validation, HMAC-SHA256 signatures, bounded event/payload/delivery models, registration model and stores, retry/backoff dispatcher with dead-letter, delivery log, one-hop redelivery, audit callback), signature samples in TypeScript, Python, Java, and Rust with a shared verification guide, and the authenticated `/api/v1/webhooks` REST routes with Bukkit host wiring. All routes require `webhooks.manage`; the signing secret is returned once on create and never listed. Local `node tools/build/verify-all.cjs` 8/8 PASS, Spotless, commitlint, and `git diff --check` passed; Java 1030 tests (0 failures, 0 errors, 4 skipped) and Web 47 files / 345 tests. Server-free: no real webhook receiver, running server, Web UI consumer, browser, or product event source. `WebhookHttpSender` still has a residual DNS-rebinding window because it connects by hostname after validation. D-001/D-002 unchanged.
 

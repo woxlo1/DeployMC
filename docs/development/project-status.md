@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-12 (WP-7.2 webhooks merged). GitHub merge evidence below was verified
+Last updated: 2026-12-24 (WP-7.3 final evidence prepared). GitHub merge evidence below was verified
 against `main` through `124e372`; PR #215 remains recorded below. All PART 35 fixtures are merged
 with local and post-merge evidence; issue #115 is complete.
 All PART 33 algorithm regression suites are merged; issue #116 is complete. All PART 36 observability
@@ -62,6 +62,8 @@ filter language in PR #305 at `dac0dac`; this final evidence PR closes issue #82
 closes issue #84. WP-6.5 merged the console UI in PR #312 at `4d38764`; this final evidence PR
 closes issue #85. WP-6.6 merged load and robustness tests in PR #314 at `1749cb4`; this final
 evidence PR closes issue #86. WP-7.1 merged its API consolidation stages in PR #317, #318, #319, #320, #321, and #322; this final evidence PR closes issue #87. WP-7.2 merged its webhook stages in PR #324, #325, #326, #327, #328, #329, and #330; this final evidence PR closes issue #88.
+
+WP-7.3 merged its Java API contract in PR #331, extension contracts and Bukkit registration in #333, callback and event pipelines in #334, and Javadoc, signature checks, and a sample plugin in #335. This final evidence PR closes issue #89 after merge. The `javap -public -s` signature baseline is narrower than the planned japicmp gate. Maven Central publication plumbing and dry-run remain blocked by D-003. No product deployment/host path invokes the API pipelines, and no running-server or full-integration evidence exists. No release is claimed.
 
 This is the session-level status page. For per-component facts use
 [implementation status](implementation-status.md); for intended design use the
@@ -2202,7 +2204,8 @@ changed; no required check, gate, manifest, or lockfile was changed. #27 and #35
 awaiting the owner decision recorded as D-009 in [decisions-pending.md](decisions-pending.md#open).
 No running server, browser, E2E run, full integration suite, or in-game command consumed the triage.
 
-WP-5.4 merged PR #283 at  d626a1, rebase-merged PR #284 at 0c1875, and closes issue #75 with this final evidence PR. core.bundle server-free Java 8 BundleDeployer + BundleResult implement deploymc-bundle.json, all-or-nothing, snapshot-linked, reverse-order verified rollback, RESTART_PENDING, NOT_RUN health checks, SAFE_STATE; health-checks/est-route/cli/github-action remain NOT_IMPLEMENTED. Local 4 checks + lint:bundle + check-bundle + erify-all 8/8 PASS; PR #284 all checks pass; post-merge CI 46873714921, CodeQL 46873714859, Scorecard 46873714856 success. No health-check execution, restart orchestration, REST/CLI/Action, server/E2E/in-game evidence; D-001/D-002 unchanged.
+WP-5.4 merged PR #283 at  d626a1, rebase-merged PR #284 at 0c1875, and closes issue #75 with this final evidence PR. core.bundle server-free Java 8 BundleDeployer + BundleResult implement deploymc-bundle.json, all-or-nothing, snapshot-linked, reverse-order verified rollback, RESTART_PENDING, NOT_RUN health checks, SAFE_STATE; health-checks/
+est-route/cli/github-action remain NOT_IMPLEMENTED. Local 4 checks + lint:bundle + check-bundle + erify-all 8/8 PASS; PR #284 all checks pass; post-merge CI 46873714921, CodeQL 46873714859, Scorecard 46873714856 success. No health-check execution, restart orchestration, REST/CLI/Action, server/E2E/in-game evidence; D-001/D-002 unchanged.
 
 ## WP-5.5 Restart orchestration (issue #76)
 
