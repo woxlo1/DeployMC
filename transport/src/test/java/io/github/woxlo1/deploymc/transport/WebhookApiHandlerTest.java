@@ -63,7 +63,7 @@ class WebhookApiHandlerTest {
         AuditStore.open(
             tempDir.resolve("audit"),
             AuditConfig.of("audit", 1024L * 1024L, 365, AuditConfig.FsyncPolicy.RECORD, 1),
-            CLOCK);
+            Clock.systemUTC());
     sender = new FakeSender();
     RbacEvaluator rbac = RbacTestSupport.permitAll();
     WebhookDispatcher dispatcher =
@@ -117,7 +117,7 @@ class WebhookApiHandlerTest {
 
   @Test
   void createsAndListsWithoutLeakingTheSecret() throws Exception {
-    HttpResponse created = create("[deployment.state]", true);
+    HttpResponse created = create("[\"deployment.state\"]", true);
 
     assertEquals(201, created.status());
     assertEquals(WebhookApiHandler.PREFIX + "/" + idOf(created), header(created, "location"));
@@ -147,11 +147,11 @@ class WebhookApiHandlerTest {
 
   @Test
   void deletesAndRejectsUnknownIds() throws Exception {
-    String id = idOf(create("[file.changed]", true));
+    String id = idOf(create("[\"file.changed\"]", true));
 
     HttpResponse deleted =
         handler.handle(request(ACTOR, "DELETE", WebhookApiHandler.PREFIX + "/" + id, "", null));
-    assertEquals(204, deleted.status());
+    assertEquals(204, deleted.status(), new String(deleted.body(), StandardCharsets.UTF_8));
     assertTrue(registrations.list().isEmpty());
 
     HttpResponse unknown =
@@ -162,12 +162,12 @@ class WebhookApiHandlerTest {
 
   @Test
   void sendsATestEventAndListsTheDelivery() throws Exception {
-    String id = idOf(create("[deployment.state]", true));
+    String id = idOf(create("[\"deployment.state\"]", true));
 
     HttpResponse tested =
         handler.handle(
             request(ACTOR, "POST", WebhookApiHandler.PREFIX + "/" + id + "/test", "", new byte[0]));
-    assertEquals(200, tested.status());
+    assertEquals(200, tested.status(), new String(tested.body(), StandardCharsets.UTF_8));
     YamlValue result = parse(tested);
     assertEquals("DELIVERED", result.get("state").raw());
     assertEquals(1L, result.get("attempts").raw());
@@ -192,7 +192,7 @@ class WebhookApiHandlerTest {
   void paginatesRegistrationsWithABoundCursor() throws Exception {
     List<String> ids = new ArrayList<String>();
     for (int index = 0; index < 3; index++) {
-      ids.add(idOf(create("[file.changed]", true)));
+      ids.add(idOf(create("[\"file.changed\"]", true)));
     }
 
     HttpResponse first =
@@ -220,7 +220,7 @@ class WebhookApiHandlerTest {
 
   @Test
   void auditsMutationsWithoutRecordingTheSecretOrTheTarget() throws Exception {
-    HttpResponse created = create("[deployment.state]", true);
+    HttpResponse created = create("[\"deployment.state\"]", true);
     String id = idOf(created);
     String secret = (String) parse(created).get("secret").raw();
     handler.handle(
@@ -251,6 +251,7 @@ class WebhookApiHandlerTest {
   }
 
   private static String idOf(HttpResponse response) throws ConfigException {
+    assertEquals(201, response.status(), new String(response.body(), StandardCharsets.UTF_8));
     return (String) parse(response).get("id").raw();
   }
 
