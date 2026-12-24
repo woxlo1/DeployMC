@@ -309,10 +309,13 @@ Additional rules:
   manifest. Capability discovery uses `ServerInfo.capabilities()`; an unknown capability is
   `CapabilityState.UNKNOWN` and must be treated as unavailable.
 
-### 6.1 japicmp gate
+### 6.1 Compatibility gate
 
-CI compares the current artifact against the last released baseline with japicmp. The gate is not
-configured today.
+CI currently runs `:api:apiSignatureCheck` against the checked-in `javap -public -s` baseline in
+`api/baseline/api-signatures.txt`. `:api:dumpApiBaseline` refreshes that baseline for review. This
+checks the public binary signature surface, but is not japicmp and does not establish full source or
+binary compatibility. No released baseline JAR exists yet; the japicmp gate described below remains
+planned for when a released artifact can serve as the baseline.
 
 - Baseline: the most recent released `api` artifact, resolved from the repository (or a checked-in
   baseline JAR when the repository is unavailable in CI).
@@ -340,8 +343,7 @@ fails the build on errors. Javadoc is published with the artifact.
 
 Examples are part of the contract, not decoration:
 
-- A sample third-party plugin lives in `examples/java-api-plugin/` (planned; `examples/` currently
-  contains only the Cloudflare Tunnel example).
+- A sample third-party plugin lives in `examples/java-api-plugin/`.
 - Every snippet in the README and Javadoc is compiled by a test source set, not copy-pasted.
 - Examples show registry lookup first, registration, unregistration in `onDisable`, and handling an
   absent service.
@@ -369,7 +371,8 @@ The contract is satisfied only when all of the following exist and run in CI:
    invalid input.
 2. Contract tests for registration: duplicate id, count bound, close idempotency, callback
    isolation, validator fail-closed behavior, and event queue overflow.
-3. A japicmp gate against the last released baseline.
+3. A public-surface signature gate against the checked-in baseline; japicmp remains pending a
+   released baseline artifact.
 4. A Javadoc build with doclint.
 5. Compilation of the sample plugin and every documentation snippet.
 6. An API surface report checked into the repository so a reviewer can see additions and removals.
@@ -379,7 +382,7 @@ Passing unit tests would not prove that a platform registers the service correct
 
 ## 10. Implemented / not implemented
 
-This table reflects the current `api/` module at the time of this contract. "Implemented" means the
+This table reflects the merged WP-7.3 source through PR #335. "Implemented" means the
 source exists and compiles as part of the Java build; it does not mean a running server uses it.
 
 | Surface | Status | Evidence |
@@ -387,22 +390,22 @@ source exists and compiles as part of the Java build; it does not mean a running
 | `CapabilityState` enum with `isAvailable()` | **Implemented** | `api/src/main/java/io/github/woxlo1/deploymc/api/CapabilityState.java` |
 | `PlatformInfo` immutable value object | **Implemented** | `api/src/main/java/io/github/woxlo1/deploymc/api/PlatformInfo.java` |
 | `ServerInfo` immutable value object with capability lookup | **Implemented** | `api/src/main/java/io/github/woxlo1/deploymc/api/ServerInfo.java` |
-| `DeployMCService.serverInfo()` declaration | **Implemented as an interface only** | `api/src/main/java/io/github/woxlo1/deploymc/api/DeployMCService.java`; no runtime provider exists |
-| `DeployMCService.javaApiVersion()` | **Not implemented** | Not in the current interface |
-| Validator, hook, schema, and subscription registration methods | **Not implemented** | Not in the current interface |
-| `ApiRegistration`, `PreDeploymentValidator`, `ValidationContext`, `ValidationResult`, `ValidationFinding`, `CandidateFile` | **Not implemented** | No source |
-| `PostDeploymentHook`, `DeploymentOutcome` | **Not implemented** | No source |
-| `ConfigSchema`, `SchemaNode`, `SchemaType` | **Not implemented** | No source |
-| `EventFilter`, `EventConsumer`, `ApiEvent`, event payload types | **Not implemented** | No source; no event package |
-| `DeployMCApi` static accessor | **Not implemented** | No source |
-| Platform service-registry registration | **Not implemented** | No `ServicesManager` registration for `DeployMCService` exists in any platform adapter |
-| Event delivery pipeline | **Not implemented** | No source |
-| japicmp compatibility gate | **Not implemented** | No japicmp configuration in the Gradle build |
-| Javadoc doclint gate and `package-info.java` | **Not implemented** | No `package-info.java`; no javadoc configuration |
-| Sample third-party plugin and compiled snippets | **Not implemented** | `examples/` contains only `cloudflare-tunnel` |
+| `DeployMCService.serverInfo()` and `javaApiVersion()` | **Implemented** | `api/src/main/java/io/github/woxlo1/deploymc/api/DeployMCService.java` |
+| Validator, hook, schema, and subscription registration methods | **Implemented** | `DeployMCService` and `api/internal/` registry; deployment and host paths do not invoke the pipelines yet |
+| `ApiRegistration`, `PreDeploymentValidator`, `ValidationContext`, `ValidationResult`, `ValidationFinding`, `CandidateFile` | **Implemented** | `api/src/main/java/io/github/woxlo1/deploymc/api/` |
+| `PostDeploymentHook`, `DeploymentOutcome` | **Implemented** | `api/src/main/java/io/github/woxlo1/deploymc/api/` |
+| `ConfigSchema`, `SchemaNode`, `SchemaType` | **Implemented** | `api/src/main/java/io/github/woxlo1/deploymc/api/schema/` |
+| `EventFilter`, `EventConsumer`, `ApiEvent`, event payload types | **Implemented** | `api/src/main/java/io/github/woxlo1/deploymc/api/event/` and delivery pipeline |
+| `DeployMCApi` static accessor | **Implemented** | `api/src/main/java/io/github/woxlo1/deploymc/api/DeployMCApi.java` |
+| Platform service-registry registration | **Implemented in Bukkit** | `platform/bukkit` registers the service with `ServicesManager`; no running-server evidence |
+| Event delivery pipeline | **Implemented; not product-wired** | Bounded queue and callback tests in `api/`; no product event publisher invokes it |
+| Public-surface signature gate | **Implemented** | `:api:apiSignatureCheck` uses checked-in `javap -public -s` signatures; `:api:dumpApiBaseline` refreshes them |
+| japicmp compatibility gate | **Not implemented** | No released baseline JAR exists; signature gate is narrower than japicmp |
+| Javadoc doclint gate and `package-info.java` | **Implemented** | `api/build.gradle.kts` makes `check` depend on Javadoc with doclint; exported packages have descriptors |
+| Sample third-party plugin and compiled snippets | **Implemented** | `examples/java-api-plugin/` builds and tests the sample |
 | Maven Central publication plumbing | **Not implemented** | No `maven-publish` configuration; D-003 is open |
-| Java 8 compilation of the module | **Implemented; not re-run in this change** | Root Gradle `options.release = 8`; `verifyJava8` checks class-file major version |
-| Unit tests for the existing value objects | **Implemented; not re-run in this change** | `api/src/test/java/.../CapabilityStateTest.java`, `PlatformInfoTest.java`, `ServerInfoTest.java` |
+| Java 8 compilation of the module | **Implemented** | Root Gradle `options.release = 8`; `verifyJava8` checks class-file major version |
+| Unit and contract tests | **Implemented for the merged surfaces** | `api/src/test/` covers values, registry, callbacks, and delivery; no running-server evidence |
 
 ## 11. Open questions
 
