@@ -2219,3 +2219,6 @@ WP-5.6 contract PR #289 `acaf86188cd9329beae908a8d0ce60cdbea93eef`; implementati
 
 WP-5.7 contract PR #292 `17492ed`; implementation PR #293 `592ff9c`; this final evidence PR closes #78. Java 8 `core.rollback`; `AutomaticRollback`, exact restoration + verification `RollbackService`, `RollbackPolicy`, `RollbackPlan`, `RollbackOperation`, `RollbackProgress`, `RollbackRestart`, `RollbackResult`, `RollbackStatus`, persisted `BootLoopGuard`, `SAFE_STATE`, authorized human `SafeStateService.acknowledge`, `SafeStateAcknowledgment`; EN/JA; manual offline recovery. `ROLLBACK_FAILED`, `SAFE_STATE`, `UNKNOWN`, `NOT_RUN`, `NOT_IMPLEMENTED`, `TIMEOUT`, `FAILED`, `RESTARTING`, `RESTART_PENDING`, `RESTORED`, `VERIFYING` no success; no automatic restart/retry/resume/clear/ack; `SAFE_STATE` no target writes; no WP-5.4/WP-5.6 change; no platform wiring/running server/full integration/real restart/supervisor/real snapshot/release claim. Post-merge `47454903731`, `47454903778`, `47454903769`. D-001/D-002 unchanged; `listfiles.txt` untouched.
 
+## WP-7.4 TypeScript SDK
+
+PR #341 merged at `e1ea725`. TypeScript SDK implementation and bounded local evidence are complete; npm publication and live runtime validation remain unclaimed pending D-003.
