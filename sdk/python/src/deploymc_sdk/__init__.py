@@ -7,6 +7,7 @@ from deploymc_sdk.webhook import (
     sign_webhook,
     verify_webhook_signature,
 )
+from deploymc_sdk.client import ApiResponse, AsyncDeployMCClient, DeployMCClient, DeployMCError
 
 __all__ = [
     "HEADER_NAME",
@@ -15,4 +16,8 @@ __all__ = [
     "ConfigError",
     "sign_webhook",
     "verify_webhook_signature",
+    "ApiResponse",
+    "AsyncDeployMCClient",
+    "DeployMCClient",
+    "DeployMCError",
 ]

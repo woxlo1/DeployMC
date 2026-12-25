@@ -1,7 +1,7 @@
 # DeployMC Python SDK
 
-Python client SDK for DeployMC. This is a Phase 0 skeleton: it validates and normalizes client
-configuration. It does not perform HTTP requests yet.
+Python client SDK for DeployMC. It provides dependency-free synchronous and asyncio clients,
+typed redacted errors, bounded cursor pagination, and webhook signature helpers.
 
 ## Commands
 
