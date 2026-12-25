@@ -4,10 +4,24 @@
   "version": "0.1.0",
   "description": "DeployMC TypeScript SDK samples (pre-alpha)",
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
+    }
+  },
+  "types": "./dist/esm/index.d.ts",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test src/webhookSignature.test.ts"
+    "test": "node --test --experimental-strip-types src/webhookSignature.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "npm run clean && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/write-cjs-package.mjs",
+    "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\""
+  },
+  "devDependencies": {
+    "typescript": "5.7.2"
   }
 }
