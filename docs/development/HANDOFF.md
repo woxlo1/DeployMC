@@ -896,3 +896,6 @@ and data stages for issue #115 are merged with evidence, so the issue is complet
   activity for its own sake; do not create custom categories, a pinned post, or fake threads.
 - The license decision is closed: Apache-2.0, ADR-0013. Do not reopen it without owner approval.
 - Never claim originality from the naming check; exact-name GitHub repositories exist.
+## Current handoff: WP-7.4 complete
+
+PR #341 is rebase-merged at `e1ea725`. The final evidence records successful local TypeScript checks and the cancelled macOS post-merge job accurately. Next work must follow the issue order after owner direction; do not publish the SDK while D-003 is open.
