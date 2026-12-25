@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections.abc import AsyncIterator, Iterator
 from dataclasses import dataclass
-from typing import Any, AsyncIterator, Iterator
+from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -13,6 +14,7 @@ from deploymc_sdk.config import ClientConfig
 
 class DeployMCError(RuntimeError):
     """Typed, redacted API failure."""
+
     def __init__(self, status: int | None, code: str, request_id: str | None = None) -> None:
         super().__init__(code)
         self.status, self.code, self.request_id = status, code, request_id
@@ -38,14 +40,18 @@ class DeployMCClient:
             headers["Authorization"] = f"Bearer {self.config.token}"
         if payload is not None:
             headers["Content-Type"] = "application/json"
-        request = Request(self.config.base_url.rstrip("/") + path, data=payload, headers=headers, method=method)
+        request = Request(
+            self.config.base_url.rstrip("/") + path, data=payload, headers=headers, method=method
+        )
         try:
             with urlopen(request, timeout=self.config.timeout_seconds) as response:
                 raw = response.read()
                 data = None if not raw else json.loads(raw)
                 return ApiResponse(response.status, data, response.headers.get("X-Request-Id"))
         except HTTPError as exc:
-            raise DeployMCError(exc.code, "request.failed", exc.headers.get("X-Request-Id")) from None
+            raise DeployMCError(
+                exc.code, "request.failed", exc.headers.get("X-Request-Id")
+            ) from None
         except URLError as exc:
             raise DeployMCError(None, "network.error") from exc
 
@@ -64,7 +70,7 @@ class DeployMCClient:
             seen.add(next_cursor)
             cursor = next_cursor
 
-    def __enter__(self) -> "DeployMCClient":
+    def __enter__(self) -> DeployMCClient:
         return self
 
     def __exit__(self, *_: object) -> None:
@@ -79,10 +85,12 @@ class AsyncDeployMCClient:
         return await asyncio.to_thread(self._sync.request, method, path, body=body)
 
     async def paginate(self, method: str, path: str, *, limit: int = 100) -> AsyncIterator[Any]:
-        for page in await asyncio.to_thread(lambda: list(self._sync.paginate(method, path, limit=limit))):
+        for page in await asyncio.to_thread(
+            lambda: list(self._sync.paginate(method, path, limit=limit))
+        ):
             yield page
 
-    async def __aenter__(self) -> "AsyncDeployMCClient":
+    async def __aenter__(self) -> AsyncDeployMCClient:
         return self
 
     async def __aexit__(self, *_: object) -> None:
