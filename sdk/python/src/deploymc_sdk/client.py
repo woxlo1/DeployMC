@@ -1,4 +1,5 @@
 """Small dependency-free synchronous and asynchronous DeployMC clients."""
+
 from __future__ import annotations
 
 import asyncio
