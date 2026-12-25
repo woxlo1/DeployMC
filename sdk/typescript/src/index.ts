@@ -4,6 +4,13 @@ export * from './client.js';
 export * from './generated.js';
 export * from './generated-events.js';
 export * from './webhookSignature.js';
+export * from './websocket.js';
+
+export function createIdempotencyKey(): string {
+  const bytes = new Uint8Array(16);
+  globalThis.crypto?.getRandomValues?.(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 export interface AuthProvider {
   readonly headers: () => Readonly<Record<string, string>>;
